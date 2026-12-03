@@ -1,0 +1,62 @@
+"""Project an infrastructure-neutral indexing bundle to Qdrant point payloads."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from packages.modules.ingestion.domain.indexing import IndexedChunk, IndexingBundle
+
+
+@dataclass(frozen=True)
+class IndexPoint:
+    """A JSON-safe Qdrant point with named dense and sparse vectors."""
+
+    id: str
+    dense_vector: tuple[float, ...]
+    sparse_text: str
+    payload: dict[str, object]
+
+    def as_dict(self) -> dict[str, object]:
+        return {
+            "id": self.id,
+            "vector": {
+                "dense": list(self.dense_vector),
+                "bm25": {"text": self.sparse_text, "model": "qdrant/bm25"},
+            },
+            "payload": self.payload,
+        }
+
+
+class IndexPointBuilder:
+    """Make Qdrant points without importing or calling the Qdrant client."""
+
+    name = "qdrant-index-point-v1"
+
+    def build(self, bundle: IndexingBundle) -> tuple[IndexPoint, ...]:
+        return tuple(self._build_point(bundle, chunk) for chunk in bundle.chunks)
+
+    def _build_point(self, bundle: IndexingBundle, chunk: IndexedChunk) -> IndexPoint:
+        if not chunk.dense_vector:
+            raise ValueError("Qdrant dense vector must not be empty")
+        payload = {
+            **chunk.metadata,
+            "tenant_id": bundle.tenant_id,
+            "kb_id": bundle.kb_id,
+            "chunk_id": chunk.chunk_id,
+            "document_id": bundle.document_id,
+            "token_count": chunk.metadata.get("token_count"),
+            "source_text": chunk.source_text,
+            "search_text": chunk.search_text,
+            "parent_chunk_id": chunk.parent_chunk_id,
+            "ancestor_chunk_ids": list(chunk.ancestor_chunk_ids),
+            "child_chunk_ids": list(chunk.child_chunk_ids),
+            "previous_chunk_id": chunk.previous_chunk_id,
+            "next_chunk_id": chunk.next_chunk_id,
+            "indexing_strategy": self.name,
+        }
+        return IndexPoint(
+            id=chunk.qdrant_point_id,
+            dense_vector=chunk.dense_vector,
+            sparse_text=chunk.sparse_text,
+            payload=payload,
+        )

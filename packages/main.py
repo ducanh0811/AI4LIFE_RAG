@@ -1,0 +1,147 @@
+"""Composition root for the modular monolith; one public FastAPI application."""
+
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+import httpx
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from neo4j.exceptions import Neo4jError, ServiceUnavailable, SessionExpired
+
+from packages.config import Settings
+from packages.logging import configure_logging
+from packages.modules.chat.api import router as chat_router
+from packages.modules.chat.model import HttpChatModel
+from packages.modules.chat.service import ChatService
+from packages.modules.documents.api import router as documents_router
+from packages.modules.ingestion.api.router import api_router as ingestion_router
+from packages.modules.ingestion.core.config import get_settings as ingestion_settings
+from packages.modules.ingestion.core.container import Container
+from packages.modules.ingestion.core.errors import register_exception_handlers
+from packages.modules.ingestion.integrations.graph_read import Neo4jSubgraphReader
+from packages.modules.monitoring.api import router as monitoring_router
+from packages.modules.retrieval.api import router as retrieval_router
+from packages.modules.retrieval.integrations.embedder import ProviderEmbedder
+from packages.modules.retrieval.integrations.hybrid import QdrantHybridSearcher
+from packages.modules.retrieval.integrations.rerank import HttpReranker, IdentityReranker
+from packages.modules.retrieval.services.pipeline import RetrievalPipeline
+from packages.observability import TelemetryStore
+
+
+def create_app(settings=None, *, retriever=None, model=None):
+    settings = settings or Settings()
+    container = Container(ingestion_settings())
+
+    @asynccontextmanager
+    async def lifespan(app):
+        configure_logging(settings)
+        resources = []
+        try:
+            app.state.graph_reader = Neo4jSubgraphReader.from_settings(settings)
+            resources.append(app.state.graph_reader)
+            if retriever is None:
+                embedder = ProviderEmbedder(
+                    url=settings.embedding_url,
+                    model=settings.embedding_model,
+                    timeout_seconds=settings.embedding_timeout_seconds,
+                    api_key=settings.embedding_api_key,
+                )
+                searcher = QdrantHybridSearcher(
+                    url=settings.qdrant_url,
+                    api_key=settings.qdrant_api_key or None,
+                )
+                resources.extend([embedder, searcher])
+                reranker = (
+                    HttpReranker(
+                        url=settings.rerank_url,
+                        model=settings.rerank_model,
+                        timeout_seconds=settings.rerank_timeout_seconds,
+                        api_key=settings.rerank_api_key,
+                    )
+                    if settings.rerank_enabled
+                    else IdentityReranker()
+                )
+                app.state.retriever = RetrievalPipeline(
+                    embedder=embedder,
+                    searcher=searcher,
+                    reranker=reranker,
+                    tenant_id=settings.tenant_id,
+                    kb_ids=settings.kb_ids,
+                    reorder=settings.document_reorder_enabled,
+                )
+            else:
+                app.state.retriever = retriever
+            chat_model = model or HttpChatModel(settings)
+            if model is None:
+                resources.append(chat_model)
+            app.state.chat = ChatService(
+                retriever=app.state.retriever,
+                model=chat_model,
+                context_chars=settings.chat_context_chars,
+            )
+            yield
+        finally:
+            import inspect
+
+            for resource in reversed(resources):
+                result = resource.close()
+                if inspect.isawaitable(result):
+                    await result
+            await container.close()
+
+    app = FastAPI(title="AI4LIFE RAG", version="0.1.0", lifespan=lifespan)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origin_regex=r"http://(localhost|127\.0\.0\.1|\[::1\]):55\d{2}",
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type"],
+    )
+    app.state.container = container
+    app.state.settings = settings
+    app.state.telemetry = TelemetryStore()
+    register_exception_handlers(app)
+
+    async def upstream_error(request, exc):
+        return JSONResponse(status_code=502, content={"detail": "upstream provider unavailable"})
+
+    for error in (httpx.HTTPError, RuntimeError, Neo4jError, ServiceUnavailable, SessionExpired):
+        app.add_exception_handler(error, upstream_error)
+
+    @app.get("/health/live")
+    async def live():
+        return {"status": "ok"}
+
+    @app.get("/health/ready")
+    async def ready():
+        try:
+            await container.operation_store.ping()
+            await app.state.retriever.searcher.ping()
+            await app.state.graph_reader.ping()
+        except Exception as exc:
+            raise HTTPException(503, "Redis, Qdrant or Neo4j unavailable") from exc
+        return {"status": "ready", "pdf_processing": "placeholder"}
+
+    for router in (
+        documents_router,
+        ingestion_router,
+        retrieval_router,
+        chat_router,
+        monitoring_router,
+    ):
+        app.include_router(router, prefix="/v1")
+    frontend = Path(__file__).resolve().parent.parent / "frontend"
+    if not frontend.is_dir():
+        frontend = Path(__file__).resolve().parent / "web"
+    if frontend.is_dir():
+        app.mount("/assets", StaticFiles(directory=frontend / "assets"), name="frontend-assets")
+
+        @app.get("/", include_in_schema=False)
+        async def workspace():
+            return FileResponse(frontend / "index.html", headers={"Cache-Control": "no-cache"})
+
+    return app
+
+
+app = create_app()

@@ -1,0 +1,102 @@
+name: ai4life
+
+x-app: &app
+  image: ${APP_IMAGE:-ai4life-rag:local}
+  build:
+    context: .
+    args:
+      TOKENIZER_MODEL: ${TOKENIZER_MODEL:-Qwen/Qwen3-VL-Embedding-8B}
+  restart: unless-stopped
+  init: true
+  volumes:
+    - documents-data:/app/data
+  extra_hosts:
+    - host.docker.internal:host-gateway
+  environment: &app-env
+    CELERY_BROKER_URL: redis://redis:6379/0
+    OPERATION_STORE_REDIS_URL: redis://redis:6379/0
+    DATA_DIR: /app/data
+    NEO4J_HOST: neo4j
+    NEO4J_BOLT_PORT: "7687"
+    NEO4J_URI: bolt://neo4j:7687
+    NEO4J_USER: ${NEO4J_USER:-neo4j}
+    NEO4J_PASSWORD: ${NEO4J_PASSWORD:?Set NEO4J_PASSWORD}
+    NEO4J_DATABASE: ${NEO4J_DATABASE:-neo4j}
+    QDRANT_HOST: qdrant
+    QDRANT_HTTP_PORT: "6333"
+    QDRANT_URL: http://qdrant:6333
+    TENANT_ID: ${TENANT_ID:-default}
+    KB_IDS: ${KB_IDS:-["default"]}
+    EMBEDDING_URL: ${EMBEDDING_URL:?Set EMBEDDING_URL}
+    EMBEDDING_MODEL: ${EMBEDDING_MODEL:-Qwen/Qwen3-VL-Embedding-8B}
+    EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
+    TOKENIZER_MODEL: ${TOKENIZER_MODEL:-Qwen/Qwen3-VL-Embedding-8B}
+    TOKENIZER_LOCAL_FILES_ONLY: ${TOKENIZER_LOCAL_FILES_ONLY:-true}
+    RERANK_ENABLED: ${RERANK_ENABLED:-true}
+    RERANK_URL: ${RERANK_URL:-http://host.docker.internal:18081/v1/rerank}
+    RERANK_MODEL: ${RERANK_MODEL:-Qwen/Qwen3-VL-Reranker-8B}
+    RERANK_API_KEY: ${RERANK_API_KEY:-}
+    LLM_BASE_URL: ${LLM_BASE_URL:?Set LLM_BASE_URL}
+    LLM_MODEL: ${LLM_MODEL:?Set LLM_MODEL}
+    LLM_API_KEY: ${LLM_API_KEY:-}
+  depends_on:
+    redis:
+      condition: service_healthy
+    neo4j:
+      condition: service_healthy
+    qdrant:
+      condition: service_started
+
+services:
+  api:
+    <<: *app
+    ports:
+      - ${API_BIND:-127.0.0.1}:${API_PORT:-8000}:8000
+
+  worker:
+    <<: *app
+    command: ["celery", "-A", "packages.modules.ingestion.core.celery_app:celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
+    healthcheck:
+      test: ["CMD", "celery", "-A", "packages.modules.ingestion.core.celery_app:celery_app", "inspect", "ping", "--timeout=5"]
+      interval: 30s
+      timeout: 15s
+      start_period: 40s
+      retries: 5
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  qdrant:
+    image: qdrant/qdrant:v1.15.5
+    restart: unless-stopped
+    volumes:
+      - qdrant-data:/qdrant/storage
+
+  neo4j:
+    image: neo4j:5.26-community
+    restart: unless-stopped
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?Set NEO4J_PASSWORD}
+    volumes:
+      - neo4j-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p \"$${NEO4J_AUTH#*/}\" 'RETURN 1' >/dev/null"]
+      interval: 15s
+      timeout: 10s
+      start_period: 30s
+      retries: 15
+
+volumes:
+  redis-data:
+  qdrant-data:
+  neo4j-data:
+  documents-data:

@@ -1,0 +1,44 @@
+"""OpenAI-compatible HTTP model adapter."""
+
+import httpx
+
+from packages.observability import note
+
+
+class HttpChatModel:
+    def __init__(self, settings, *, transport=None):
+        self.settings = settings
+        headers = (
+            {"Authorization": f"Bearer {settings.llm_api_key}"} if settings.llm_api_key else {}
+        )
+        self.client = httpx.AsyncClient(
+            timeout=settings.llm_timeout_seconds,
+            headers=headers,
+            transport=transport,
+        )
+
+    async def complete(self, *, messages):
+        if not self.settings.llm_model.strip():
+            raise RuntimeError("LLM_MODEL must be configured")
+        response = await self.client.post(
+            self.settings.llm_base_url.rstrip("/") + "/chat/completions",
+            json={
+                "model": self.settings.llm_model,
+                "messages": messages,
+                "max_tokens": self.settings.llm_max_tokens,
+                "temperature": 0.3,
+            },
+        )
+        response.raise_for_status()
+        try:
+            payload = response.json()
+            answer = payload["choices"][0]["message"]["content"]
+            if not isinstance(answer, str) or not answer.strip():
+                raise ValueError("empty model answer")
+            note("usage", payload.get("usage"))
+            return answer
+        except (KeyError, IndexError, TypeError, ValueError) as exc:
+            raise RuntimeError("invalid model response") from exc
+
+    async def close(self):
+        await self.client.aclose()

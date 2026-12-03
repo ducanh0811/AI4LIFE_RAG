@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling>=1.26,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ai4life-rag"
+version = "0.1.0"
+description = "Modular monolith for normalized-document ingestion and stateless RAG"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.30,<1",
+  "pydantic>=2.7,<3",
+  "pydantic-settings>=2.3,<3",
+  "structlog>=24.1,<27",
+  "httpx>=0.27,<0.29",
+  "markdown-it-py>=3,<4",
+  "transformers>=4.51,<5",
+  "neo4j>=6,<7",
+  "qdrant-client>=1.15,<1.17",
+  "celery[redis]>=5.4,<6",
+  "prometheus-client>=0.21,<1",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.2,<10", "pytest-asyncio>=0.24,<2", "ruff>=0.12,<1", "pyyaml>=6,<7"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["packages"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"frontend" = "packages/web"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+ignore = ["E402"]

@@ -1,0 +1,163 @@
+import {escapeHTML as e, duration as ms, number as n, chartPoints, labels} from './format.mjs';
+import {resolveApiBase} from './api.mjs';
+const $ = selector => document.querySelector(selector);
+const apiBase = resolveApiBase(window.location, $('meta[name="api-base"]')?.content);
+$('#api-docs').href = `${apiBase}/docs`;
+let config = null, traces = [], busy = false, currentJob = null, queuedJob = null, jobPending = false, jobLoading = false, noticeTimer;
+const headings = {chat:['Playground','Hỏi từ dữ liệu của bạn','Một nơi để trò chuyện, kiểm tra nguồn và quan sát workflow RAG.'], ingestion:['Ingestion','Từ tài liệu đến tri thức','Theo dõi quá trình chunking, embedding và indexing của tài liệu.'], metrics:['Performance','Hiểu rõ từng lượt chạy','Quan sát latency và kết quả thực tế của workflow.']};
+function showView(view) {
+  if (!headings[view]) return;
+  document.querySelectorAll('.view').forEach(el => {el.hidden = el.id !== `view-${view}`;});
+  document.querySelectorAll('[data-view]').forEach(el => {
+    el.classList.toggle('active', el.dataset.view === view);
+    if (el.dataset.view === view) el.setAttribute('aria-current','page'); else el.removeAttribute('aria-current');
+  });
+  $('#breadcrumb').textContent = headings[view][0];
+  $('#page-title').textContent = `${headings[view][1]}.`;
+  $('#page-subtitle').textContent = headings[view][2];
+  if (view === 'metrics') refreshMetrics();
+}
+function notice(text) {clearTimeout(noticeTimer); $('#notice').textContent = text; $('#notice').hidden = false; noticeTimer = setTimeout(() => {$('#notice').hidden = true;}, 6500);}
+async function api(path, options = {}) {
+  let response;
+  try {
+    response = await fetch(`${apiBase}${path}`, {...options, headers: {'Content-Type':'application/json', ...options.headers}});
+  } catch {
+    throw new Error(`Không kết nối được API tại ${apiBase || window.location.origin}. Kiểm tra backend đang chạy.`);
+  }
+  let data;
+  try {data = await response.json();} catch {throw new Error(`Server trả dữ liệu không hợp lệ (${response.status}).`);}
+  if (!response.ok) {
+    const detail = typeof data.detail === 'string' ? data.detail : data.error?.message || `Yêu cầu không hợp lệ (HTTP ${response.status})`;
+    throw new Error(`${detail}${response.status === 404 ? ' · ID không tồn tại hoặc đã hết thời gian lưu.' : ''}`);
+  }
+  return data;
+}
+const post = body => ({method:'POST', body:JSON.stringify(body)});
+function badge(status) {return `<span class="badge ${status === 'error' || status === 'failed' ? 'error' : status === 'ok' || status === 'completed' ? '' : 'pending'}">${e(status)}</span>`;}
+function empty(text) {return `<div class="empty">${e(text)}</div>`;}
+function renderRun(trace, target) {
+  const counts = trace.counts || {}, usage = trace.usage;
+  const total = Math.max(trace.total_ms, 1);
+  target.innerHTML = `${badge(trace.status)}<div class="run-summary"><div>BACKEND LATENCY<strong>${ms(trace.total_ms)}</strong></div><div>TOTAL TOKENS<strong>${n(usage?.total_tokens)}</strong></div></div><p class="trace-id">TRACE ${e(trace.trace_id)}</p>
+    ${trace.steps.map(step => {
+      const left = Math.min(100, Math.max(0, step.offset_ms / total * 100));
+      const width = Math.max(0, Math.min(100 - left, (step.duration_ms || 0) / total * 100));
+      const child = ['query_embedding','search','rerank','reorder'].includes(step.name);
+      return `<div class="step ${child ? 'child' : step.name === 'retrieval' ? 'parent' : ''}"><div class="step-title"><span class="${step.status === 'error' ? 'error' : ''}">${e(labels[step.name] || step.name)}</span><span>${ms(step.duration_ms)}</span></div><div class="track"><div class="bar" style="left:${left}%;width:${width}%"></div></div></div>`;
+    }).join('')}
+    <div class="counts"><div>Chunks đưa vào context<b>${n(counts.returned_chunks)}</b></div><div>Context characters<b>${n(counts.context_chars)}</b></div><div>Input tokens<b>${n(usage?.prompt_tokens)}</b></div><div>Output tokens<b>${n(usage?.completion_tokens)}</b></div></div>
+    ${counts.rerank_fallback ? '<div class="run-flags">Rerank fallback: dùng thứ tự search ban đầu.</div>' : ''}
+    ${trace.error_type ? `<div class="run-flags error">Lỗi: ${e(trace.error_type)}</div>` : ''}
+    ${!usage ? '<p class="muted fine">Provider chưa trả token usage. Không ước tính token hay chi phí.</p>' : ''}`;
+}
+function message(role, text) {
+  $('#welcome')?.remove();
+  const el = document.createElement('div'); el.className = `message ${role}`;
+  el.innerHTML = `<div class="message-label"><span class="avatar">${role === 'user' ? '↗' : '✳'}</span>${role === 'user' ? 'BẠN' : 'AI4LIFE'}</div><div class="message-text"></div>`;
+  el.querySelector('.message-text').textContent = text;
+  $('#messages').append(el); $('#messages').scrollTop = $('#messages').scrollHeight;
+  return el;
+}
+$('#chat-form').addEventListener('submit', async event => {
+  event.preventDefault(); if (busy) return;
+  const text = $('#question').value.trim(), topK = Number($('#top-k').value);
+  if (!text) return;
+  if (!Number.isInteger(topK) || topK < 1 || topK > 50) {notice('Top K phải là số nguyên từ 1 đến 50.'); $('#top-k').focus(); return;}
+  busy = true; $('#send').disabled = true; $('#clear-chat').disabled = true;
+  message('user', text); $('#question').value = '';
+  const answer = message('assistant', 'Đang truy xuất nguồn và tạo câu trả lời…');
+  const start = performance.now();
+  try {
+    const kb = $('#kb-id').value.trim();
+    const result = await api('/v1/chat', post({message:text, top_k:topK, ...(kb ? {kb_id:[kb]} : {})}));
+    answer.querySelector('.message-text').textContent = result.answer;
+    const sources = document.createElement('div'); sources.className = 'sources';
+    for (const citation of result.citations || []) {
+      const chip = document.createElement('span'); chip.className = 'source';
+      chip.textContent = `[${citation.index}] ${citation.document_id || citation.chunk_id}`;
+      chip.title = citation.source_uri || citation.chunk_id; sources.append(chip);
+    }
+    answer.append(sources);
+    const run = document.createElement('button'); run.className = 'text-button run-button';
+    run.textContent = `${ms(result.performance.total_ms)} backend · ${ms(performance.now() - start)} client · Xem run ↗`;
+    run.addEventListener('click', () => {renderRun(result.performance, $('#run-detail'));}); answer.append(run);
+    renderRun(result.performance, $('#run-detail'));
+  } catch (error) {answer.querySelector('.message-text').textContent = `Không thể hoàn tất câu trả lời. ${error.message}`; answer.classList.add('error');}
+  finally {busy = false; $('#send').disabled = false; $('#clear-chat').disabled = false; $('#messages').scrollTop = $('#messages').scrollHeight; refreshMetrics();}
+});
+$('#question').addEventListener('keydown', event => {if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {event.preventDefault(); $('#chat-form').requestSubmit();}});
+const initialWelcome = $('#messages').innerHTML;
+$('#clear-chat').addEventListener('click', () => {if (!busy) {$('#messages').innerHTML = initialWelcome; $('#question').focus();}});
+$('#messages').addEventListener('click', event => {const button = event.target.closest('[data-prompt]'); if (button) {$('#question').value = button.dataset.prompt; $('#question').focus();}});
+document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => showView(button.dataset.view)));
+
+async function loadConfig() {
+  try {
+    config = await api('/v1/monitoring/configuration');
+    $('#model-info').innerHTML = `<b>LLM</b> ${e(config.llm_model || 'Chưa cấu hình')}<br><b>Embedding</b> ${e(config.embedding_model || 'Chưa cấu hình')}<br><b>Rerank</b> ${e(config.rerank_enabled ? config.rerank_model || 'Bật' : 'Tắt')}<br><b>KB</b> ${e(config.kb_ids.join(', '))}`;
+    $('#ingest-kb').value = config.kb_ids[0] || 'default';
+  } catch (error) {$('#model-info').textContent = `Không đọc được cấu hình: ${error.message}`;}
+}
+let metricsLoading = false;
+async function refreshMetrics() {
+  if (metricsLoading) return;
+  metricsLoading = true;
+  try {
+    const kind = $('#kind-filter').value;
+    const data = await api(`/v1/monitoring/metrics${kind ? `?kind=${encodeURIComponent(kind)}` : ''}`);
+    traces = data.traces;
+    $('#metrics-scope').textContent = `Tối đa ${data.capacity} lượt gần nhất trong một API process, từ ${new Date(data.process_started_at).toLocaleString('vi-VN')}. Reset khi restart. p50/p95 gồm cả lượt lỗi.`;
+    const stats = [['Workflow runs',n(data.sample_count),`${n(data.successful)} thành công · ${n(data.failed)} lỗi`],['Success rate',data.success_rate_pct === null ? '—' : `${data.success_rate_pct}%`,'Trong các lượt đã kết thúc'],['Median latency · p50',ms(data.p50_ms),'Thời gian backend toàn lượt'],['Tail latency · p95',ms(data.p95_ms),`${n(data.active)} lượt đang chạy · mọi loại`]];
+    $('#stats').innerHTML = stats.map(([label,value,note]) => `<div class="stat"><span>${e(label)}</span><strong>${e(value)}</strong><small>${e(note)}</small></div>`).join('');
+    const chart = [...traces].reverse();
+    const max = Math.max(1, ...chart.map(t => t.total_ms));
+    $('#latency-chart').innerHTML = chart.length ? `<svg viewBox="-45 -15 540 175" role="img" aria-label="Latency từng lượt, từ cũ đến mới. Chi tiết trong bảng Recent runs."><text x="-42" y="4">${e(ms(max))}</text><text x="-42" y="130">0</text><path d="M0 0H480M0 65H480M0 130H480" stroke="#edf0e6" fill="none"/><polyline points="${chartPoints(chart)}"/>${chart.map((t,i) => `<circle cx="${chart.length === 1 ? 240 : i * 480 / (chart.length - 1)}" cy="${130 - t.total_ms / max * 130}" r="3" fill="${t.status === 'ok' ? '#71994d' : '#bd6c5c'}"><title>${e(t.trace_id)} · ${e(ms(t.total_ms))}</title></circle>`).join('')}<text x="0" y="153">Cũ nhất</text><text x="435" y="153">Mới nhất</text></svg>` : empty('Chưa có lượt chạy. Gửi câu hỏi để bắt đầu đo.');
+    const maxStage = Math.max(1, ...data.stages.map(s => s.mean_ms));
+    $('#stage-chart').innerHTML = data.stages.length ? data.stages.map(s => `<div class="step"><div class="step-title"><span>${e(labels[s.name] || s.name)} (${s.samples})</span><span>${ms(s.mean_ms)}</span></div><div class="track"><div class="bar" style="width:${s.mean_ms / maxStage * 100}%"></div></div></div>`).join('') + '<p class="muted fine">Trung bình các bước thành công. Bước cha và bước con có thời gian chồng lấp.</p>' : empty('Chưa có timing từng bước.');
+    $('#run-count').textContent = `${traces.length} RUNS`;
+    $('#runs').innerHTML = traces.length ? traces.map((t,i) => `<tr><td><button class="trace-link" data-run="${i}">${e(t.trace_id.slice(0,12))} ↗</button></td><td>${e(t.kind)}</td><td>${e(new Date(t.started_at).toLocaleTimeString('vi-VN'))}</td><td>${badge(t.status)}</td><td>${ms(t.total_ms)}</td><td>${n(t.usage?.total_tokens)}</td></tr>`).join('') : '<tr><td colspan="6">Chưa có dữ liệu workflow.</td></tr>';
+    $('#metrics-detail').hidden = true;
+  } catch (error) {notice(`Metrics chưa khả dụng: ${error.message}`);}
+  finally {metricsLoading = false;}
+}
+$('#runs').addEventListener('click', event => {const button = event.target.closest('[data-run]'); if (button) {const target = $('#metrics-detail'); target.hidden = false; renderRun(traces[Number(button.dataset.run)], target); target.scrollIntoView({block:'nearest'});}});
+$('#kind-filter').addEventListener('change', refreshMetrics);
+$('#refresh').addEventListener('click', refreshMetrics);
+async function health() {
+  $('#refresh-health').disabled = true;
+  try {const data = await api('/v1/monitoring/health'); $('#health').innerHTML = data.services.map(s => `<span class="health-item ${s.status === 'ok' ? '' : s.status === 'not_checked' ? 'unknown' : 'off'}" title="${e(s.status)}">${e(s.name)} · ${s.status === 'ok' ? 'OK' : s.status === 'not_checked' ? 'chưa kiểm tra' : 'mất kết nối'}</span>`).join('');}
+  catch {$('#health').textContent = 'Không kết nối được API';}
+  finally {$('#refresh-health').disabled = false;}
+}
+$('#refresh-health').addEventListener('click', health);
+async function loadJob(id) {
+  if (jobLoading) {queuedJob = id; return;}
+  jobLoading = true; currentJob = id;
+  try {
+    const job = await api(`/v1/documents/ingestion-jobs/${encodeURIComponent(id)}`);
+    jobPending = ['pending','processing'].includes(job.state);
+    const fields = [['Chunks',job.chunk_count],['Qdrant points',job.qdrant_point_count],['Graph nodes',job.graph_node_count],['Graph relationships',job.graph_relationship_count]];
+    $('#job-detail').className = '';
+    $('#job-detail').innerHTML = `<div class="divider"></div>${badge(job.state)}<p class="trace-id">${e(id)}</p><p class="muted">${e(job.source_uri)}<br>Lần xử lý: ${n(job.attempt_count)}</p><div class="counts">${fields.map(([label,value]) => `<div>${label}<b>${n(value)}</b></div>`).join('')}</div>${(job.steps || []).map(step => `<div class="step"><div class="step-title"><span>${e(step.name)} · ${e(step.status)}</span><span>${ms(step.duration_ms)}</span></div></div>`).join('')}${job.last_error ? `<p class="error muted">${e(job.failure_stage)}: ${e(job.last_error)}</p>` : ''}`;
+  } catch (error) {jobPending = false; $('#job-detail').className = 'empty small error'; $('#job-detail').textContent = error.message;}
+  finally {
+    jobLoading = false;
+    const nextJob = queuedJob; queuedJob = null;
+    if (nextJob && nextJob !== id) loadJob(nextJob);
+  }
+}
+$('#job-form').addEventListener('submit', event => {event.preventDefault(); const id = $('#job-id').value.trim(); if (id) loadJob(id);});
+setInterval(() => {if (currentJob && jobPending && $('#job-auto').checked && !document.hidden) loadJob(currentJob);}, 5000);
+$('#ingest-form').addEventListener('submit', async event => {
+  event.preventDefault(); const button = event.submitter; button.disabled = true;
+  try {
+    if (!config) throw new Error('Chưa đọc được cấu hình tenant từ server. Tải lại trang rồi thử lại.');
+    const data = await api('/v1/documents/ingestion-jobs', post({tenant_id:config.tenant_id, kb_id:$('#ingest-kb').value.trim(), source_uris:[$('#source-uri').value.trim()]}));
+    const id = data.jobs?.[0]?.ingestion_job_id;
+    $('#ingest-result').textContent = id ? `Đã tạo job: ${id}` : 'Đã gửi yêu cầu. Kiểm tra response qua API docs để lấy job ID.';
+    if (id) {$('#job-id').value = id; loadJob(id);}
+  } catch (error) {$('#ingest-result').textContent = error.message;}
+  finally {button.disabled = false;}
+});
+loadConfig(); refreshMetrics(); health();

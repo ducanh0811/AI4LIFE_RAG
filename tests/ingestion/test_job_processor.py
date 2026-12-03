@@ -1,0 +1,475 @@
+import hashlib
+
+import pytest
+
+from packages.modules.ingestion.api.schemas import NormalizedDocumentRequest
+from packages.modules.ingestion.domain.indexing_operations import IndexingStageState
+from packages.modules.ingestion.services.indexing.job_processor import (
+    IngestionJobCommand,
+    IngestionJobProcessor,
+    IngestionJobResult,
+)
+from tests.ingestion.fakes import InMemoryIndexingOperationStore, MockDenseEncoder
+
+TEXT = """# Catalog quat cong nghiep
+
+## Quat ly tam CF-200
+Model CF-200 la quat ly tam dat luu luong 18.000-22.000 m3/h, cot ap tinh 850 Pa.
+Phu hop he thong ong gio dai va loc bui cong nghiep. Do on 78 dB.
+
+## Quat huong truc AF-100
+Model AF-100 la quat huong truc luu luong 12.000 m3/h, cot ap thap 220 Pa.
+Dung cho thong gio nha xuong va giai nhiet. Do on 65 dB.
+"""
+
+PAYLOAD = {
+    "event_id": "evt-1",
+    "batch_id": "batch-1",
+    "tenant_id": "t_test",
+    "kb_id": "kb_test",
+    "ingestion_job_id": "ing-1",
+    "source_uri": "local://novodan-platform/normalized/doc.json",
+    "sequence": 0,
+}
+
+
+def _document() -> NormalizedDocumentRequest:
+    return NormalizedDocumentRequest.model_validate(
+        {
+            "schema_version": "1.0",
+            "ingestion_job_id": "ing-1",
+            "tenant_id": "t_test",
+            "document_id": "doc-1",
+            "source": {
+                "connector": "upload",
+                "file_name": "catalog.md",
+                "content_type": "text/markdown",
+                "storage_uri": "local://novodan-platform/upload/catalog.md",
+                "original_uri": "local://novodan-platform/raw/catalog.md",
+            },
+            "metadata": {"kb_id": "kb_test"},
+            "content": {"text": TEXT},
+            "lang": "vi",
+            "doc_type": "catalog thiÃ¡ÂºÂ¿t bÃ¡Â»â€¹",
+            "extraction": {"extractor": "docling", "warnings": []},
+            "normalized": {
+                "text": TEXT,
+                "content_hash": hashlib.sha256(TEXT.encode("utf-8")).hexdigest(),
+                "normalization_version": "1.0",
+            },
+        }
+    )
+
+
+class FakeReader:
+    def __init__(self, document: NormalizedDocumentRequest) -> None:
+        self._document = document
+        self.calls: list[str] = []
+
+    async def read(self, source_uri: str) -> NormalizedDocumentRequest:
+        self.calls.append(source_uri)
+        return self._document
+
+
+class FakeVectorWriter:
+    def __init__(self) -> None:
+        self.upserted: list[tuple] = []
+        self.deleted: list[tuple[str, str, str | None]] = []
+
+    def upsert(self, index_points: tuple) -> None:
+        self.upserted.append(index_points)
+
+    def delete_document(
+        self, *, kb_id: str, document_id: str, operation_id: str | None = None
+    ) -> None:
+        self.deleted.append((kb_id, document_id, operation_id))
+
+
+class FakeGraphWriter:
+    def __init__(self) -> None:
+        self.upserted: list = []
+        self.deleted: list[tuple[str, str, str, str | None]] = []
+
+    def upsert(self, projection) -> None:
+        self.upserted.append(projection)
+
+    def delete_document(
+        self, *, tenant_id: str, kb_id: str, document_id: str, operation_id: str | None = None
+    ) -> None:
+        self.deleted.append((tenant_id, kb_id, document_id, operation_id))
+
+
+def _processor(
+    *,
+    reader: FakeReader,
+    vector_writer: FakeVectorWriter,
+    graph_writer: FakeGraphWriter,
+    operation_store: InMemoryIndexingOperationStore,
+) -> IngestionJobProcessor:
+    return IngestionJobProcessor(
+        reader=reader,
+        dense_encoder=MockDenseEncoder(dimension=4),
+        vector_writer=vector_writer,
+        graph_writer=graph_writer,
+        operation_store=operation_store,
+    )
+
+
+def _command(**overrides: object) -> IngestionJobCommand:
+    return IngestionJobCommand.from_payload({**PAYLOAD, **overrides})
+
+
+async def test_text_ingestion_does_not_claim_pdf_extraction_ran():
+    store = InMemoryIndexingOperationStore()
+    await _processor(
+        reader=FakeReader(_document().model_copy(update={"extraction": None})),
+        vector_writer=FakeVectorWriter(),
+        graph_writer=FakeGraphWriter(),
+        operation_store=store,
+    ).process(_command())
+    operation = await store.get(operation_id="ing-1")
+    assert "extract" not in [step.name for step in operation.steps]
+
+
+# --------------------------------------------------------------------------- #
+# command parsing
+# --------------------------------------------------------------------------- #
+def test_command_round_trips_through_its_payload():
+    command = _command(attempt=2)
+
+    assert command.as_payload() == {
+        "event_id": "evt-1",
+        "batch_id": "batch-1",
+        "tenant_id": "t_test",
+        "kb_id": "kb_test",
+        "ingestion_job_id": "ing-1",
+        "source_uri": "local://novodan-platform/normalized/doc.json",
+        "sequence": 0,
+        "attempt": 2,
+    }
+
+
+def test_command_defaults_to_the_first_attempt():
+    command = _command()
+    assert command.attempt == 0
+
+
+def test_command_reports_every_missing_required_field():
+    with pytest.raises(ValueError) as info:
+        IngestionJobCommand.from_payload({"event_id": "evt-1"})
+
+    message = str(info.value)
+    assert "missing=" in message
+    for field in ("batch_id", "kb_id", "ingestion_job_id", "source_uri", "sequence"):
+        assert field in message
+
+
+def test_command_treats_an_explicit_none_as_missing():
+    with pytest.raises(ValueError) as info:
+        IngestionJobCommand.from_payload({**PAYLOAD, "kb_id": None})
+
+    assert "kb_id" in str(info.value)
+
+
+def test_command_rejects_a_non_integer_or_negative_sequence():
+    for sequence in ("0", 1.5, -1, [0]):
+        with pytest.raises(ValueError):
+            IngestionJobCommand.from_payload({**PAYLOAD, "sequence": sequence})
+
+
+def test_command_rejects_a_boolean_sequence_or_attempt():
+    # bool subclasses int, so a JSON `true` would otherwise be accepted here and
+    # silently become 1, reordering the batch.
+    with pytest.raises(ValueError):
+        IngestionJobCommand.from_payload({**PAYLOAD, "sequence": True})
+    with pytest.raises(ValueError):
+        IngestionJobCommand.from_payload({**PAYLOAD, "attempt": False})
+
+
+def test_command_rejects_a_negative_or_non_integer_attempt():
+    for attempt in (-1, "1", 2.5):
+        with pytest.raises(ValueError):
+            IngestionJobCommand.from_payload({**PAYLOAD, "attempt": attempt})
+
+
+def test_command_validates_the_kb_id():
+    with pytest.raises(ValueError):
+        IngestionJobCommand.from_payload({**PAYLOAD, "kb_id": "not a kb"})
+
+
+def test_result_as_dict_announces_the_completion_event():
+    result = IngestionJobResult(
+        event_id="evt-1",
+        batch_id="batch-1",
+        tenant_id="t_test",
+        kb_id="kb_test",
+        ingestion_job_id="ing-1",
+        source_uri="local://bucket/a.json",
+        document_id="doc-1",
+        chunk_count=2,
+        qdrant_point_ids=("p1", "p2"),
+        graph_node_count=5,
+        graph_relationship_count=6,
+    )
+
+    payload = result.as_dict()
+
+    assert payload["event_type"] == "document.ingest.completed"
+    assert payload["qdrant_point_ids"] == ["p1", "p2"]
+    assert payload["chunk_count"] == 2
+    assert not {"document_version_id", "version_sequence", "file_version_id"} & payload.keys()
+
+
+# --------------------------------------------------------------------------- #
+# processing
+# --------------------------------------------------------------------------- #
+async def test_a_new_job_writes_both_indexes_and_reports_consistent_counts():
+    reader = FakeReader(_document())
+    vector_writer = FakeVectorWriter()
+    graph_writer = FakeGraphWriter()
+    store = InMemoryIndexingOperationStore()
+
+    result = await _processor(
+        reader=reader,
+        vector_writer=vector_writer,
+        graph_writer=graph_writer,
+        operation_store=store,
+    ).process(_command())
+
+    assert result is not None
+    assert reader.calls == ["local://novodan-platform/normalized/doc.json"]
+    assert result.document_id == "doc-1"
+    assert result.chunk_count >= 1
+
+    # Qdrant and Neo4j must describe the same chunk set.
+    points = vector_writer.upserted[0]
+    assert len(points) == result.chunk_count
+    assert {point.payload["language"] for point in points} == {"vi"}
+    assert {point.payload["doc_type"] for point in points} == {"catalog thiÃ¡ÂºÂ¿t bÃ¡Â»â€¹"}
+    assert len(set(result.qdrant_point_ids)) == result.chunk_count
+    projection = graph_writer.upserted[0]
+    # tenant + kb + document nodes accompany one node per chunk.
+    assert result.graph_node_count == result.chunk_count + 3
+    assert len(projection.nodes) == result.graph_node_count
+    assert result.graph_relationship_count == len(projection.relationships)
+
+
+async def test_the_operation_is_completed_with_every_stage_checkpointed():
+    store = InMemoryIndexingOperationStore()
+
+    await _processor(
+        reader=FakeReader(_document()),
+        vector_writer=FakeVectorWriter(),
+        graph_writer=FakeGraphWriter(),
+        operation_store=store,
+    ).process(_command())
+
+    operation = await store.get(operation_id="ing-1")
+    assert operation is not None
+    assert operation.state.value == "completed"
+    assert operation.qdrant_state is IndexingStageState.COMPLETED
+    assert operation.neo4j_projection_state is IndexingStageState.COMPLETED
+
+
+async def test_indexing_does_not_require_access_grants():
+    result = await _processor(
+        reader=FakeReader(_document()),
+        vector_writer=FakeVectorWriter(),
+        graph_writer=FakeGraphWriter(),
+        operation_store=InMemoryIndexingOperationStore(),
+    ).process(_command())
+    assert result is not None
+
+
+async def test_metadata_carries_the_source_and_job_provenance_into_the_index():
+    vector_writer = FakeVectorWriter()
+
+    await _processor(
+        reader=FakeReader(_document()),
+        vector_writer=vector_writer,
+        graph_writer=FakeGraphWriter(),
+        operation_store=InMemoryIndexingOperationStore(),
+    ).process(_command())
+
+    payload = vector_writer.upserted[0][0].payload
+    assert payload["tenant_id"] == "t_test"
+    assert payload["source_uri"] == "local://novodan-platform/normalized/doc.json"
+    assert payload["ingestion_job_id"] == "ing-1"
+    assert payload["source_connector"] == "upload"
+    assert payload["normalization_version"] == "1.0"
+    assert payload["kb_id"] == "kb_test"
+
+
+async def test_a_job_that_cannot_be_claimed_is_skipped_without_writing():
+    store = InMemoryIndexingOperationStore()
+    await store.create_or_resume(
+        operation_id="ing-1",
+        kb_id="kb_test",
+        source_uri=PAYLOAD["source_uri"],
+        command_payload=PAYLOAD,
+    )
+    await store.claim_for_processing(operation_id="ing-1")
+    await store.mark_completed(operation_id="ing-1")
+    reader = FakeReader(_document())
+    vector_writer = FakeVectorWriter()
+
+    result = await _processor(
+        reader=reader,
+        vector_writer=vector_writer,
+        graph_writer=FakeGraphWriter(),
+        operation_store=store,
+    ).process(_command())
+
+    assert result is None
+    assert reader.calls == []
+    assert vector_writer.upserted == []
+
+
+async def test_a_completed_qdrant_checkpoint_is_not_replayed_on_resume():
+    store = InMemoryIndexingOperationStore()
+    await store.create_or_resume(
+        operation_id="ing-1",
+        kb_id="kb_test",
+        source_uri=PAYLOAD["source_uri"],
+        command_payload=PAYLOAD,
+    )
+    await store.claim_for_processing(operation_id="ing-1")
+    await store.mark_stage(operation_id="ing-1", stage="qdrant")
+    vector_writer = FakeVectorWriter()
+    graph_writer = FakeGraphWriter()
+
+    result = await _processor(
+        reader=FakeReader(_document()),
+        vector_writer=vector_writer,
+        graph_writer=graph_writer,
+        operation_store=store,
+    ).process(_command())
+
+    assert result is not None
+    assert vector_writer.upserted == []  # already durable from the previous attempt
+    assert len(graph_writer.upserted) == 1
+
+
+async def test_a_completed_projection_checkpoint_is_not_replayed_on_resume():
+    store = InMemoryIndexingOperationStore()
+    await store.create_or_resume(
+        operation_id="ing-1",
+        kb_id="kb_test",
+        source_uri=PAYLOAD["source_uri"],
+        command_payload=PAYLOAD,
+    )
+    await store.claim_for_processing(operation_id="ing-1")
+    await store.mark_stage(operation_id="ing-1", stage="neo4j_projection")
+    graph_writer = FakeGraphWriter()
+
+    await _processor(
+        reader=FakeReader(_document()),
+        vector_writer=FakeVectorWriter(),
+        graph_writer=graph_writer,
+        operation_store=store,
+    ).process(_command())
+
+    assert graph_writer.upserted == []
+
+
+async def test_success_does_not_run_compensation():
+    vector_writer = FakeVectorWriter()
+    graph_writer = FakeGraphWriter()
+
+    await _processor(
+        reader=FakeReader(_document()),
+        vector_writer=vector_writer,
+        graph_writer=graph_writer,
+        operation_store=InMemoryIndexingOperationStore(),
+    ).process(_command())
+
+    assert vector_writer.deleted == []
+    assert graph_writer.deleted == []
+
+
+async def test_a_reader_failure_propagates_without_touching_either_index():
+    class FailingReader:
+        async def read(self, source_uri: str):
+            raise RuntimeError("filesystem unavailable")
+
+    vector_writer = FakeVectorWriter()
+    graph_writer = FakeGraphWriter()
+
+    with pytest.raises(RuntimeError):
+        await _processor(
+            reader=FailingReader(),
+            vector_writer=vector_writer,
+            graph_writer=graph_writer,
+            operation_store=InMemoryIndexingOperationStore(),
+        ).process(_command())
+
+    assert vector_writer.upserted == []
+    assert graph_writer.upserted == []
+
+
+@pytest.mark.parametrize(
+    "document",
+    [
+        _document().model_copy(update={"tenant_id": "other-tenant"}),
+        _document().model_copy(update={"metadata": {"kb_id": "other-kb"}}),
+    ],
+)
+async def test_document_scope_must_match_the_ingestion_command(document):
+    vector_writer = FakeVectorWriter()
+    graph_writer = FakeGraphWriter()
+
+    with pytest.raises(ValueError, match="does not match normalized document"):
+        await _processor(
+            reader=FakeReader(document),
+            vector_writer=vector_writer,
+            graph_writer=graph_writer,
+            operation_store=InMemoryIndexingOperationStore(),
+        ).process(_command())
+
+    assert vector_writer.upserted == []
+    assert graph_writer.upserted == []
+
+
+async def test_a_qdrant_failure_stops_before_the_graph_is_written():
+    class FailingVectorWriter(FakeVectorWriter):
+        def upsert(self, index_points: tuple) -> None:
+            raise RuntimeError("qdrant unavailable")
+
+    graph_writer = FakeGraphWriter()
+
+    with pytest.raises(RuntimeError):
+        await _processor(
+            reader=FakeReader(_document()),
+            vector_writer=FailingVectorWriter(),
+            graph_writer=graph_writer,
+            operation_store=InMemoryIndexingOperationStore(),
+        ).process(_command())
+
+    assert graph_writer.upserted == []
+
+
+async def test_empty_chunk_output_still_replaces_previous_document_vectors():
+    from packages.modules.ingestion.domain.chunking import ChunkingResult, SectionTree
+
+    class EmptyChunker:
+        def chunk(self, document):
+            return ChunkingResult(
+                section_tree=SectionTree(
+                    document_id=document.document_id, strategy="empty", roots=[]
+                ),
+                chunks=(),
+            )
+
+    vector_writer, graph_writer = FakeVectorWriter(), FakeGraphWriter()
+    processor = _processor(
+        reader=FakeReader(_document()),
+        vector_writer=vector_writer,
+        graph_writer=graph_writer,
+        operation_store=InMemoryIndexingOperationStore(),
+    )
+    processor._chunking_router = EmptyChunker()
+    result = await processor.process(_command())
+    assert result.chunk_count == 0
+    assert vector_writer.upserted == []
+    assert vector_writer.deleted == [("kb_test", "doc-1", None)]
+    assert {node.label for node in graph_writer.upserted[0].nodes} == {"Tenant", "Kb", "Document"}

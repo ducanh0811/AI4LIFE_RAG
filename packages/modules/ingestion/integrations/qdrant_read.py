@@ -1,0 +1,82 @@
+"""Async Qdrant reader for inspection endpoints (chunk content + provenance).
+
+Separate from the write adapter (``QdrantVectorAdapter``, sync, used by the Celery
+worker). The API process reads chunk payloads for one document so the
+frontend can show real chunk content and its Qdrant point provenance.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from packages.modules.ingestion.core.config import Settings
+
+# Payload keys that carry the chunk text; kept out of the flattened metadata view.
+_TEXT_KEYS = ("source_text", "search_text", "text")
+
+
+class QdrantChunkReader:
+    def __init__(self, *, url: str, api_key: str | None = None, timeout: float = 10.0) -> None:
+        from qdrant_client import AsyncQdrantClient, models
+
+        self._models = models
+        self._client: Any = AsyncQdrantClient(url=url, api_key=api_key, timeout=timeout)
+
+    @classmethod
+    def from_settings(cls, settings: Settings) -> QdrantChunkReader:
+        url = f"http://{settings.qdrant_host}:{settings.qdrant_http_port}"
+        return cls(
+            url=url,
+            api_key=settings.qdrant_api_key,
+            timeout=settings.qdrant_timeout_seconds,
+        )
+
+    async def scroll_document_chunks(
+        self,
+        *,
+        collection: str,
+        tenant_id: str,
+        kb_id: str,
+        document_id: str,
+        limit: int,
+        offset: str | None = None,
+    ) -> tuple[list[dict], str | None]:
+        """Return (chunks, next_offset) for one document, paginated."""
+        models = self._models
+        query_filter = models.Filter(
+            must=[
+                models.FieldCondition(key="tenant_id", match=models.MatchValue(value=tenant_id)),
+                models.FieldCondition(key="kb_id", match=models.MatchValue(value=kb_id)),
+                models.FieldCondition(
+                    key="document_id", match=models.MatchValue(value=document_id)
+                ),
+            ]
+        )
+        points, next_offset = await self._client.scroll(
+            collection_name=collection,
+            scroll_filter=query_filter,
+            limit=limit,
+            offset=offset,
+            with_payload=True,
+            with_vectors=False,
+        )
+        chunks = [self._to_chunk(point) for point in points]
+        return chunks, (str(next_offset) if next_offset is not None else None)
+
+    @staticmethod
+    def _to_chunk(point: Any) -> dict:
+        payload = dict(point.payload or {})
+        text = next((payload[key] for key in _TEXT_KEYS if payload.get(key)), "")
+        metadata = {k: v for k, v in payload.items() if k not in _TEXT_KEYS}
+        return {
+            "point_id": str(point.id),
+            "chunk_id": payload.get("chunk_id"),
+            "ordinal": payload.get("ordinal"),
+            "heading_path": payload.get("heading_path") or [],
+            "token_count": payload.get("token_count"),
+            "text": text,
+            "metadata": metadata,
+        }
+
+    async def close(self) -> None:
+        await self._client.close()

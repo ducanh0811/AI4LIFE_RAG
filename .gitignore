@@ -1,0 +1,14 @@
+/docs/
+.venv/
+.uv-cache/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.py[cod]
+.env
+.env.*
+!.env.example
+*.log
+/artifacts/
+/data/
+.docker-local/

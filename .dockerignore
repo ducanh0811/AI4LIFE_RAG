@@ -1,0 +1,15 @@
+.git
+.venv
+.uv-cache
+.pytest_cache
+.ruff_cache
+.docker-local
+**/__pycache__
+**/*.pyc
+.env
+.env.*
+docs
+tests
+artifacts
+data
+*.log
