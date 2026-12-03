@@ -43,7 +43,6 @@ class SectionTreeBuilder:
                     **chunk.metadata,
                     "section_id": section.id,
                     "section_path": list(section.heading_path),
-                    "chunking_schema_version": 2,
                 },
             )
             section.content_chunks.append(attached_chunk)

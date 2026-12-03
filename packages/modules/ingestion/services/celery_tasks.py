@@ -48,7 +48,7 @@ class _TaskLifecycleOutcome:
 
 
 def _build_processor(
-    *, tenant_id: str, operation_store: RedisIndexingOperationStore
+    *, operation_store: RedisIndexingOperationStore
 ) -> tuple[
     IngestionJobProcessor,
     ModelDenseEncoder,
@@ -56,7 +56,7 @@ def _build_processor(
     QdrantVectorAdapter,
 ]:
     settings = get_settings()
-    vector_writer = QdrantVectorAdapter.from_settings(settings, collection_name=tenant_id)
+    vector_writer = QdrantVectorAdapter.from_settings(settings)
     graph_writer = Neo4jGraphAdapter.from_settings(settings)
     dense_encoder = ModelDenseEncoder.from_settings(settings)
     token_counter = QwenTokenizerCounter.from_settings(settings)
@@ -70,7 +70,7 @@ def _build_processor(
     )
     return (
         IngestionJobProcessor(
-            reader=LocalNormalizedDocumentReader.from_settings(settings, tenant_id=tenant_id),
+            reader=LocalNormalizedDocumentReader.from_settings(settings),
             dense_encoder=dense_encoder,
             vector_writer=vector_writer,
             graph_writer=graph_writer,
@@ -128,7 +128,6 @@ async def _run_task_lifecycle(
             graph_writer,
             vector_writer,
         ) = _build_processor(
-            tenant_id=command.tenant_id,
             operation_store=operation_store,
         )
         result = await processor.process(command)
@@ -136,7 +135,6 @@ async def _run_task_lifecycle(
             return _TaskLifecycleOutcome(
                 result={
                     "event_type": "document.ingest.skipped",
-                    "event_id": command.event_id,
                     "ingestion_job_id": command.ingestion_job_id,
                     "reason": "operation_not_claimed",
                 }
@@ -235,7 +233,12 @@ async def _finalize_terminal_failure(
             operation.qdrant_state == IndexingStageState.COMPLETED
             and operation.neo4j_projection_state == IndexingStageState.COMPLETED
         )
-        if operation.document_id and not writes_completed:
+        write_may_have_started = (
+            getattr(error, "ingestion_stage", "") in {"qdrant.upsert", "neo4j.upsert"}
+            or operation.qdrant_state == IndexingStageState.COMPLETED
+            or operation.neo4j_projection_state == IndexingStageState.COMPLETED
+        )
+        if write_may_have_started and not writes_completed:
             operation = await operation_store.mark_compensation(
                 operation_id=operation.operation_id,
                 state=CompensationState.PENDING,
@@ -243,14 +246,9 @@ async def _finalize_terminal_failure(
             if vector_writer is None or graph_writer is None:
                 raise RuntimeError("cannot compensate without Qdrant and Neo4j adapters")
             vector_writer.delete_document(
-                kb_id=operation.kb_id,
-                document_id=operation.document_id,
                 operation_id=operation.operation_id,
             )
             graph_writer.delete_document(
-                tenant_id=command.tenant_id,
-                kb_id=operation.kb_id,
-                document_id=operation.document_id,
                 operation_id=operation.operation_id,
             )
             operation = await operation_store.mark_compensation(

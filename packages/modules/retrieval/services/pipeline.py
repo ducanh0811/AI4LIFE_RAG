@@ -8,15 +8,14 @@ from packages.observability import note, stage
 
 
 class RetrievalPipeline:
-    def __init__(self, *, embedder, searcher, reranker, tenant_id, kb_ids, reorder=True):
+    def __init__(self, *, embedder, searcher, reranker, collection_name, reorder=True):
         self.embedder = embedder
         self.searcher = searcher
         self.reranker = reranker
-        self.tenant_id = tenant_id
-        self.kb_ids = kb_ids
+        self.collection_name = collection_name
         self.reorder = reorder
 
-    async def retrieve(self, *, message, kb_ids=None, top_k=8, top_n=50, mode="hybrid"):
+    async def retrieve(self, *, message, top_k=8, top_n=50, mode="hybrid"):
         if mode not in {"dense", "sparse", "hybrid"}:
             raise ValueError("unsupported search mode")
         if not 1 <= top_k <= 50 or not top_k <= top_n <= 500:
@@ -27,23 +26,14 @@ class RetrievalPipeline:
                 if mode == "sparse"
                 else await asyncio.to_thread(self.embedder.embed_query, message)
             )
-        selected_kbs = self.kb_ids if kb_ids is None else kb_ids
-        # KB IDs select indexed data; no user, agent or access-grant lookup occurs.
         with stage("search"):
-            hits = []
-            for kb in dict.fromkeys(selected_kbs):
-                hits.extend(
-                    await self.searcher.search(
-                        collection=self.tenant_id,
-                        dense_vector=vector,
-                        query_text=message,
-                        tenant_id=self.tenant_id,
-                        document_ids=None,
-                        extra_filters={"kb_id": kb},
-                        top_n=top_n,
-                        mode=mode,
-                    )
-                )
+            hits = await self.searcher.search(
+                collection=self.collection_name,
+                dense_vector=vector,
+                query_text=message,
+                top_n=top_n,
+                mode=mode,
+            )
             hits.sort(key=lambda item: (-item.score, item.id))
         passages = []
         seen = set()
@@ -65,13 +55,10 @@ class RetrievalPipeline:
             passages.append(
                 RetrievedPassage(
                     chunk_id=p.get("chunk_id", hit.id),
-                    doc_id=p.get("document_id"),
-                    kb_id=p.get("kb_id"),
                     score=hit.score,
                     text=text,
                     heading_path=p.get("heading_path") or [],
                     source_uri=p.get("source_uri"),
-                    doc_title=p.get("doc_title"),
                     ordinal=p.get("ordinal"),
                     token_count=p.get("token_count"),
                     metadata=p,

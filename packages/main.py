@@ -67,8 +67,7 @@ def create_app(settings=None, *, retriever=None, model=None):
                     embedder=embedder,
                     searcher=searcher,
                     reranker=reranker,
-                    tenant_id=settings.tenant_id,
-                    kb_ids=settings.kb_ids,
+                    collection_name=settings.qdrant_collection_name,
                     reorder=settings.document_reorder_enabled,
                 )
             else:

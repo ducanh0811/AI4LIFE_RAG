@@ -12,8 +12,7 @@ from typing import Any
 from packages.modules.ingestion.core.config import Settings
 
 _SUBGRAPH_CYPHER = """
-MATCH (d:Document {tenant_id:$tenant_id, kb_id:$kb_id,
-                   document_id:$document_id})
+MATCH (d:Document {graph_node_id: "document", operation_id:$operation_id})
 OPTIONAL MATCH (d)-[:CONTAINS]->(ch:Chunk)
 WITH d, collect(DISTINCT ch) AS chunks
 OPTIONAL MATCH (a:Chunk)-[r:NEXT|CHILD_OF]->(b:Chunk)
@@ -47,16 +46,12 @@ class Neo4jSubgraphReader:
     async def read_document_subgraph(
         self,
         *,
-        tenant_id: str,
-        kb_id: str,
-        document_id: str,
+        operation_id: str,
     ) -> dict | None:
         async with self._driver.session(database=self._database) as session:
             result = await session.run(
                 _SUBGRAPH_CYPHER,
-                tenant_id=tenant_id,
-                kb_id=kb_id,
-                document_id=document_id,
+                operation_id=operation_id,
             )
             record = await result.single()
         if record is None or record["document"] is None:

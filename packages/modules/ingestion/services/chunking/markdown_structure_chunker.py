@@ -304,12 +304,8 @@ class MarkdownStructureChunker:
                         heading_path=routed_block.section_path,
                         strategy=strategy,
                         metadata={
-                            **document.metadata,
-                            "tenant_id": document.tenant_id,
-                            "document_id": document.document_id,
-                            "content_hash": document.content_hash,
-                            "language": document.language,
-                            "chunking_schema_version": 2,
+                            key: value for key, value in document.metadata.items()
+                            if key in {"source_uri", "ingestion_job_id"}
                         },
                         content_type=routed_block.content_type.value,
                         token_count=self._token_counter.count(piece.text),

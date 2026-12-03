@@ -21,19 +21,11 @@ class IndexingOperationStore(Protocol):
         self,
         *,
         operation_id: str,
-        kb_id: str,
         source_uri: str,
         command_payload: dict[str, object],
     ) -> IndexingOperation: ...
 
     async def claim_for_processing(self, *, operation_id: str) -> IndexingOperation | None: ...
-
-    async def record_document(
-        self,
-        *,
-        operation_id: str,
-        document_id: str,
-    ) -> IndexingOperation: ...
 
     async def mark_stage(
         self,

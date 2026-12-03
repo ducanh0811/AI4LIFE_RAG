@@ -4,8 +4,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
-    tenant_id: str = Field(default="default", min_length=1)
-    kb_ids: list[str] = ["default"]
+    qdrant_collection_name: str = Field(default="document_chunks", min_length=1)
     embedding_url: str = "http://host.docker.internal:18080/v1/embeddings"
     embedding_model: str = "Qwen/Qwen3-VL-Embedding-8B"
     embedding_api_key: str = ""

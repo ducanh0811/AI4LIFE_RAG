@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import hashlib
 import json
 from pathlib import Path
 
@@ -36,15 +35,12 @@ def resolve_source_path(source_uri: str, data_dir: Path) -> Path:
 
 
 class LocalNormalizedDocumentReader:
-    def __init__(self, data_dir: Path, *, tenant_id: str = "default") -> None:
+    def __init__(self, data_dir: Path) -> None:
         self.data_dir = Path(data_dir)
-        self.tenant_id = tenant_id
 
     @classmethod
-    def from_settings(
-        cls, settings: Settings, *, tenant_id: str = "default"
-    ) -> LocalNormalizedDocumentReader:
-        return cls(settings.data_dir, tenant_id=tenant_id)
+    def from_settings(cls, settings: Settings) -> LocalNormalizedDocumentReader:
+        return cls(settings.data_dir)
 
     async def read(self, source_uri: str) -> NormalizedDocumentRequest:
         path = resolve_source_path(source_uri, self.data_dir)
@@ -62,34 +58,9 @@ class LocalNormalizedDocumentReader:
             raise RetryableIngestionSourceError(f"source read failed: {source_uri}") from exc
         try:
             payload = json.loads(raw.decode("utf-8"))
-            if isinstance(payload, dict) and set(payload) == {"text"}:
-                payload = self._text_document(payload["text"], source_uri)
             return NormalizedDocumentRequest.model_validate(payload)
         except (UnicodeDecodeError, ValueError) as exc:
             raise PermanentIngestionSourceError(
                 f"source must be UTF-8 JSON satisfying the normalized-document contract: {source_uri}"
             ) from exc
 
-    def _text_document(self, text: object, source_uri: str) -> dict:
-        """Adapt minimal input to the indexing contract without storing an envelope.
-
-        Identity is stable across worker retries. Source files must remain immutable
-        while queued/processing; each seed invocation creates a fresh URI.
-        """
-        if not isinstance(text, str) or not text.strip():
-            raise ValueError("text must be a nonblank string")
-        identity = hashlib.sha256(source_uri.encode("utf-8")).hexdigest()
-        content_hash = hashlib.sha256(text.encode("utf-8")).hexdigest()
-        return {
-            "schema_version": "1.0",
-            "ingestion_job_id": "source-" + identity,
-            "tenant_id": self.tenant_id,
-            "document_id": "text-" + identity,
-            "source": {"connector": "manual-text", "original_uri": source_uri},
-            "content": {"text": text},
-            "normalized": {
-                "text": text,
-                "content_hash": content_hash,
-                "normalization_version": "text-v1",
-            },
-        }

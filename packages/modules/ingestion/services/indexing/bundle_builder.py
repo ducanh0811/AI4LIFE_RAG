@@ -29,8 +29,6 @@ class IndexingBundleBuilder:
         section_tree: SectionTree,
         search_documents: Sequence[SearchDocument],
         dense_encoder: DenseEncoder,
-        tenant_id: str = "default",
-        kb_id: str = "document_chunks",
     ) -> IndexingBundle:
         content_chunks = section_tree.content_chunks()
 
@@ -57,9 +55,6 @@ class IndexingBundleBuilder:
                 document=documents_by_id[chunk.id],
                 previous_chunk=ordered_chunks[index - 1] if index else None,
                 next_chunk=ordered_chunks[index + 1] if index + 1 < len(ordered_chunks) else None,
-                tenant_id=tenant_id,
-                kb_id=kb_id,
-                document_id=section_tree.document_id,
                 dense_vector=dense_vectors[index],
             )
             for index, chunk in enumerate(ordered_chunks)
@@ -68,8 +63,6 @@ class IndexingBundleBuilder:
             document_id=section_tree.document_id,
             strategy=section_tree.strategy,
             chunks=chunks,
-            tenant_id=tenant_id,
-            kb_id=kb_id,
         )
 
     def _encode_many(
@@ -93,14 +86,11 @@ class IndexingBundleBuilder:
         document: SearchDocument,
         previous_chunk: TextChunk | None,
         next_chunk: TextChunk | None,
-        tenant_id: str,
-        kb_id: str,
-        document_id: str,
         dense_vector: tuple[float, ...],
     ) -> IndexedChunk:
         return IndexedChunk(
             chunk_id=chunk.id,
-            qdrant_point_id=self._qdrant_point_id(tenant_id, kb_id, document_id, chunk.id),
+            qdrant_point_id=self._qdrant_point_id(chunk.id),
             source_text=document.source_text,
             search_text=document.search_text,
             dense_vector=dense_vector,
@@ -124,15 +114,12 @@ class IndexingBundleBuilder:
 
     @staticmethod
     def _qdrant_point_id(
-        tenant_id: str,
-        kb_id: str,
-        document_id: str,
         chunk_id: str,
     ) -> str:
         """Derive a valid, repeatable UUID while retaining the source chunk ID."""
         return str(
             uuid5(
                 NAMESPACE_URL,
-                f"novodan:{tenant_id}:{kb_id}:{document_id}:{chunk_id}",
+                f"novodan:document:{chunk_id}",
             )
         )

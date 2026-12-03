@@ -15,23 +15,13 @@ logger = get_logger(__name__)
 
 _DENSE_VECTOR_NAME = "dense"
 _SPARSE_VECTOR_NAME = "bm25"
-_PAYLOAD_KEYWORD_INDEXES = (
-    "kb_id",
-    "document_id",
-    "language",
-    "doc_type",
-)
-# Metadata equality filters remain correct without these optimization indexes.
-_OPTIONAL_PAYLOAD_KEYWORD_INDEXES = (
-    "tenant_id",
-    "chunk_id",
-    "parent_chunk_id",
-)
+_PAYLOAD_KEYWORD_INDEXES = ("ingestion_job_id",)
+_OPTIONAL_PAYLOAD_KEYWORD_INDEXES = ("chunk_id", "parent_chunk_id")
 _OPTIONAL_PAYLOAD_INTEGER_INDEXES = ("token_count",)
 
 
 class QdrantVectorAdapter:
-    """Create one tenant collection and batch-upsert stable hybrid points."""
+    """Replace one configured collection with stable hybrid points."""
 
     def __init__(self, *, client: Any, collection_name: str, batch_size: int = 100) -> None:
         if batch_size <= 0:
@@ -60,54 +50,15 @@ class QdrantVectorAdapter:
         """Run a read-only server probe without creating a collection."""
         self._client.get_collections()
 
-    def clear_collection(self) -> None:
-        """Delete only this adapter's configured collection, if it exists."""
-        if self._client.collection_exists(self._collection_name):
-            self._client.delete_collection(self._collection_name)
-
-    def delete_knowledge_base(self, *, kb_id: str) -> None:
-        """Delete every point of one KB from this tenant-scoped collection.
-
-        Used to purge an ephemeral chat-attachment KB. The tenant collection and
-        all other KBs are left untouched (kb_id is a payload filter, not a
-        collection).
-        """
+    def delete_document(self, *, operation_id: str | None = None) -> None:
+        """Delete current points, optionally restricted to one ingestion job."""
         if not self._client.collection_exists(self._collection_name):
             return
-        self._client.delete(
-            collection_name=self._collection_name,
-            points_selector=models.FilterSelector(
-                filter=models.Filter(
-                    must=[
-                        models.FieldCondition(
-                            key="kb_id",
-                            match=models.MatchValue(value=kb_id),
-                        ),
-                    ]
-                )
-            ),
-            wait=True,
-        )
-
-    def delete_document(
-        self,
-        *,
-        kb_id: str,
-        document_id: str,
-        operation_id: str | None = None,
-    ) -> None:
-        """Delete document points, optionally restricted to one ingestion job."""
-        if not self._client.collection_exists(self._collection_name):
-            return
-        conditions = [
-            models.FieldCondition(key="kb_id", match=models.MatchValue(value=kb_id)),
-            models.FieldCondition(key="document_id", match=models.MatchValue(value=document_id)),
-        ]
+        conditions = []
         if operation_id is not None:
             conditions.append(
                 models.FieldCondition(
-                    key="ingestion_job_id",
-                    match=models.MatchValue(value=operation_id),
+                    key="ingestion_job_id", match=models.MatchValue(value=operation_id)
                 )
             )
         self._client.delete(
@@ -119,15 +70,11 @@ class QdrantVectorAdapter:
     def upsert(self, index_points: Sequence[IndexPoint]) -> None:
         """Ensure schema/indexes then upsert points in deterministic batches."""
         if not index_points:
+            self.delete_document()
             return
         dense_dimension = self._dense_dimension(index_points)
         self.ensure_collection(dense_dimension)
-        documents = {
-            (str(point.payload["kb_id"]), str(point.payload["document_id"]))
-            for point in index_points
-        }
-        for kb_id, document_id in sorted(documents):
-            self.delete_document(kb_id=kb_id, document_id=document_id)
+        self.delete_document()
         for batch in self._batches(index_points, self._batch_size):
             self._client.upsert(
                 collection_name=self._collection_name,
@@ -158,7 +105,7 @@ class QdrantVectorAdapter:
                     },
                 )
             except Exception:
-                # Another worker may have created the tenant collection after our
+                # Another worker may have created the configured collection after our
                 # initial existence check. Validate its schema before proceeding.
                 if not self._client.collection_exists(self._collection_name):
                     raise

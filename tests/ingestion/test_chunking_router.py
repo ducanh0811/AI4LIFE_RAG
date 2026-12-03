@@ -22,12 +22,9 @@ Model AF-100 la quat huong truc luu luong 12.000 m3/h, cot ap thap 220 Pa.
 
 def _document(text: str = MARKDOWN, **overrides: object) -> NormalizedText:
     fields: dict[str, object] = {
-        "tenant_id": "t1",
-        "document_id": "doc-1",
         "text": text,
-        "content_hash": "hash",
         "language": "vi",
-        "metadata": {"kb_id": "kb_test"},
+        "metadata": {},
     }
     fields.update(overrides)
     return NormalizedText(**fields)
@@ -38,7 +35,7 @@ def test_markdown_is_chunked_into_a_navigable_section_tree():
 
     assert isinstance(result, ChunkingResult)
     assert isinstance(result.section_tree, SectionTree)
-    assert result.section_tree.document_id == "doc-1"
+    assert result.section_tree.document_id == "document"
     assert len(result.chunks) >= 1
 
 

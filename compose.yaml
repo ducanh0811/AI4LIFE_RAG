@@ -24,9 +24,8 @@ x-app: &app
     NEO4J_DATABASE: ${NEO4J_DATABASE:-neo4j}
     QDRANT_HOST: qdrant
     QDRANT_HTTP_PORT: "6333"
+    QDRANT_COLLECTION_NAME: ${QDRANT_COLLECTION_NAME:-document_chunks}
     QDRANT_URL: http://qdrant:6333
-    TENANT_ID: ${TENANT_ID:-default}
-    KB_IDS: ${KB_IDS:-["default"]}
     EMBEDDING_URL: ${EMBEDDING_URL:?Set EMBEDDING_URL}
     EMBEDDING_MODEL: ${EMBEDDING_MODEL:-Qwen/Qwen3-VL-Embedding-8B}
     EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
@@ -55,7 +54,7 @@ services:
 
   worker:
     <<: *app
-    command: ["celery", "-A", "packages.modules.ingestion.core.celery_app:celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
+    command: ["celery", "-A", "packages.modules.ingestion.core.celery_app:celery_app", "worker", "--loglevel=INFO", "--concurrency=1"]
     healthcheck:
       test: ["CMD", "celery", "-A", "packages.modules.ingestion.core.celery_app:celery_app", "inspect", "ping", "--timeout=5"]
       interval: 30s

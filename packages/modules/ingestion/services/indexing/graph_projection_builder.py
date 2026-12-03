@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import json
-
 from packages.modules.ingestion.domain.indexing import (
     GraphNode,
     GraphProjection,
@@ -14,31 +12,18 @@ from packages.modules.ingestion.domain.indexing import (
 
 
 class GraphProjectionBuilder:
-    """Create tenant, KB, document, and chunk graph contracts."""
+    """Create the current document and chunk graph contracts."""
 
     name = "neo4j-graph-projection-v1"
 
     def build(self, bundle: IndexingBundle, *, operation_id: str) -> GraphProjection:
         chunks_by_id = self._chunks_by_id(bundle.chunks)
-        tenant_node = self._tenant_node(bundle)
-        kb_node = self._kb_node(bundle)
         document_node = self._document_node(bundle, operation_id)
         chunk_nodes = tuple(
             self._chunk_node(bundle, chunk, operation_id) for chunk in bundle.chunks
         )
 
-        relationships: list[GraphRelationship] = [
-            GraphRelationship(
-                type="HAS_KB",
-                source_id=tenant_node.id,
-                target_id=kb_node.id,
-            ),
-            GraphRelationship(
-                type="HAS_DOCUMENT",
-                source_id=kb_node.id,
-                target_id=document_node.id,
-            ),
-        ]
+        relationships: list[GraphRelationship] = []
         relationships.extend(
             GraphRelationship(
                 type="CONTAINS",
@@ -69,20 +54,8 @@ class GraphProjectionBuilder:
                 )
 
         return GraphProjection(
-            nodes=(tenant_node, kb_node, document_node, *chunk_nodes),
+            nodes=(document_node, *chunk_nodes),
             relationships=tuple(relationships),
-        )
-
-    def _kb_node(self, bundle: IndexingBundle) -> GraphNode:
-        return GraphNode(
-            id=self._kb_node_id(bundle),
-            label="Kb",
-            properties={
-                "graph_node_id": self._kb_node_id(bundle),
-                "tenant_id": bundle.tenant_id,
-                "kb_id": bundle.kb_id,
-                "graph_projection_strategy": self.name,
-            },
         )
 
     def _document_node(self, bundle: IndexingBundle, operation_id: str) -> GraphNode:
@@ -90,14 +63,9 @@ class GraphProjectionBuilder:
             id=self._document_node_id(bundle),
             label="Document",
             properties={
-                **self._metadata_for_graph(self._shared_metadata(bundle.chunks)),
+                **self._source_metadata(self._shared_metadata(bundle.chunks)),
                 "graph_node_id": self._document_node_id(bundle),
-                "tenant_id": bundle.tenant_id,
-                "kb_id": bundle.kb_id,
-                "document_id": bundle.document_id,
                 "operation_id": operation_id,
-                "chunking_strategy": bundle.strategy,
-                "graph_projection_strategy": self.name,
             },
         )
 
@@ -108,18 +76,14 @@ class GraphProjectionBuilder:
             id=self._chunk_node_id(bundle, chunk.chunk_id),
             label="Chunk",
             properties={
-                **self._metadata_for_graph(chunk.metadata),
+                **self._source_metadata(chunk.metadata),
                 "graph_node_id": self._chunk_node_id(bundle, chunk.chunk_id),
-                "tenant_id": bundle.tenant_id,
-                "kb_id": bundle.kb_id,
                 "chunk_id": chunk.chunk_id,
                 "qdrant_point_id": chunk.qdrant_point_id,
-                "document_id": bundle.document_id,
                 "operation_id": operation_id,
                 "parent_chunk_id": chunk.parent_chunk_id,
                 "ordinal": chunk.metadata.get("ordinal"),
                 "token_count": chunk.metadata.get("token_count"),
-                "graph_projection_strategy": self.name,
             },
         )
 
@@ -149,50 +113,17 @@ class GraphProjectionBuilder:
         }
 
     @staticmethod
-    def _metadata_for_graph(metadata: dict[str, object]) -> dict[str, object]:
-        """Make known structured payload fields legal Neo4j properties.
-
-        Qdrant retains the original JSON metadata.  Neo4j has no map property
-        type, so provenance is represented there as stable JSON while all
-        other unsupported nested fields remain fail-closed in the adapter.
-        """
-        properties = dict(metadata)
-        provenance = properties.pop("provenance", None)
-        if provenance is not None:
-            try:
-                properties["provenance_json"] = json.dumps(
-                    provenance,
-                    ensure_ascii=False,
-                    separators=(",", ":"),
-                    sort_keys=True,
-                )
-            except (TypeError, ValueError) as exc:
-                raise ValueError("chunk provenance must be JSON-serializable") from exc
-        return properties
+    def _source_metadata(metadata: dict[str, object]) -> dict[str, object]:
+        return {
+            key: metadata[key]
+            for key in ("source_uri", "ingestion_job_id")
+            if key in metadata
+        }
 
     @staticmethod
     def _document_node_id(bundle: IndexingBundle) -> str:
-        return f"document:{bundle.tenant_id}:{bundle.kb_id}:{bundle.document_id}"
-
-    @staticmethod
-    def _tenant_node_id(bundle: IndexingBundle) -> str:
-        return f"tenant:{bundle.tenant_id}"
-
-    @staticmethod
-    def _kb_node_id(bundle: IndexingBundle) -> str:
-        return f"kb:{bundle.tenant_id}:{bundle.kb_id}"
+        return "document"
 
     @staticmethod
     def _chunk_node_id(bundle: IndexingBundle, chunk_id: str) -> str:
-        return f"chunk:{bundle.tenant_id}:{bundle.kb_id}:{bundle.document_id}:{chunk_id}"
-
-    def _tenant_node(self, bundle: IndexingBundle) -> GraphNode:
-        return GraphNode(
-            id=self._tenant_node_id(bundle),
-            label="Tenant",
-            properties={
-                "graph_node_id": self._tenant_node_id(bundle),
-                "tenant_id": bundle.tenant_id,
-                "graph_projection_strategy": self.name,
-            },
-        )
+        return f"chunk:{chunk_id}"

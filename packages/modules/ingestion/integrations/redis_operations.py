@@ -37,12 +37,10 @@ _STAGE_FIELDS = {
     "neo4j_projection": "neo4j_projection_state",
 }
 
-# Create only if absent; if present, the (kb_id, source_uri) must match so an
-# operation_id can never be reused for a different indexing source.
+# A job ID cannot be reused for a different source URI.
 _CREATE_OR_RESUME = """
 if redis.call('EXISTS', KEYS[1]) == 1 then
-  if redis.call('HGET', KEYS[1], 'kb_id') ~= ARGV[2]
-     or redis.call('HGET', KEYS[1], 'source_uri') ~= ARGV[3] then
+  if redis.call('HGET', KEYS[1], 'source_uri') ~= ARGV[2] then
     return redis.error_reply('operation_source_conflict')
   end
   return redis.call('HGETALL', KEYS[1])
@@ -50,14 +48,12 @@ end
 local clock = redis.call('TIME')
 local now_ms = tostring(clock[1] * 1000 + math.floor(clock[2] / 1000))
 redis.call('HSET', KEYS[1],
-  'operation_id', ARGV[1], 'kb_id', ARGV[2], 'source_uri', ARGV[3],
-  'command_payload', ARGV[4], 'state', 'pending',
-  'qdrant_state', 'pending', 'neo4j_projection_state', 'pending',
-  'document_id', '', 'attempt_count', '0',
-  'last_error', '', 'failure_stage', '', 'retryable', '1', 'compensation_state', 'not_required',
-  'lease_owner', '', 'lease_expires_at', '0',
+  'operation_id', ARGV[1], 'source_uri', ARGV[2], 'command_payload', ARGV[3],
+  'state', 'pending', 'qdrant_state', 'pending', 'neo4j_projection_state', 'pending',
+  'attempt_count', '0', 'last_error', '', 'failure_stage', '', 'retryable', '1',
+  'compensation_state', 'not_required', 'lease_owner', '', 'lease_expires_at', '0',
   'created_at_epoch_ms', now_ms, 'updated_at_epoch_ms', now_ms)
-redis.call('EXPIRE', KEYS[1], ARGV[5])
+redis.call('EXPIRE', KEYS[1], ARGV[4])
 return redis.call('HGETALL', KEYS[1])
 """
 
@@ -84,19 +80,6 @@ redis.call('HSET', KEYS[1], 'state', 'processing',
   'lease_owner', token, 'lease_expires_at', tostring(now + lease_seconds),
   'updated_at_epoch_ms', tostring(now * 1000))
 redis.call('EXPIRE', KEYS[1], ARGV[3])
-return redis.call('HGETALL', KEYS[1])
-"""
-
-_RECORD_DOCUMENT = """
-if redis.call('EXISTS', KEYS[1]) == 0 then return redis.error_reply('operation_not_found') end
-local cur = redis.call('HGET', KEYS[1], 'document_id')
-if cur ~= false and cur ~= '' and cur ~= ARGV[1] then
-  return redis.error_reply('document_conflict')
-end
-local clock = redis.call('TIME')
-local now_ms = tostring(clock[1] * 1000 + math.floor(clock[2] / 1000))
-redis.call('HSET', KEYS[1], 'document_id', ARGV[1], 'updated_at_epoch_ms', now_ms)
-redis.call('EXPIRE', KEYS[1], ARGV[2])
 return redis.call('HGETALL', KEYS[1])
 """
 
@@ -189,7 +172,6 @@ class RedisIndexingOperationStore:
         self,
         *,
         operation_id: str,
-        kb_id: str,
         source_uri: str,
         command_payload: dict[str, object],
     ) -> IndexingOperation:
@@ -197,7 +179,6 @@ class RedisIndexingOperationStore:
             _CREATE_OR_RESUME,
             operation_id,
             operation_id,
-            kb_id,
             source_uri,
             json.dumps(command_payload),
             self._checkpoint_ttl,
@@ -216,15 +197,6 @@ class RedisIndexingOperationStore:
             return None
         return _operation_from_hash(operation_id, _flat_to_dict(flat))
 
-    async def record_document(self, *, operation_id: str, document_id: str) -> IndexingOperation:
-        flat = await self._eval(
-            _RECORD_DOCUMENT,
-            operation_id,
-            document_id,
-            self._checkpoint_ttl,
-            conflict="operation source resolved to a different document",
-        )
-        return _operation_from_hash(operation_id, _flat_to_dict(flat))
 
     async def mark_stage(
         self,
@@ -449,16 +421,8 @@ def _tombstone_hash(operation: IndexingOperation) -> dict[str, str]:
     """Minimal record kept after success: enough for status + dedup, no checkpoint."""
     return {
         "operation_id": operation.operation_id,
-        "kb_id": operation.kb_id,
         "source_uri": operation.source_uri,
-        # Preserve tenant_id so the chunk/graph inspection endpoints can still
-        # resolve the Qdrant collection + Neo4j scope after the checkpoint is
-        # dropped (a completed job only keeps this tombstone).
-        "command_payload": json.dumps(
-            {"tenant_id": operation.command_payload.get("tenant_id", "")}
-        ),
         "state": str(IndexingOperationState.COMPLETED),
-        "document_id": operation.document_id or "",
         "attempt_count": str(operation.attempt_count),
         "last_error": "",
         "failure_stage": "",
@@ -485,13 +449,11 @@ def _operation_from_hash(operation_id: str, data: dict[str, str]) -> IndexingOpe
         raise ValueError("indexing operation command payload must be a JSON object")
     return IndexingOperation(
         operation_id=data.get("operation_id") or operation_id,
-        kb_id=data.get("kb_id", ""),
         source_uri=data.get("source_uri", ""),
         command_payload=payload,
         state=IndexingOperationState(data.get("state", "pending")),
         qdrant_state=IndexingStageState(data.get("qdrant_state", "pending")),
         neo4j_projection_state=IndexingStageState(data.get("neo4j_projection_state", "pending")),
-        document_id=data.get("document_id") or None,
         attempt_count=int(data.get("attempt_count") or 0),
         last_error=data.get("last_error") or None,
         failure_stage=data.get("failure_stage") or None,

@@ -12,7 +12,7 @@ from packages.modules.ingestion.integrations.tasks import (
     CeleryIngestionTaskQueue,
     IngestionTaskQueue,
 )
-from packages.modules.ingestion.services.batch_dispatcher import IngestionBatchDispatcher
+from packages.modules.ingestion.services.dispatcher import IngestionDispatcher
 from packages.modules.ingestion.services.indexing.operation_store import IndexingOperationStore
 
 
@@ -22,7 +22,7 @@ class Container:
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
         self._task_queue: IngestionTaskQueue | None = None
-        self._batch_dispatcher: IngestionBatchDispatcher | None = None
+        self._dispatcher: IngestionDispatcher | None = None
         self._operation_store: IndexingOperationStore | None = None
 
     @property
@@ -46,10 +46,10 @@ class Container:
             self._operation_store = RedisIndexingOperationStore.from_settings(self._settings)
         return self._operation_store
 
-    def ingestion_batch_dispatcher(self) -> IngestionBatchDispatcher:
-        if self._batch_dispatcher is None:
-            self._batch_dispatcher = IngestionBatchDispatcher(
+    def ingestion_dispatcher(self) -> IngestionDispatcher:
+        if self._dispatcher is None:
+            self._dispatcher = IngestionDispatcher(
                 task_queue=self.task_queue,
                 operation_store=self.operation_store,
             )
-        return self._batch_dispatcher
+        return self._dispatcher

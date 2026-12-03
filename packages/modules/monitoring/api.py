@@ -15,8 +15,7 @@ async def metrics(request: Request, kind: Literal["chat", "retrieval"] | None = 
 async def configuration(request: Request):
     settings = request.app.state.settings
     return {
-        "tenant_id": settings.tenant_id,
-        "kb_ids": settings.kb_ids,
+        "qdrant_collection_name": settings.qdrant_collection_name,
         "llm_model": settings.llm_model or None,
         "embedding_model": settings.embedding_model,
         "rerank_model": settings.rerank_model,

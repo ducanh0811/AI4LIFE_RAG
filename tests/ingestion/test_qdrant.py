@@ -37,9 +37,9 @@ def test_optional_index_failure_does_not_block_collection_setup() -> None:
 
 
 def test_required_payload_index_failure_remains_fatal() -> None:
-    client = _Client(failing_fields={"document_id"})
+    client = _Client(failing_fields={"ingestion_job_id"})
 
-    with pytest.raises(RuntimeError, match="cannot index document_id"):
+    with pytest.raises(RuntimeError, match="cannot index ingestion_job_id"):
         QdrantVectorAdapter(client=client, collection_name="tenant-1").ensure_collection(3)
 
 
@@ -62,39 +62,31 @@ class DocumentClient:
         self.points.update({point.id: point.payload for point in points})
 
 
-def _point(point_id, *, kb_id="kb", document_id="doc", job="job-new"):
+def _point(point_id, *, job="job-new"):
     from packages.modules.ingestion.services.indexing.index_point_builder import IndexPoint
 
     return IndexPoint(
         id=point_id,
         dense_vector=(0.1,),
         sparse_text="body",
-        payload={"kb_id": kb_id, "document_id": document_id, "ingestion_job_id": job},
+        payload={"ingestion_job_id": job},
     )
 
 
-def test_replacement_removes_obsolete_points_only_within_the_document_scope(monkeypatch):
+def test_replacement_removes_all_previous_points_in_configured_collection(monkeypatch):
     client = DocumentClient()
-    client.points = {
-        "obsolete": _point("obsolete", job="job-old").payload,
-        "other-document": _point("other-document", document_id="other").payload,
-        "other-kb": _point("other-kb", kb_id="other").payload,
-    }
-    adapter = QdrantVectorAdapter(client=client, collection_name="tenant", batch_size=1)
+    client.points = {"obsolete": _point("obsolete", job="old").payload, "another": _point("another").payload}
+    adapter = QdrantVectorAdapter(client=client, collection_name="document_chunks", batch_size=1)
     monkeypatch.setattr(adapter, "ensure_collection", lambda dimension: None)
     adapter.upsert((_point("new-a"), _point("new-b")))
+    assert set(client.points) == {"new-a", "new-b"}
     adapter.upsert((_point("replacement"),))
-    assert set(client.points) == {"replacement", "other-document", "other-kb"}
+    assert set(client.points) == {"replacement"}
 
 
 def test_compensation_cannot_delete_points_written_by_a_newer_job():
     client = DocumentClient()
-    client.points = {
-        "ours": _point("ours", job="job-failed").payload,
-        "newer": _point("newer", job="job-newer").payload,
-        "other-kb": _point("other-kb", kb_id="other", job="job-failed").payload,
-        "other-document": _point("other-document", document_id="other", job="job-failed").payload,
-    }
-    adapter = QdrantVectorAdapter(client=client, collection_name="tenant")
-    adapter.delete_document(kb_id="kb", document_id="doc", operation_id="job-failed")
-    assert set(client.points) == {"newer", "other-kb", "other-document"}
+    client.points = {"ours": _point("ours", job="failed").payload, "newer": _point("newer", job="newer").payload}
+    adapter = QdrantVectorAdapter(client=client, collection_name="document_chunks")
+    adapter.delete_document(operation_id="failed")
+    assert set(client.points) == {"newer"}

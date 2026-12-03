@@ -16,9 +16,9 @@ class ChatService:
         self.model = model
         self.context_chars = context_chars
 
-    async def answer(self, *, message: str, top_k: int = 8, kb_ids=None):
+    async def answer(self, *, message: str, top_k: int = 8):
         with stage("retrieval"):
-            passages = await self.retriever.retrieve(message=message, top_k=top_k, kb_ids=kb_ids)
+            passages = await self.retriever.retrieve(message=message, top_k=top_k)
         with stage("context"):
             context = []
             citations = []
@@ -33,7 +33,6 @@ class ChatService:
                     {
                         "index": number,
                         "chunk_id": p.chunk_id,
-                        "document_id": p.doc_id,
                         "source_uri": p.source_uri,
                     }
                 )

@@ -34,10 +34,8 @@ def deterministic_chunk_id(*, document_id: str, ordinal: int, text: str) -> str:
 class NormalizedText:
     """The minimum normalized-document context required to make chunks traceable."""
 
-    tenant_id: str
-    document_id: str
     text: str
-    content_hash: str
+    document_id: str = field(default="document", init=False)
     normalized_format: NormalizedTextFormat = NormalizedTextFormat.MARKDOWN
     language: str | None = None
     metadata: dict[str, object] = field(default_factory=dict)
@@ -129,9 +127,9 @@ class SectionNode:
 class SectionTree:
     """Pseudo tree representation ready to become a graph projection later."""
 
-    document_id: str
     strategy: str
     roots: list[SectionNode]
+    document_id: str = "document"
 
     def iter_sections(self):
         """Yield section nodes in source order without treating them as chunks."""

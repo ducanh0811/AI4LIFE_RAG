@@ -28,16 +28,11 @@ class RetrievedPassage:
     """A packed passage returned by /v1/retrieve."""
 
     chunk_id: str
-    doc_id: str | None
-    kb_id: str | None
     score: float
     text: str
     heading_path: list[str]
     source_uri: str | None = None
-    doc_title: str | None = None
     ordinal: int | None = None
     token_count: int | None = None
-    neighbor_chunk_ids: list[str] = field(default_factory=list)
-    neighbor_texts: list[str] = field(default_factory=list)
     metadata: dict = field(default_factory=dict)
     score_provenance: dict = field(default_factory=dict)

@@ -8,12 +8,12 @@ from packages.modules.ingestion.domain.indexing_operations import (
 from tests.ingestion.fakes import InMemoryIndexingOperationStore
 
 PAYLOAD = {
-    "event_id": "evt-1",
-    "batch_id": "batch-1",
-    "kb_id": "kb_test",
+
+
+
     "ingestion_job_id": "ing-1",
     "source_uri": "local://bucket/a.json",
-    "sequence": 0,
+
 }
 
 
@@ -21,7 +21,6 @@ async def _seeded() -> InMemoryIndexingOperationStore:
     store = InMemoryIndexingOperationStore()
     await store.create_or_resume(
         operation_id="ing-1",
-        kb_id="kb_test",
         source_uri="local://bucket/a.json",
         command_payload=PAYLOAD,
     )
@@ -32,16 +31,15 @@ async def test_create_or_resume_starts_pending_and_is_idempotent():
     store = InMemoryIndexingOperationStore()
 
     first = await store.create_or_resume(
-        operation_id="ing-1", kb_id="kb_test", source_uri="local://b/a", command_payload=PAYLOAD
+        operation_id="ing-1", source_uri="local://b/a", command_payload=PAYLOAD
     )
     second = await store.create_or_resume(
-        operation_id="ing-1", kb_id="other", source_uri="local://b/other", command_payload={}
+        operation_id="ing-1", source_uri="local://b/other", command_payload={}
     )
 
     assert first.state is IndexingOperationState.PENDING
     assert first.compensation_state is CompensationState.NOT_REQUIRED
     # Resuming must not overwrite the original command.
-    assert second.kb_id == "kb_test"
     assert second.source_uri == "local://b/a"
 
 
@@ -70,30 +68,11 @@ async def test_a_completed_operation_cannot_be_claimed_again():
     assert await store.claim_for_processing(operation_id="ing-1") is None
 
 
-async def test_record_document_pins_the_resolved_document():
-    store = await _seeded()
-
-    operation = await store.record_document(operation_id="ing-1", document_id="doc")
-
-    assert operation.document_id == "doc"
 
 
-async def test_record_document_is_idempotent_for_the_same_document():
-    store = await _seeded()
-    await store.record_document(operation_id="ing-1", document_id="doc")
-
-    again = await store.record_document(operation_id="ing-1", document_id="doc")
-    assert again.document_id == "doc"
 
 
-async def test_record_document_refuses_a_different_document_for_the_same_job():
-    store = await _seeded()
-    await store.record_document(operation_id="ing-1", document_id="doc")
 
-    with pytest.raises(ValueError) as info:
-        await store.record_document(operation_id="ing-1", document_id="other-doc")
-
-    assert "different document" in str(info.value)
 
 
 async def test_each_stage_checkpoint_is_recorded_independently():

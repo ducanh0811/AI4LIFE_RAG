@@ -27,11 +27,9 @@ class IndexedChunk:
 class IndexingBundle:
     """All index-ready chunks belonging to one document."""
 
-    document_id: str
     strategy: str
     chunks: tuple[IndexedChunk, ...]
-    tenant_id: str = "default"
-    kb_id: str = "document_chunks"
+    document_id: str = "document"
 
 
 @dataclass(frozen=True)

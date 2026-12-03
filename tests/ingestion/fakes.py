@@ -31,7 +31,6 @@ class InMemoryIndexingOperationStore:
         self,
         *,
         operation_id: str,
-        kb_id: str,
         source_uri: str,
         command_payload: dict[str, object],
     ) -> IndexingOperation:
@@ -40,7 +39,6 @@ class InMemoryIndexingOperationStore:
             return existing
         operation = IndexingOperation(
             operation_id=operation_id,
-            kb_id=kb_id,
             source_uri=source_uri,
             command_payload=dict(command_payload),
             state=IndexingOperationState.PENDING,
@@ -61,14 +59,6 @@ class InMemoryIndexingOperationStore:
         ):
             return None
         operation = replace(current, state=IndexingOperationState.PROCESSING)
-        self._operations[operation_id] = operation
-        return operation
-
-    async def record_document(self, *, operation_id: str, document_id: str) -> IndexingOperation:
-        current = self._operations[operation_id]
-        if current.document_id is not None and current.document_id != document_id:
-            raise ValueError("operation source resolved to a different document")
-        operation = replace(current, document_id=document_id)
         self._operations[operation_id] = operation
         return operation
 

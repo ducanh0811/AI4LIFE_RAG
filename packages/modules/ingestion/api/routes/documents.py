@@ -8,14 +8,12 @@ from packages.modules.ingestion.api.schemas import (
     DocumentChunksResponse,
     DocumentGraphResponse,
     IndexingOperationStatusResponse,
-    IngestionBatchAcceptedResponse,
-    IngestionBatchRequest,
-    IngestionJobAcceptedResponse,
-    IngestionJobRetryAcceptedResponse,
+        IngestionJobAcceptedResponse,
+    IngestionJobRequest,
 )
 from packages.modules.ingestion.core.errors import ValidationError
-from packages.modules.ingestion.deps import get_ingestion_batch_dispatcher, get_ingestion_inspector
-from packages.modules.ingestion.services.batch_dispatcher import IngestionBatchDispatcher
+from packages.modules.ingestion.deps import get_ingestion_dispatcher, get_ingestion_inspector
+from packages.modules.ingestion.services.dispatcher import IngestionDispatcher
 from packages.modules.ingestion.services.inspection import IngestionInspector
 
 router = APIRouter(
@@ -24,33 +22,13 @@ router = APIRouter(
 )
 
 
-@router.post("/ingestion-jobs", response_model=IngestionBatchAcceptedResponse, status_code=202)
-async def queue_ingestion_jobs(
-    payload: IngestionBatchRequest,
-    dispatcher: IngestionBatchDispatcher = Depends(get_ingestion_batch_dispatcher),
-) -> IngestionBatchAcceptedResponse:
-    """Queue normalized object URIs as Celery jobs without loading them in the API process."""
-    batch = await dispatcher.dispatch(
-        batch_id=payload.resolved_batch_id(),
-        tenant_id=payload.tenant_id,
-        kb_id=payload.kb_id,
-        source_uris=payload.source_uris,
-    )
-    return IngestionBatchAcceptedResponse(
-        batch_id=batch.batch_id,
-        tenant_id=batch.tenant_id,
-        kb_id=batch.kb_id,
-        dispatch_strategy=dispatcher.name,
-        jobs=[
-            IngestionJobAcceptedResponse(
-                ingestion_job_id=job.ingestion_job_id,
-                event_id=job.event_id,
-                source_uri=job.source_uri,
-                sequence=job.sequence,
-            )
-            for job in batch.jobs
-        ],
-    )
+@router.post("/ingestion-jobs", response_model=IngestionJobAcceptedResponse, status_code=202)
+async def queue_ingestion_job(
+    payload: IngestionJobRequest,
+    dispatcher: IngestionDispatcher = Depends(get_ingestion_dispatcher),
+) -> IngestionJobAcceptedResponse:
+    job = await dispatcher.dispatch(source_uri=payload.source_uri)
+    return IngestionJobAcceptedResponse(ingestion_job_id=job.ingestion_job_id, source_uri=job.source_uri)
 
 
 @router.get("/ingestion-jobs/{ingestion_job_id}", response_model=IndexingOperationStatusResponse)
@@ -63,13 +41,13 @@ async def get_ingestion_job(
 
 @router.post(
     "/ingestion-jobs/{ingestion_job_id}/retry",
-    response_model=IngestionJobRetryAcceptedResponse,
+    response_model=IngestionJobAcceptedResponse,
     status_code=202,
 )
 async def retry_ingestion_job(
     ingestion_job_id: str,
-    dispatcher: IngestionBatchDispatcher = Depends(get_ingestion_batch_dispatcher),
-) -> IngestionJobRetryAcceptedResponse:
+    dispatcher: IngestionDispatcher = Depends(get_ingestion_dispatcher),
+) -> IngestionJobAcceptedResponse:
     """Requeue a terminal job, resuming at the step where it died.
 
     Already-completed write stages are preserved so the re-run continues from the
@@ -80,11 +58,9 @@ async def retry_ingestion_job(
         raise ValidationError(
             "ingestion job must be failed, retryable, and fully compensated before retry"
         )
-    return IngestionJobRetryAcceptedResponse(
+    return IngestionJobAcceptedResponse(
         ingestion_job_id=job.ingestion_job_id,
-        event_id=job.event_id,
         source_uri=job.source_uri,
-        sequence=job.sequence,
     )
 
 

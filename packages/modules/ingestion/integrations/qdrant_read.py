@@ -35,9 +35,7 @@ class QdrantChunkReader:
         self,
         *,
         collection: str,
-        tenant_id: str,
-        kb_id: str,
-        document_id: str,
+        ingestion_job_id: str,
         limit: int,
         offset: str | None = None,
     ) -> tuple[list[dict], str | None]:
@@ -45,10 +43,8 @@ class QdrantChunkReader:
         models = self._models
         query_filter = models.Filter(
             must=[
-                models.FieldCondition(key="tenant_id", match=models.MatchValue(value=tenant_id)),
-                models.FieldCondition(key="kb_id", match=models.MatchValue(value=kb_id)),
                 models.FieldCondition(
-                    key="document_id", match=models.MatchValue(value=document_id)
+                    key="ingestion_job_id", match=models.MatchValue(value=ingestion_job_id)
                 ),
             ]
         )

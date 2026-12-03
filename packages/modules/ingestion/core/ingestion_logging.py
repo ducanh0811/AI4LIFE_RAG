@@ -45,36 +45,23 @@ _FORBIDDEN_METRIC_NAMES = frozenset(
 class IngestionLogContext:
     """Correlation fields safe to emit from API, Celery, and indexing stages."""
 
-    batch_id: str | None = None
-    kb_id: str | None = None
-    event_id: str | None = None
     ingestion_job_id: str | None = None
     source_uri: str | None = None
-    document_id: str | None = None
-    sequence: int | None = None
     attempt: int | None = None
 
     @classmethod
     def from_event(cls, payload: Mapping[str, object]) -> IngestionLogContext:
         return cls(
-            batch_id=_as_optional_str(payload.get("batch_id")),
-            kb_id=_as_optional_str(payload.get("kb_id")),
-            event_id=_as_optional_str(payload.get("event_id")),
             ingestion_job_id=_as_optional_str(payload.get("ingestion_job_id")),
             source_uri=_as_optional_str(payload.get("source_uri")),
-            sequence=_as_optional_int(payload.get("sequence")),
             attempt=_as_optional_int(payload.get("attempt")),
         )
 
     @classmethod
     def from_command(cls, command: Any) -> IngestionLogContext:
         return cls(
-            batch_id=_as_optional_str(command.batch_id),
-            kb_id=_as_optional_str(command.kb_id),
-            event_id=_as_optional_str(command.event_id),
             ingestion_job_id=_as_optional_str(command.ingestion_job_id),
             source_uri=_as_optional_str(command.source_uri),
-            sequence=_as_optional_int(command.sequence),
             attempt=_as_optional_int(command.attempt),
         )
 
@@ -82,13 +69,8 @@ class IngestionLogContext:
         return {
             key: value
             for key, value in {
-                "batch_id": self.batch_id,
-                "kb_id": self.kb_id,
-                "event_id": self.event_id,
                 "ingestion_job_id": self.ingestion_job_id,
                 "source_uri": self.source_uri,
-                "document_id": self.document_id,
-                "sequence": self.sequence,
                 "attempt": self.attempt,
             }.items()
             if value is not None

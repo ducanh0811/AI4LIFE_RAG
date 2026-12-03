@@ -39,11 +39,11 @@ class IndexPointBuilder:
         if not chunk.dense_vector:
             raise ValueError("Qdrant dense vector must not be empty")
         payload = {
-            **chunk.metadata,
-            "tenant_id": bundle.tenant_id,
-            "kb_id": bundle.kb_id,
+            "ordinal": chunk.metadata.get("ordinal"),
+            "heading_path": chunk.metadata.get("heading_path", []),
+            "source_uri": chunk.metadata.get("source_uri"),
+            "ingestion_job_id": chunk.metadata.get("ingestion_job_id"),
             "chunk_id": chunk.chunk_id,
-            "document_id": bundle.document_id,
             "token_count": chunk.metadata.get("token_count"),
             "source_text": chunk.source_text,
             "search_text": chunk.search_text,
@@ -52,7 +52,6 @@ class IndexPointBuilder:
             "child_chunk_ids": list(chunk.child_chunk_ids),
             "previous_chunk_id": chunk.previous_chunk_id,
             "next_chunk_id": chunk.next_chunk_id,
-            "indexing_strategy": self.name,
         }
         return IndexPoint(
             id=chunk.qdrant_point_id,

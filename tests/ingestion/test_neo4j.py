@@ -25,17 +25,10 @@ def test_replacement_clears_only_the_document_graph_before_writing_topology():
     query, parameters = transaction.calls[0]
     assert "DETACH DELETE" in query
     assert "node:Document OR node:Chunk" in query
-    assert parameters == {
-        "tenant_id": "tenant-a",
-        "kb_id": "kb_test",
-        "document_id": "doc-1",
-        "operation_id": None,
-    }
-    assert "tenant_id: $tenant_id" in query
-    assert "kb_id: $kb_id" in query
-    assert "document_id: $document_id" in query
+    assert parameters == {"operation_id": None}
+    assert "tenant_id" not in query and "kb_id" not in query
     writes = " ".join(query for query, _ in transaction.calls[1:])
-    for relationship in ("HAS_KB", "HAS_DOCUMENT", "CONTAINS", "NEXT", "CHILD_OF"):
+    for relationship in ("CONTAINS", "NEXT", "CHILD_OF"):
         assert relationship in writes
 
 
@@ -43,17 +36,9 @@ def test_compensation_uses_document_scope_and_ingestion_job_ownership():
     transaction = Transaction()
     Neo4jGraphAdapter._delete_document_transaction(
         transaction,
-        "tenant",
-        "kb",
-        "doc",
         "job-failed",
     )
     query, parameters = transaction.calls[0]
-    assert parameters == {
-        "tenant_id": "tenant",
-        "kb_id": "kb",
-        "document_id": "doc",
-        "operation_id": "job-failed",
-    }
+    assert parameters == {"operation_id": "job-failed"}
     assert "node.operation_id = $operation_id" in query
     assert "node:Document OR node:Chunk" in query

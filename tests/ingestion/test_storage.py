@@ -13,20 +13,7 @@ TEXT = "# Catalog\n\nQuat ly tam CF-200.\n"
 
 
 def _normalized_payload() -> dict[str, object]:
-    return {
-        "schema_version": "1.0",
-        "ingestion_job_id": "ing-1",
-        "tenant_id": "t_test",
-        "document_id": "doc-1",
-        "source": {"connector": "upload", "file_name": "catalog.md"},
-        "metadata": {},
-        "content": {"text": TEXT},
-        "normalized": {
-            "text": TEXT,
-            "content_hash": hashlib.sha256(TEXT.encode("utf-8")).hexdigest(),
-            "normalization_version": "1.0",
-        },
-    }
+    return {"text": TEXT}
 
 
 def test_local_uri_resolves_relative_to_data_directory(tmp_path):
@@ -63,24 +50,8 @@ async def test_reader_validates_a_local_normalized_document(tmp_path):
     folder.mkdir()
     (folder / "doc.json").write_text(json.dumps(_normalized_payload()), encoding="utf-8")
     document = await LocalNormalizedDocumentReader(tmp_path).read("local://normalized/doc.json")
-    assert document.document_id == "doc-1"
-    assert document.normalized.text == TEXT
-
-
-async def test_minimal_text_input_has_stable_identity_and_uses_worker_tenant(tmp_path):
-    (tmp_path / "normalized").mkdir()
-    (tmp_path / "normalized/demo.json").write_text(json.dumps({"text": TEXT}), encoding="utf-8")
-    reader = LocalNormalizedDocumentReader(tmp_path, tenant_id="team")
-    first = await reader.read("local://normalized/demo.json")
-    second = await reader.read("local://normalized/demo.json")
-    assert first.document_id == second.document_id
-    assert (
-        not {"document_version_id", "file_version_id", "version_sequence"}
-        & first.model_dump().keys()
-    )
-    assert first.tenant_id == "team"
-    assert first.normalized.text == TEXT
-    assert first.normalized.content_hash == hashlib.sha256(TEXT.encode()).hexdigest()
+    assert document.text == TEXT
+    assert document.model_dump() == {"text": TEXT}
 
 
 @pytest.mark.parametrize("payload", [{"text": " "}, {"text": 123}, {"text": TEXT, "unexpected": 1}])
@@ -106,7 +77,7 @@ async def test_invalid_file_is_a_permanent_error(tmp_path, raw):
 
 async def test_tampered_hash_is_rejected(tmp_path):
     payload = _normalized_payload()
-    payload["normalized"]["content_hash"] = "0" * 64
+    payload["content_hash"] = "0" * 64
     (tmp_path / "normalized").mkdir()
     (tmp_path / "normalized/doc.json").write_text(json.dumps(payload), encoding="utf-8")
     with pytest.raises(PermanentIngestionSourceError):
@@ -135,5 +106,5 @@ async def test_minimal_text_document_identity_survives_content_replacement(tmp_p
     original = await reader.read("local://normalized/demo.json")
     source.write_text(json.dumps({"text": "Replacement content"}), encoding="utf-8")
     replacement = await reader.read("local://normalized/demo.json")
-    assert replacement.document_id == original.document_id
-    assert replacement.normalized.content_hash != original.normalized.content_hash
+    assert original.text == "Original content"
+    assert replacement.text == "Replacement content"

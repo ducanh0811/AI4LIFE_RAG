@@ -31,10 +31,7 @@ def _settings(*, hard_max_tokens: int) -> Settings:
 
 def _document(text: str, *, document_id: str = "test") -> NormalizedText:
     return NormalizedText(
-        tenant_id="tenant",
-        document_id=document_id,
         text=text,
-        content_hash="content-hash",
     )
 
 
@@ -371,7 +368,6 @@ def test_horizontal_split_flattens_a_hierarchical_header_to_valid_gfm() -> None:
     result = _chunk(
         _wide_table(columns=7, rows=1, hierarchical=True),
         hard_max_tokens=51,
-        document_id="hierarchical-wide-table",
     )
 
     assert result.analysis.blocks[0].content_type.value == "table"

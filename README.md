@@ -1,184 +1,137 @@
-# AI4LIFE RAG
+﻿# AI4LIFE RAG
 
-Xem [diagram kiến trúc và bảng đối chiếu code](ARCHITECTURE.md) để kiểm chứng luồng hiện tại.
+AI4LIFE is a single-file RAG workspace: one FastAPI application and one Docker
+image, shared with a Celery ingestion worker. See [ARCHITECTURE.md](ARCHITECTURE.md)
+for the component flow and code locations.
 
-Modular monolith dựa trên phần RAG của `D:\novaria_chat`: **một FastAPI app,
-một Docker image**, worker Celery dùng chung code/image.
+The application indexes exactly one current source file. Each new indexing run
+replaces the current Qdrant collection contents and Neo4j graph. It keeps no
+previous file history. Chat turns are independent and use the current chunks.
+PDF extraction remains a placeholder; submit a normalized JSON file containing
+only `{"text": "Content to index"}`.
 
-```text
-packages/
-  main.py                       # lắp ghép module, lifespan, health, xử lý lỗi
-  config.py                     # cấu hình ứng dụng
-  logging.py                    # logging dùng chung cho API và worker
-  modules/
-    documents/api.py            # PDF placeholder, trả HTTP 501
-    ingestion/                  # API -> Redis queue -> worker -> indexes
-      api/                      # contract normalized JSON và trạng thái job
-      domain/                   # chunk/index/job entities
-      services/                 # chunking, embedding, indexing và retry
-      integrations/             # local files, Redis, Qdrant, Neo4j, model endpoint
-      core/                     # cấu hình và Celery app của module
-    retrieval/
-      public.py                 # interface Retriever cho module khác sử dụng
-      api.py                    # HTTP API tìm kiếm
-      services/pipeline.py      # embed -> hybrid -> rerank/reorder
-      integrations/             # model, Qdrant
-    chat/
-      api.py                    # HTTP API hỏi đáp
-      service.py                # một câu hỏi -> retrieval -> LLM -> câu trả lời
-      model.py                  # adapter HTTP gọi LLM
-  seed.py                       # nạp dữ liệu demo tường minh
-tests/                          # unit/regression tests theo module
-```
+## Local setup
 
-Chat gọi retrieval trực tiếp qua interface Python, không gọi HTTP nội bộ.
-Thêm tính năng mới bằng module riêng trong `modules/`, export interface cần dùng
-và nối dependency ở `main.py`. Router chỉ nhận/trả HTTP; nghiệp vụ nằm trong
-service, truy cập hạ tầng nằm trong adapter. Celery task gọi nghiệp vụ ingestion
-chung, không tạo một bản indexing logic riêng.
-
-Hiện chưa có PDF extraction; không có application auth, ACL, KEV, agent registry,
-enrichment, memory/history, MongoDB hay Temporal. Tenant/KB là định danh dữ liệu,
-không phải kiểm tra quyền. PostgreSQL không cần cho luồng này. Neo4j lưu cấu trúc
-tài liệu cho indexing và graph inspection; retrieval/chat chỉ đọc chunks từ Qdrant.
-
-## Chạy bằng Docker Compose
-
-Cần Docker Engine + Compose v2 trên Linux server; local có thể dùng Docker Desktop.
-Model embedding, rerank và LLM là các endpoint có sẵn, không chạy weights trong app.
-Nếu provider yêu cầu key, cấu hình `EMBEDDING_API_KEY`, `RERANK_API_KEY` và
-`LLM_API_KEY`; các key này chỉ được gửi đến provider tương ứng.
+Copy `.env.example` to `.env` and set the model endpoint URLs, model IDs, and
+Neo4j password. Model servers run outside the application. Optional
+`EMBEDDING_API_KEY`, `RERANK_API_KEY`, and `LLM_API_KEY` are sent only to the
+corresponding providers.
 
 ```powershell
 Copy-Item .env.example .env
-# Sửa passwords và model URLs/IDs trong .env.
 docker compose up -d --build --wait --wait-timeout 300
 docker compose logs -f api worker
 ```
 
-Linux dùng `cp .env.example .env`. Swagger ở `http://localhost:8000/docs`.
-Chỉ API được publish cổng; mặc định bind loopback `127.0.0.1`. Có thể cấu hình
-`API_BIND` theo mạng server. Credentials Neo4j và key của model provider
-là cấu hình hạ tầng; API app không yêu cầu bearer token.
+Open `http://localhost:8000/` for the workspace and
+`http://localhost:8000/docs` for the API. Compose publishes only the API port,
+bound to `127.0.0.1` by default (`API_BIND` and `API_PORT` configure it).
 
-Ingestion và retrieval phải dùng cùng `EMBEDDING_MODEL`, endpoint và collection:
-`TENANT_ID` là tên collection Qdrant; `KB_IDS` là mảng JSON các KB mặc định.
-Model trả vector bao nhiêu chiều thì ingestion tạo collection đúng chiều đó.
-Không thay model trên collection đã có dữ liệu: dùng collection mới và index lại.
-Docker build chỉ cache **tokenizer**, không tải weights. Nếu đổi tokenizer, truyền
-`TOKENIZER_MODEL` tương ứng khi build image và rebuild; không chỉ đổi biến runtime.
+API and worker share `QDRANT_COLLECTION_NAME`, default `document_chunks`, and the
+same embedding model and endpoint. Ingestion creates the named dense and BM25
+vectors using the embedding dimension returned by the provider. Reindex when
+changing the embedding model; do not query vectors from a different model.
+Docker caches the tokenizer, not model weights. Set the build argument
+`TOKENIZER_MODEL` to match `EMBEDDING_MODEL` and rebuild when changing it.
 
-## Nạp dữ liệu khi PDF chưa có
+## Index one file
 
-Luồng hiện tại: normalized JSON trên filesystem -> ingestion -> retrieval -> chat.
-API và worker dùng chung volume `documents-data` tại `/app/data`; chạy ngoài Docker
-thì dùng `DATA_DIR=./data`. Không cần object storage hoặc credentials lưu file.
-Lệnh sau chủ động tạo một tài liệu demo (không phải kết quả extract PDF):
+API and worker share the `documents-data` volume at `/app/data`. Outside Docker,
+set both processes to the same `DATA_DIR` (default `./data`). The seed command
+writes a normalized JSON file and submits its local URI; it does not extract PDF:
 
 ```sh
-docker compose exec api python -m packages.seed --kb-id default --text "AI4LIFE is a stateless RAG application."
+docker compose exec api python -m packages.seed --text "AI4LIFE is a stateless RAG application."
 ```
 
-Lệnh trả về `jobs[].ingestion_job_id`. Poll đến khi job có `state: completed`:
+The CLI accepts `--text` and optional `--api-url`. Its response contains
+`ingestion_job_id`, `source_uri`, and `status` directly. Poll the returned ID until
+`state` is `completed` before querying:
 
 ```sh
 curl http://localhost:8000/v1/documents/ingestion-jobs/JOB_ID
 curl -X POST http://localhost:8000/v1/retrieve -H 'Content-Type: application/json' -d '{"message":"What is AI4LIFE?"}'
-curl -X POST http://localhost:8000/v1/chat -H 'Content-Type: application/json' -d '{"message":"What is AI4LIFE?"}'
+curl -X POST http://localhost:8000/v1/chat -H 'Content-Type: application/json' -d '{"message":"What is AI4LIFE?","top_k":8}'
 ```
 
-PowerShell có thể dùng `Invoke-RestMethod -Method Post -Uri http://localhost:8000/v1/chat
--ContentType application/json -Body '{"message":"What is AI4LIFE?"}'` trên một dòng.
-Chat trả `answer`, `citations` (các nguồn đã đưa vào prompt), `used_retrieval` và `performance`.
-Mỗi request độc lập. Các nguồn không bảo đảm mô hình đã thực sự trích dẫn mọi nguồn.
-Nếu không có context phù hợp, model vẫn có thể trả lời kiến thức chung.
-
-Endpoint placeholder `POST /v1/documents` hoặc `/v1/extract` trả **501**;
-`GET /v1/document-processing/status` báo `pdf_processing: false`.
-
-Để index tài liệu chuẩn hóa của bạn, đặt file tại `/app/data/normalized/document.json`
-trong volume chung rồi gọi API. Ví dụ copy từ máy local:
+To use your own file, copy `document.json` into the shared data directory:
 
 ```sh
 docker compose exec api mkdir -p /app/data/normalized
 docker compose cp document.json api:/app/data/normalized/document.json
+curl -X POST http://localhost:8000/v1/documents/ingestion-jobs -H 'Content-Type: application/json' -d '{"source_uri":"local://normalized/document.json"}'
 ```
 
-```json
-POST /v1/documents/ingestion-jobs
-{
-  "tenant_id": "default",
-  "kb_id": "default",
-  "source_uris": ["local://normalized/document.json"]
-}
-```
+Submit one `source_uri` per job. Do not modify a submitted file while its job is
+queued or running. The worker reads it, chunks the text, calls embedding, and
+replaces the current indexes. Celery runs with concurrency 1. Redis retains job
+status, checkpoints, and retry state. Job IDs and source URIs support monitoring,
+retry, inspection, and citations; they do not select a separate search corpus.
+Inspection checks job ownership so an old job does not report the newer file's
+chunks or graph.
 
-File seed chỉ cần `{"text": "Nội dung cần index"}`. Adapter đọc file tự tạo ID/hash
-trong bộ nhớ để dùng với indexing; không lưu metadata envelope vào file seed.
-Tenant lấy từ job ingestion. Mỗi lần seed tạo một URI mới; không sửa file khi job
-đang chờ hoặc xử lý. Contract đầy đủ `NormalizedDocumentRequest` vẫn được hỗ trợ
-cho tích hợp document processing về sau. Indexing bất đồng bộ nên phải có
-**worker Celery** đang chạy. Redis giữ queue/checkpoint; worker đọc file local, chia
-chunks, gọi embedding và ghi Qdrant/Neo4j. Không chạy Celery Beat trong bản base.
+`POST /v1/documents` and `POST /v1/extract` return HTTP 501;
+`GET /v1/document-processing/status` reports `pdf_processing: false`.
 
-## Phát triển và pytest
+## Query and observe
 
-Cần Python 3.12 và [uv](https://docs.astral.sh/uv/getting-started/installation/).
+`POST /v1/retrieve` accepts `message`, `top_k` (default 8), `top_n` (default 50),
+and `mode` (`hybrid`, `dense`, or `sparse`). It embeds the query when needed,
+searches the one collection, deduplicates hits, reranks, and reorders for context.
+Hybrid uses dense plus BM25 reciprocal rank fusion. Reranking can be disabled
+with `RERANK_ENABLED=false`; provider failure falls back to search ordering.
+
+`POST /v1/chat` accepts only `message` and `top_k`. It calls retrieval directly
+through the Python `Retriever` interface and sends fresh source context and the
+question to the LLM. The response includes `answer`, `citations`, `used_retrieval`,
+and measured `performance`. Citations contain `index`, `chunk_id`, and
+`source_uri`. These identify context supplied to the model; they do not guarantee
+that the answer cited every source. With no relevant context, the model can
+answer using general knowledge without fabricated source citations.
+
+The plain HTML/CSS/JavaScript frontend requires no npm build. Playground shows
+citations and measured run timing; Ingestion submits a file URI and polls real
+job state; Performance shows recorded traces and service health. No sample
+statistics are displayed. Messages exist only in the page DOM and disappear on
+reload; previous turns are not sent to the backend.
+
+VS Code Live Server is supported at
+`http://localhost:5500/frontend/index.html`. Start the backend with
+`uv run uvicorn packages.main:app --reload`. Preview on localhost, 127.0.0.1, or
+IPv6 loopback ports 5500-5599 automatically calls API port 8000; backend CORS
+allows those local origins. Relative asset paths work from the repository root
+or `frontend/`. For another backend port, set the `api-base` meta tag in
+`frontend/index.html`; leave it empty for the same origin.
+
+`GET /v1/monitoring/metrics` retains up to 200 finished chat/retrieval traces in
+one API process, resetting on restart. It stores timing, counts, errors, and
+provider token usage, not questions or answers. Each API process has its own
+window. `?kind=chat` or `?kind=retrieval` filters finished traces; `active` counts
+all active runs. p50/p95 use nearest rank and include failed runs. Parent and
+child timing overlaps, so step durations should not be summed. Usage appears
+only when returned by the LLM provider; cost and TTFT are not estimated.
+Health probes check Redis, Qdrant, and Neo4j independently. The frontend labels
+Celery worker health as not checked rather than inferring it from Redis.
+
+## Development
+
+Use Python 3.12 and uv:
 
 ```sh
 uv sync --locked
 uv run pytest -q
 uv run ruff check packages tests
 uv run ruff format --check packages tests
-# Chạy từng module khi phát triển:
-uv run pytest tests/ingestion -q
-uv run pytest tests/retrieval tests/chat tests/documents -q
+node --test tests/frontend.test.mjs
 ```
 
-`uv.lock` cố định dependency cho local và Docker. Test doubles nằm trong
-`tests/ingestion/fakes.py`, không có fallback giả trong runtime. Test không cần
-model server thật.
-CI/CD sẽ được cấu hình sau.
+The lockfile pins dependencies. Test doubles live under `tests/`, and tests do
+not need real model servers. Run the API with
+`uv run uvicorn packages.main:app --reload` and the worker with
+`uv run celery -A packages.modules.ingestion.core.celery_app:celery_app worker -l INFO --concurrency=1`.
+On Windows use `--pool=solo` for the local worker. Outside Docker, configure
+reachable Redis, Qdrant, and Neo4j hosts rather than Docker service hostnames.
 
-## Giao diện chat và performance
-
-Mở `http://localhost:8000/` sau khi chạy API. FE nằm tại `frontend/`, dùng
-HTML/CSS/JavaScript thuần, không cần npm install hay bước build. FastAPI phục vụ
-FE cùng origin; static assets cũng được đóng vào wheel và Docker image.
-
-Preview bằng VS Code Live Server tại `http://localhost:5500/frontend/index.html`
-cũng được hỗ trợ. Chạy backend riêng bằng `uv run uvicorn packages.main:app --reload`;
-FE tự gọi API cổng `8000` khi preview từ localhost/127.0.0.1 ở cổng `5500–5599`.
-Backend cho phép CORS từ các origin preview local này. Assets dùng đường dẫn tương
-đối nên hoạt động cả khi Live Server mở từ root repo hoặc từ `frontend/`.
-Nếu backend dùng cổng khác, đặt origin vào `<meta name="api-base" content="http://localhost:8080">`
-trong `frontend/index.html`; khi deploy cùng backend, để content rỗng.
-
-- **Playground:** gửi từng câu hỏi độc lập, xem nguồn, token usage và timeline
-  embedding → search → rerank → context → LLM. Top K và KB có
-  thể chọn trên màn hình. Các tin nhắn chỉ ở DOM, mất khi tải lại trang; không
-  gửi history, không dùng localStorage hay cache câu trả lời.
-- **Ingestion:** tạo job từ URI `local://...` của JSON đã chuẩn hóa hoặc theo dõi
-  job ID có sẵn. Redis giữ queue/checkpoint/trạng thái ingestion, không cache chat.
-  PDF processing vẫn là placeholder. Không có RabbitMQ hoặc PostgreSQL.
-- **Performance:** số lượt thành công/lỗi, p50/p95 toàn lượt, timing từng bước,
-  trace gần nhất và trạng thái API/Redis/Qdrant/Neo4j. Redis hoạt động không chứng
-  minh worker đang chạy; worker hiển thị chưa kiểm tra.
-
-`GET /v1/monitoring/metrics` giữ tối đa **200 lượt chat/retrieval đã kết thúc trong
-bộ nhớ của một API process**, reset khi restart; không lưu câu hỏi/câu trả lời.
-Đây là cửa sổ gần nhất, không phải thống kê toàn hệ thống. Nhiều API worker có
-cửa sổ riêng. Bộ lọc `?kind=chat` hoặc `?kind=retrieval` lọc các lượt đã kết thúc;
-`active` luôn đếm mọi loại đang chạy. p50/p95 dùng nearest rank và gồm cả lượt lỗi.
-Các bước cha/con chồng lấp thời gian, không cộng tất cả duration thành tổng.
-Token usage chỉ có khi LLM provider trả về; không ước tính cost hay TTFT.
-
-Kiểm tra JavaScript thuần với Node nếu có: `node --test tests/frontend.test.mjs`.
-Các kiểm tra API/static/telemetry đã nằm trong bộ pytest.
-
-Chạy API trực tiếp: `uv run uvicorn packages.main:app --reload`. Chạy worker:
-`uv run celery -A packages.modules.ingestion.core.celery_app:celery_app worker -l INFO`.
-Ở Windows, worker dev cần `--pool=solo`; production Compose chạy Linux. Khi chạy
-ngoài Docker, cấu hình các host/port hạ tầng tương ứng trong `.env`, không dùng
-hostname Docker `redis`, `qdrant`, `neo4j` nếu chúng không resolve được. Khi API và
-worker chạy ngoài Docker, cả hai phải dùng cùng đường dẫn `DATA_DIR`.
+Add modules under `packages/modules/`; keep HTTP contracts in routers, business
+logic in services, infrastructure in adapters, and compose dependencies in
+`packages/main.py`. The Celery task uses the same ingestion services as the API.

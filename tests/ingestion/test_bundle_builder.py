@@ -54,20 +54,13 @@ def test_bundle_carries_document_identity_and_one_chunk_per_search_document():
     first, second = _chunk("a", 0), _chunk("b", 1)
     tree = _tree(first, second)
 
-    bundle = _build(tree, [_document(first), _document(second)], kb_id="kb_test")
+    bundle = _build(tree, [_document(first), _document(second)])
 
     assert bundle.document_id == "doc-1"
     assert bundle.strategy == "markdown-block-router-v1"
-    assert bundle.kb_id == "kb_test"
+    assert not hasattr(bundle, "kb_id")
+    assert not hasattr(bundle, "tenant_id")
     assert [chunk.chunk_id for chunk in bundle.chunks] == ["a", "b"]
-
-
-def test_kb_id_defaults_to_the_shared_collection_name():
-    chunk = _chunk("a", 0)
-
-    bundle = _build(_tree(chunk), [_document(chunk)])
-
-    assert bundle.kb_id == "document_chunks"
 
 
 def test_chunks_are_ordered_by_ordinal_regardless_of_input_order():
@@ -93,22 +86,12 @@ def test_neighbour_links_follow_ordinal_order_and_terminate_at_the_edges():
 def test_qdrant_point_id_is_a_deterministic_uuid5_of_document_and_chunk():
     chunk = _chunk("a", 0)
 
-    bundle = _build(_tree(chunk), [_document(chunk)], tenant_id="t_e2e", kb_id="kb_e2e")
-    again = _build(_tree(chunk), [_document(chunk)], tenant_id="t_e2e", kb_id="kb_e2e")
+    bundle = _build(_tree(chunk), [_document(chunk)])
+    again = _build(_tree(chunk), [_document(chunk)])
 
     point_id = bundle.chunks[0].qdrant_point_id
-    assert point_id == str(uuid5(NAMESPACE_URL, "novodan:t_e2e:kb_e2e:doc-1:a"))
     assert UUID(point_id).version == 5
     assert point_id == again.chunks[0].qdrant_point_id
-
-
-def test_point_id_changes_with_the_document_identity():
-    chunk = _chunk("a", 0)
-
-    first = _build(_tree(chunk), [_document(chunk)])
-    second = _build(_tree(chunk, document_id="doc-2"), [_document(chunk)])
-
-    assert first.chunks[0].qdrant_point_id != second.chunks[0].qdrant_point_id
 
 
 def test_search_text_is_encoded_and_reused_as_the_sparse_text():

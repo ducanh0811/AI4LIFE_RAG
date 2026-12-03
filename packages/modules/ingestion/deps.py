@@ -10,7 +10,7 @@ from __future__ import annotations
 from fastapi import Request
 
 from packages.modules.ingestion.core.container import Container
-from packages.modules.ingestion.services.batch_dispatcher import IngestionBatchDispatcher
+from packages.modules.ingestion.services.dispatcher import IngestionDispatcher
 from packages.modules.ingestion.services.inspection import IngestionInspector
 
 
@@ -18,8 +18,8 @@ def get_container(request: Request) -> Container:
     return request.app.state.container
 
 
-def get_ingestion_batch_dispatcher(request: Request) -> IngestionBatchDispatcher:
-    return get_container(request).ingestion_batch_dispatcher()
+def get_ingestion_dispatcher(request: Request) -> IngestionDispatcher:
+    return get_container(request).ingestion_dispatcher()
 
 
 def get_ingestion_inspector(request: Request) -> IngestionInspector:

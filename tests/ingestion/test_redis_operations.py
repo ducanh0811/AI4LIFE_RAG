@@ -54,9 +54,9 @@ async def test_scheduled_retry_releases_worker_lease_and_retains_durable_write_c
             "lease_expires_at": "9999999999",
             "qdrant_state": "completed",
             "neo4j_projection_state": "pending",
-            "document_id": "doc",
+
             "attempt_count": "1",
-            "kb_id": "kb",
+
             "source_uri": "local://bucket/doc.json",
         }
     )
@@ -71,7 +71,6 @@ async def test_scheduled_retry_releases_worker_lease_and_retains_durable_write_c
     assert operation.state is IndexingOperationState.PENDING
     assert operation.qdrant_state is IndexingStageState.COMPLETED
     assert operation.neo4j_projection_state is IndexingStageState.PENDING
-    assert operation.document_id == "doc"
     assert operation.attempt_count == 2
     assert client.data["lease_owner"] == ""
     assert client.data["lease_expires_at"] == "0"

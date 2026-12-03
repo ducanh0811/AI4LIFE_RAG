@@ -69,13 +69,12 @@ $('#chat-form').addEventListener('submit', async event => {
   const answer = message('assistant', 'Đang truy xuất nguồn và tạo câu trả lời…');
   const start = performance.now();
   try {
-    const kb = $('#kb-id').value.trim();
-    const result = await api('/v1/chat', post({message:text, top_k:topK, ...(kb ? {kb_id:[kb]} : {})}));
+    const result = await api('/v1/chat', post({message:text, top_k:topK}));
     answer.querySelector('.message-text').textContent = result.answer;
     const sources = document.createElement('div'); sources.className = 'sources';
     for (const citation of result.citations || []) {
       const chip = document.createElement('span'); chip.className = 'source';
-      chip.textContent = `[${citation.index}] ${citation.document_id || citation.chunk_id}`;
+      chip.textContent = `[${citation.index}] ${citation.chunk_id}`;
       chip.title = citation.source_uri || citation.chunk_id; sources.append(chip);
     }
     answer.append(sources);
@@ -95,8 +94,7 @@ document.querySelectorAll('[data-view]').forEach(button => button.addEventListen
 async function loadConfig() {
   try {
     config = await api('/v1/monitoring/configuration');
-    $('#model-info').innerHTML = `<b>LLM</b> ${e(config.llm_model || 'Chưa cấu hình')}<br><b>Embedding</b> ${e(config.embedding_model || 'Chưa cấu hình')}<br><b>Rerank</b> ${e(config.rerank_enabled ? config.rerank_model || 'Bật' : 'Tắt')}<br><b>KB</b> ${e(config.kb_ids.join(', '))}`;
-    $('#ingest-kb').value = config.kb_ids[0] || 'default';
+    $('#model-info').innerHTML = `<b>LLM</b> ${e(config.llm_model || 'Chưa cấu hình')}<br><b>Embedding</b> ${e(config.embedding_model || 'Chưa cấu hình')}<br><b>Rerank</b> ${e(config.rerank_enabled ? config.rerank_model || 'Bật' : 'Tắt')}`;
   } catch (error) {$('#model-info').textContent = `Không đọc được cấu hình: ${error.message}`;}
 }
 let metricsLoading = false;
@@ -152,9 +150,8 @@ setInterval(() => {if (currentJob && jobPending && $('#job-auto').checked && !do
 $('#ingest-form').addEventListener('submit', async event => {
   event.preventDefault(); const button = event.submitter; button.disabled = true;
   try {
-    if (!config) throw new Error('Chưa đọc được cấu hình tenant từ server. Tải lại trang rồi thử lại.');
-    const data = await api('/v1/documents/ingestion-jobs', post({tenant_id:config.tenant_id, kb_id:$('#ingest-kb').value.trim(), source_uris:[$('#source-uri').value.trim()]}));
-    const id = data.jobs?.[0]?.ingestion_job_id;
+    const data = await api('/v1/documents/ingestion-jobs', post({source_uri:$('#source-uri').value.trim()}));
+    const id = data.ingestion_job_id;
     $('#ingest-result').textContent = id ? `Đã tạo job: ${id}` : 'Đã gửi yêu cầu. Kiểm tra response qua API docs để lấy job ID.';
     if (id) {$('#job-id').value = id; loadJob(id);}
   } catch (error) {$('#ingest-result').textContent = error.message;}

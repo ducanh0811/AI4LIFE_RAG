@@ -36,10 +36,7 @@ def test_deterministic_chunk_id_is_stable_and_input_sensitive():
 
 def test_normalized_text_defaults_to_markdown():
     document = NormalizedText(
-        tenant_id="t1",
-        document_id="doc",
         text="# Title",
-        content_hash="hash",
     )
     assert document.normalized_format is NormalizedTextFormat.MARKDOWN
     assert document.language is None
@@ -55,7 +52,6 @@ def test_section_tree_orders_content_items_by_ordinal_across_sections():
     second.content_chunks = [_chunk(1, "earlier text", "s2")]
 
     tree = SectionTree(
-        document_id="doc",
         strategy="test-1",
         roots=[first, second],
     )

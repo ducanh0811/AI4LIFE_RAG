@@ -1,85 +1,82 @@
-# Kiến trúc hiện tại
+﻿# Current architecture
 
-Code nằm trực tiếp tại `packages/` ở root repository. **Modular monolith**:
-một FastAPI app và một Docker image; worker Celery là process riêng dùng chung image.
+AI4LIFE is a modular monolith with one FastAPI process and a Celery worker
+sharing the same code and Docker image. It indexes one current source file.
 
 ```mermaid
 flowchart TB
-    Client[Client / integration]
-    subgraph Image["Một codebase / một Docker image"]
-        subgraph API["FastAPI process — packages.main"]
-            Web["HTML / CSS / JavaScript<br/>Chat · Ingestion · Performance"]
-            Monitor["Monitoring API<br/>200 traces gần nhất / process memory"]
-            PDF["documents module<br/>PDF placeholder — HTTP 501"]
-            Ingest["ingestion API<br/>nhận URI, enqueue, xem trạng thái"]
-            Chat["chat module<br/>mỗi request độc lập"]
-            Retrieve["retrieval module<br/>hybrid → rerank → reorder"]
-            Chat -->|gọi Python trực tiếp| Retrieve
-        end
-        Worker["Celery worker process<br/>đọc → chunk → embed → index"]
-    end
-    Client -->|POST /v1/documents — PDF| PDF
-    Client -->|POST /v1/documents/ingestion-jobs| Ingest
-    Client -->|POST /v1/chat| Chat
-    Client -->|GET /| Web
-    Web -->|POST /v1/chat| Chat
-    Web -->|job submit / status| Ingest
-    Web -->|metrics / health| Monitor
-    Chat -.->|timings, counts, token usage| Monitor
-    Client -->|POST /v1/retrieve| Retrieve
-    Redis[("Redis<br/>queue + job checkpoints")]
-    Files[("Shared DATA_DIR<br/>normalized JSON trên filesystem")]
-    Qdrant[("Qdrant<br/>dense + BM25 chunks")]
-    Neo4j[("Neo4j<br/>document structure")]
-    Embed[Embedding endpoint]
-    Rerank[Rerank endpoint]
-    LLM[LLM endpoint]
-    Ingest -->|enqueue / trạng thái| Redis
-    Redis -->|job| Worker
-    Files -->|đọc normalized JSON| Worker
-    Worker -->|embedding| Embed
-    Worker -->|ghi chunks| Qdrant
-    Worker -->|write structure| Neo4j
-    Ingest -->|inspect graph| Neo4j
-    Monitor -->|health probe| Neo4j
-    Retrieve -->|query embedding| Embed
-    Retrieve -->|hybrid search| Qdrant
-    Retrieve -->|rerank passages| Rerank
-    Chat -->|câu hỏi + context → câu trả lời| LLM
-    style PDF fill:#fff4d6,stroke:#a66b00
+    Web[HTML / CSS / JavaScript workspace]
+    Chat[Stateless chat API]
+    Retrieve[Retrieval pipeline]
+    Ingest[Ingestion API and inspection]
+    Monitor[Metrics and health API]
+    PDF[PDF placeholder: HTTP 501]
+    Worker[Celery worker: concurrency 1]
+    Redis[(Redis queue and job checkpoints)]
+    Files[(Shared DATA_DIR: normalized JSON)]
+    Qdrant[(One Qdrant collection: current file)]
+    Graph[(One Neo4j graph: current file)]
+    Embed[Embedding provider]
+    Rerank[Rerank provider]
+    LLM[LLM provider]
+    Web --> Chat
+    Web --> Ingest
+    Web --> Monitor
+    Chat -->|Python interface| Retrieve
+    Chat --> LLM
+    Retrieve --> Embed
+    Retrieve -->|dense + BM25 RRF| Qdrant
+    Retrieve --> Rerank
+    Ingest --> Redis
+    Redis --> Worker
+    Files --> Worker
+    Worker --> Embed
+    Worker -->|replace current chunks| Qdrant
+    Worker -->|replace current structure| Graph
+    Ingest -->|job-owned inspection| Qdrant
+    Ingest -->|job-owned inspection| Graph
+    Monitor -->|independent health probes| Redis
+    Monitor --> Qdrant
+    Monitor --> Graph
 ```
 
-Các điểm để kiểm chứng:
+The normalized input file contains only `text`. Job submission accepts one
+`source_uri`; the response is `{ingestion_job_id, source_uri, status}`. API and
+worker mount the same data directory. Redis stores async lifecycle and retry
+checkpoints. Indexing replaces the current chunks and graph; previous file
+history is not retained. Job ownership prevents inspection of an older job from
+returning a newer file's content.
 
-- **PDF dừng tại placeholder:** chưa xử lý PDF sang ingestion. Nạp normalized
-  JSON qua `python -m packages.seed` hoặc copy file vào volume chung để kiểm tra RAG.
-- **Local filesystem:** API và worker mount cùng `documents-data` tại `/app/data`;
-  URI `local://normalized/doc.json` trỏ đến file trong thư mục này.
-- **Chat → retrieval là lời gọi Python**, không có HTTP nội bộ.
-- **Redis/Celery phục vụ ingestion**, không phải bộ nhớ hội thoại.
-- **Neo4j stores document structure for indexing and inspection.** Retrieval/chat
-  search Qdrant directly. Neo4j health probes run independently of retrieval.
-- Không có auth ứng dụng, ACL, KEV, memory/history, agent registry hay enrichment service.
-- Rerank có thể tắt bằng `RERANK_ENABLED=false`; nếu endpoint rerank lỗi, giữ
-  thứ tự search. Model endpoints nằm ngoài ứng dụng.
-- Không có CI/CD; dùng Docker Compose để chạy thủ công.
+Ingestion and retrieval use `QDRANT_COLLECTION_NAME` (default `document_chunks`).
+Retrieval searches this collection directly without data selection filters.
+The pipeline preserves query embedding, dense/BM25 fusion, deduplication,
+reranking, and context reordering. Neo4j stores a current Document root with
+Chunk nodes and CONTAINS, CHILD_OF, and NEXT relationships. Retrieval/chat read
+Qdrant; Neo4j inspection and health checks run independently.
 
-| Thành phần | Vị trí code |
+Chat accepts `message` and `top_k`, calls the retrieval Python interface, and
+sends two fresh messages to the LLM. Citations identify the supplied chunks and
+source URI. No conversation is persisted. Metrics retain at most 200 finished
+traces per API process and only display measured values. PDF extraction is a
+placeholder and does not silently feed ingestion.
+
+| Component | Code location |
 |---|---|
-| Lắp ghép app, lifespan và health | `packages/main.py` |
+| App composition, lifespan, health, static frontend | `packages/main.py` |
 | PDF placeholder | `packages/modules/documents/api.py` |
 | Ingestion API | `packages/modules/ingestion/api/routes/documents.py` |
-| Đọc trạng thái / chunks / graph | `packages/modules/ingestion/services/inspection.py` |
-| Logging chung cho API và worker | `packages/logging.py` |
-| Worker và task lifecycle | `packages/modules/ingestion/services/celery_tasks.py` |
-| Chunking / indexing | `packages/modules/ingestion/services/` |
+| Job/chunk/graph inspection | `packages/modules/ingestion/services/inspection.py` |
+| Worker lifecycle | `packages/modules/ingestion/services/celery_tasks.py` |
+| Chunking and indexing | `packages/modules/ingestion/services/` |
+| Model/store adapters | `packages/modules/ingestion/integrations/` |
 | Retrieval pipeline | `packages/modules/retrieval/services/pipeline.py` |
-| Interface giữa module | `packages/modules/retrieval/public.py` |
-| Chat stateless | `packages/modules/chat/service.py` |
-| FE thuần, không build | `frontend/` |
-| Workflow telemetry | `packages/observability.py` |
-| API metrics / health / cấu hình FE | `packages/modules/monitoring/api.py` |
-| Chạy API, worker và stores | `compose.yaml` |
+| Retrieval module interface | `packages/modules/retrieval/public.py` |
+| Stateless chat | `packages/modules/chat/service.py` |
+| Plain frontend | `frontend/` |
+| Measured workflow telemetry | `packages/observability.py` |
+| Metrics, configuration, independent health checks | `packages/modules/monitoring/api.py` |
+| Shared logging | `packages/logging.py` |
+| API, worker, stores, shared data volume | `compose.yaml` |
 
-Thêm tính năng bằng module mới; đặt nghiệp vụ trong service, truy cập hạ tầng
-trong adapter, export interface cần dùng và ghép dependency tại `main.py`.
+Business logic belongs in services, infrastructure access in adapters, and
+cross-module interfaces in `public.py`. Compose the dependencies in `main.py`.

@@ -10,7 +10,6 @@ router = APIRouter(tags=["retrieval"])
 class RetrieveRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     message: str = Field(min_length=1, max_length=16000)
-    kb_id: list[str] | None = Field(default=None, min_length=1, max_length=32)
     top_k: int = Field(default=8, ge=1, le=50)
     top_n: int = Field(default=50, ge=1, le=500)
     mode: Literal["hybrid", "dense", "sparse"] = "hybrid"
@@ -34,7 +33,6 @@ async def retrieve(body: RetrieveRequest, request: Request):
     with request.app.state.telemetry.trace("retrieval") as trace:
         passages = await request.app.state.retriever.retrieve(
             message=body.message,
-            kb_ids=body.kb_id,
             top_k=body.top_k,
             top_n=body.top_n,
             mode=body.mode,

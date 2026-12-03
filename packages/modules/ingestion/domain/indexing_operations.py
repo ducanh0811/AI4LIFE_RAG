@@ -104,13 +104,11 @@ class IndexingOperation:
     """Durable progress of one idempotent source-URI indexing operation."""
 
     operation_id: str
-    kb_id: str
     source_uri: str
     command_payload: Mapping[str, object]
     state: IndexingOperationState
     qdrant_state: IndexingStageState = IndexingStageState.PENDING
     neo4j_projection_state: IndexingStageState = IndexingStageState.PENDING
-    document_id: str | None = None
     attempt_count: int = 0
     last_error: str | None = None
     failure_stage: str | None = None
