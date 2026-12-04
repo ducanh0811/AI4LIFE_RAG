@@ -35,5 +35,6 @@ class IngestionDispatcher:
             return None
         payload = dict(operation.command_payload)
         self._task_queue.enqueue(payload=payload, task_id=operation.operation_id)
-        return QueuedIngestionJob(ingestion_job_id=operation.operation_id,
-                                  source_uri=operation.source_uri)
+        return QueuedIngestionJob(
+            ingestion_job_id=operation.operation_id, source_uri=operation.source_uri
+        )

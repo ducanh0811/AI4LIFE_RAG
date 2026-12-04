@@ -59,16 +59,25 @@ class IngestionJobCommand:
     @classmethod
     def from_payload(cls, payload: dict[str, object]) -> IngestionJobCommand:
         required = ("ingestion_job_id", "source_uri")
-        if any(not isinstance(payload.get(key), str) or not payload[key].strip() for key in required):
+        if any(
+            not isinstance(payload.get(key), str) or not payload[key].strip() for key in required
+        ):
             raise ValueError("ingestion_job_id and source_uri must be nonblank strings")
         attempt = payload.get("attempt", 0)
         if type(attempt) is not int or attempt < 0:
             raise ValueError("ingestion attempt must be a non-negative integer")
-        return cls(ingestion_job_id=payload["ingestion_job_id"], source_uri=payload["source_uri"], attempt=attempt)
+        return cls(
+            ingestion_job_id=payload["ingestion_job_id"],
+            source_uri=payload["source_uri"],
+            attempt=attempt,
+        )
 
     def as_payload(self) -> dict[str, object]:
-        return {"ingestion_job_id": self.ingestion_job_id, "source_uri": self.source_uri,
-                "attempt": self.attempt}
+        return {
+            "ingestion_job_id": self.ingestion_job_id,
+            "source_uri": self.source_uri,
+            "attempt": self.attempt,
+        }
 
 
 @dataclass(frozen=True)
@@ -82,6 +91,7 @@ class IngestionJobResult:
 
     def as_dict(self) -> dict[str, object]:
         from dataclasses import asdict
+
         result = asdict(self)
         result["qdrant_point_ids"] = list(self.qdrant_point_ids)
         return result
@@ -289,8 +299,13 @@ class IngestionJobProcessor:
         )
 
     @staticmethod
-    def _normalized_text(document: NormalizedDocumentRequest, command: IngestionJobCommand) -> NormalizedText:
+    def _normalized_text(
+        document: NormalizedDocumentRequest, command: IngestionJobCommand
+    ) -> NormalizedText:
         return NormalizedText(
             text=document.text,
-            metadata={"source_uri": command.source_uri, "ingestion_job_id": command.ingestion_job_id},
+            metadata={
+                "source_uri": command.source_uri,
+                "ingestion_job_id": command.ingestion_job_id,
+            },
         )

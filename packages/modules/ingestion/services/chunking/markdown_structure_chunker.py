@@ -304,7 +304,8 @@ class MarkdownStructureChunker:
                         heading_path=routed_block.section_path,
                         strategy=strategy,
                         metadata={
-                            key: value for key, value in document.metadata.items()
+                            key: value
+                            for key, value in document.metadata.items()
                             if key in {"source_uri", "ingestion_job_id"}
                         },
                         content_type=routed_block.content_type.value,

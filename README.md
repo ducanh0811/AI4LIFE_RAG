@@ -77,7 +77,7 @@ chunks or graph.
 
 `POST /v1/retrieve` accepts `message`, `top_k` (default 8), `top_n` (default 50),
 and `mode` (`hybrid`, `dense`, or `sparse`). It embeds the query when needed,
-searches the one collection, deduplicates hits, reranks, and reorders for context.
+searches the one collection, reranks hits, and reorders for context.
 Hybrid uses dense plus BM25 reciprocal rank fusion. Reranking can be disabled
 with `RERANK_ENABLED=false`; provider failure falls back to search ordering.
 

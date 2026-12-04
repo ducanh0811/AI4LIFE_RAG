@@ -63,4 +63,3 @@ class LocalNormalizedDocumentReader:
             raise PermanentIngestionSourceError(
                 f"source must be UTF-8 JSON satisfying the normalized-document contract: {source_uri}"
             ) from exc
-

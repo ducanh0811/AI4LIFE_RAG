@@ -10,21 +10,17 @@ class Embedder:
 
 def pipeline():
     search = InMemoryHybridSearcher()
-    for pid, kb, tenant, text in [
-        ("current", "kb", "tenant", "current source"),
-        ("second", "kb", "tenant", "second source"),
-        ("other-kb", "other", "tenant", "other knowledge"),
-        ("other-tenant", "kb", "other", "other collection"),
+    for pid, collection, text in [
+        ("current", "document_chunks", "current source"),
+        ("second", "document_chunks", "second source"),
+        ("other", "other_collection", "other collection"),
     ]:
         search.add(
-            collection=tenant,
+            collection=collection,
             point_id=pid,
             vector=[1, 0],
             payload={
-                "tenant_id": tenant,
-                "kb_id": kb,
                 "chunk_id": pid,
-                "document_id": "doc",
                 "source_text": text,
                 "ordinal": 0,
             },
@@ -33,8 +29,7 @@ def pipeline():
         embedder=Embedder(),
         searcher=search,
         reranker=IdentityReranker(),
-        tenant_id="tenant",
-        kb_ids=["kb"],
+        collection_name="document_chunks",
     )
 
 
@@ -44,9 +39,11 @@ async def test_retrieval_requires_no_neo4j_or_version_reader():
     assert result[0].text == "current source"
 
 
-async def test_explicit_kb_is_a_data_filter_without_access_grants():
-    result = await pipeline().retrieve(message="question", kb_ids=["other"])
-    assert [p.chunk_id for p in result] == ["other-kb"]
+async def test_retrieval_searches_only_the_configured_collection():
+    instance = pipeline()
+    instance.collection_name = "other_collection"
+    result = await instance.retrieve(message="question")
+    assert [p.chunk_id for p in result] == ["other"]
 
 
 async def test_sparse_search_does_not_call_embedding():
@@ -71,7 +68,7 @@ async def test_reranker_receives_all_search_hits_and_top_k():
     assert len(await instance.retrieve(message="question", top_k=1)) == 1
 
 
-async def test_search_hits_are_deduplicated_before_reranking_without_a_graph_lookup():
+async def test_search_hits_with_repeated_ids_are_preserved_before_reranking():
     from packages.modules.retrieval.domain.models import ScoredChunk
 
     class Searcher:
@@ -87,6 +84,7 @@ async def test_search_hits_are_deduplicated_before_reranking_without_a_graph_loo
             assert [(p.chunk_id, p.text) for p in passages] == [
                 ("same", "best copy"),
                 ("other", "other"),
+                ("same", "duplicate"),
             ]
             return passages[:top_k]
 
@@ -94,9 +92,8 @@ async def test_search_hits_are_deduplicated_before_reranking_without_a_graph_loo
         embedder=Embedder(),
         searcher=Searcher(),
         reranker=Reranker(),
-        tenant_id="tenant",
-        kb_ids=["kb", "kb", "other"],
+        collection_name="document_chunks",
         reorder=False,
     )
-    result = await instance.retrieve(message="question", top_k=2)
-    assert [p.chunk_id for p in result] == ["same", "other"]
+    result = await instance.retrieve(message="question", top_k=3)
+    assert [p.chunk_id for p in result] == ["same", "other", "same"]

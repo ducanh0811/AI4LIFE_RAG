@@ -1,7 +1,9 @@
 """Minimal single-file ingestion contracts."""
 
 from typing import Any, Literal
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
 from packages.modules.ingestion.domain.sources import parse_local_uri
 
 

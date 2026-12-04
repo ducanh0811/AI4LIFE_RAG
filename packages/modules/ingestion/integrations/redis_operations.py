@@ -197,7 +197,6 @@ class RedisIndexingOperationStore:
             return None
         return _operation_from_hash(operation_id, _flat_to_dict(flat))
 
-
     async def mark_stage(
         self,
         *,

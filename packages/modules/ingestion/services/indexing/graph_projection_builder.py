@@ -114,11 +114,7 @@ class GraphProjectionBuilder:
 
     @staticmethod
     def _source_metadata(metadata: dict[str, object]) -> dict[str, object]:
-        return {
-            key: metadata[key]
-            for key in ("source_uri", "ingestion_job_id")
-            if key in metadata
-        }
+        return {key: metadata[key] for key in ("source_uri", "ingestion_job_id") if key in metadata}
 
     @staticmethod
     def _document_node_id(bundle: IndexingBundle) -> str:

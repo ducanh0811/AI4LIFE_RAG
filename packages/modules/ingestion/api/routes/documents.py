@@ -8,7 +8,7 @@ from packages.modules.ingestion.api.schemas import (
     DocumentChunksResponse,
     DocumentGraphResponse,
     IndexingOperationStatusResponse,
-        IngestionJobAcceptedResponse,
+    IngestionJobAcceptedResponse,
     IngestionJobRequest,
 )
 from packages.modules.ingestion.core.errors import ValidationError
@@ -28,7 +28,9 @@ async def queue_ingestion_job(
     dispatcher: IngestionDispatcher = Depends(get_ingestion_dispatcher),
 ) -> IngestionJobAcceptedResponse:
     job = await dispatcher.dispatch(source_uri=payload.source_uri)
-    return IngestionJobAcceptedResponse(ingestion_job_id=job.ingestion_job_id, source_uri=job.source_uri)
+    return IngestionJobAcceptedResponse(
+        ingestion_job_id=job.ingestion_job_id, source_uri=job.source_uri
+    )
 
 
 @router.get("/ingestion-jobs/{ingestion_job_id}", response_model=IndexingOperationStatusResponse)

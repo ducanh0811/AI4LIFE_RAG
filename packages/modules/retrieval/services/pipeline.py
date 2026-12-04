@@ -36,12 +36,8 @@ class RetrievalPipeline:
             )
             hits.sort(key=lambda item: (-item.score, item.id))
         passages = []
-        seen = set()
         for hit in hits:
             p = hit.payload
-            if hit.id in seen:
-                continue
-            seen.add(hit.id)
             text = next(
                 (
                     p[key]

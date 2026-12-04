@@ -91,12 +91,8 @@ class QdrantHybridSearcher:
             response = await self._client.query_points(
                 collection_name=collection,
                 prefetch=[
-                    models.Prefetch(
-                        query=dense_vector, using="dense", limit=top_n
-                    ),
-                    models.Prefetch(
-                        query=sparse_query, using="bm25", limit=top_n
-                    ),
+                    models.Prefetch(query=dense_vector, using="dense", limit=top_n),
+                    models.Prefetch(query=sparse_query, using="bm25", limit=top_n),
                 ],
                 query=models.FusionQuery(fusion=models.Fusion.RRF),
                 limit=top_n,

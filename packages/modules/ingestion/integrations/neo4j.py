@@ -53,9 +53,7 @@ _RELATIONSHIP_QUERIES = {
     ),
 }
 
-_CLEAR_INDEXING_GRAPH = (
-    "MATCH (node) WHERE node:Document OR node:Chunk DETACH DELETE node"
-)
+_CLEAR_INDEXING_GRAPH = "MATCH (node) WHERE node:Document OR node:Chunk DETACH DELETE node"
 
 
 class Neo4jGraphAdapter:
@@ -107,9 +105,7 @@ class Neo4jGraphAdapter:
             session.execute_write(self._delete_document_transaction, operation_id)
 
     @staticmethod
-    def _delete_document_transaction(
-        transaction: Any, operation_id: str | None = None
-    ) -> None:
+    def _delete_document_transaction(transaction: Any, operation_id: str | None = None) -> None:
         transaction.run(
             "MATCH (node) WHERE (node:Document OR node:Chunk) "
             "AND ($operation_id IS NULL OR node.operation_id = $operation_id) "
