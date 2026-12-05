@@ -17,6 +17,5 @@ class Settings(BaseSettings):
     neo4j_user: str = "neo4j"
     neo4j_password: str = ""
     neo4j_database: str = "neo4j"
-    document_reorder_enabled: bool = True
     log_level: str = "INFO"
     log_json: bool = False

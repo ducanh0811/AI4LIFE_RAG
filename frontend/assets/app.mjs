@@ -43,7 +43,7 @@ function renderRun(trace, target) {
     ${trace.steps.map(step => {
       const left = Math.min(100, Math.max(0, step.offset_ms / total * 100));
       const width = Math.max(0, Math.min(100 - left, (step.duration_ms || 0) / total * 100));
-      const child = ['query_embedding','search','reorder'].includes(step.name);
+      const child = ['query_embedding','search'].includes(step.name);
       return `<div class="step ${child ? 'child' : step.name === 'retrieval' ? 'parent' : ''}"><div class="step-title"><span class="${step.status === 'error' ? 'error' : ''}">${e(labels[step.name] || step.name)}</span><span>${ms(step.duration_ms)}</span></div><div class="track"><div class="bar" style="left:${left}%;width:${width}%"></div></div></div>`;
     }).join('')}
     <div class="counts"><div>Chunks đưa vào context<b>${n(counts.returned_chunks)}</b></div><div>Context characters<b>${n(counts.context_chars)}</b></div><div>Input tokens<b>${n(usage?.prompt_tokens)}</b></div><div>Output tokens<b>${n(usage?.completion_tokens)}</b></div></div>

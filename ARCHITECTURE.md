@@ -30,7 +30,7 @@ flowchart TB
     Chunk --> Embed[Embedding provider]
     Embed --> Qdrant[(Qdrant: dense + BM25)]
     Chunk --> Graph[(Neo4j: Document / Chunk / NEXT)]
-    Chat --> Retrieve[Retrieval: embed / hybrid / top-k / reorder]
+    Chat --> Retrieve[Retrieval: embed / hybrid / top-k]
     Retrieve --> Embed
     Retrieve --> Qdrant
     Chat --> LLM[LLM provider]
@@ -166,8 +166,7 @@ flowchart LR
     E --> H[Qdrant dense + BM25 / RRF]
     H --> D[Bỏ hit không có text]
     D --> R[Search-order top_k]
-    R --> O[Context reorder]
-    O --> C[Ghép context / đánh số nguồn]
+    R --> C[Ghép context / đánh số nguồn]
     C --> L[Một lần gọi LLM]
     L --> A[Answer / citations / performance]
 ```
@@ -175,7 +174,7 @@ flowchart LR
 1. Search một collection `QDRANT_COLLECTION_NAME`, mặc định `document_chunks`; không lọc tenant/KB/version.
 2. Mode hybrid kết hợp dense và BM25 bằng RRF tại Qdrant. Dense chỉ tìm vector; sparse chỉ BM25 và bỏ query embedding.
 3. Mặc định lấy `top_n=50` candidates; text ưu tiên `source_text`, rồi `search_text`, rồi `text`. Retrieval không dedup: giữ các hit trùng ID trong giới hạn top_n.
-4. Chọn `top_k` theo điểm search/RRF; không gọi reranker. Sau đó có thể reorder cho long context.
+4. Chọn `top_k` theo điểm search/RRF giảm dần; nếu bằng điểm thì theo ID. Giữ nguyên thứ tự này trong context, không rerank hoặc reorder.
 5. Chat gọi retrieval một lần, ghép tối đa 24.000 ký tự context mặc định; mỗi passage tối đa 6.000 ký tự.
 6. LLM nhận hai message mới: system chứa hướng dẫn/sources và user chứa câu hỏi hiện tại.
 7. Trả answer, citations và performance. Agentic RAG chỉ là placeholder tại `packages/modules/chat/agentic.py`; `/v1/chat/agentic` trả HTTP 501. Chưa có agent loop, query rewrite, graph expansion, MCP hoặc MCQ output contract chạy thật.
@@ -411,7 +410,7 @@ Volumes: documents-data, redis-data, qdrant-data, neo4j-data. Frontend cùng ori
 | Agentic RAG / ReAct, đổi query, search nhiều vòng | Code placeholder và endpoint 501; chat hiện tại retrieval một lần |
 | MCP tool_search | Có protocol cho tool_search/tool_expand_context trong code placeholder; chưa có MCP server |
 | Model MCQ Answer | Chưa có contract/prompt/validation chuyên MCQ |
-| Rerank và context reorder | Đã bỏ rerank; giữ context reorder |
+| Rerank và context reorder | Đã bỏ cả rerank và context reorder |
 
 Các phần còn thiếu là khoảng cách thiết kế, không phải chức năng đã tự động triển khai. Muốn đạt sơ đồ cần làm riêng PDF/vision, parent–child chunk nếu cần, graph context expansion, agent/search tool và MCQ output.
 

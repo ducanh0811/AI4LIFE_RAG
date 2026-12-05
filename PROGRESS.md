@@ -5,6 +5,11 @@
 - Agentic RAG is code-only scaffolding: `/v1/chat/agentic` returns HTTP 501.
   `/v1/chat` continues to use single-pass retrieval and answer generation.
 - Removed reranking from the retrieval service, settings, Compose and frontend.
+- Follow-up: removed document reorder, its configuration and telemetry stage.
+  Retrieval and chat context preserve descending search/RRF score order.
+  Follow-up checks: 47 focused Python tests and 4 frontend tests passed; Standards
+  and Spec reviews each found 0 issues. Full suite: 203 passed, same 7 failures
+  and 2 collection errors. See [review details](docs/remove-reorder-review.md).
 - Default embedding/tokenizer: `microsoft/harrier-oss-v1-0.6b`; query-only
   retrieval instruction and 1024-dimensional provider response validation.
 - Added a credential-presence helper that returns booleans only. The user's

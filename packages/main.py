@@ -56,7 +56,6 @@ def create_app(settings=None, *, retriever=None, model=None):
                     embedder=embedder,
                     searcher=searcher,
                     collection_name=settings.qdrant_collection_name,
-                    reorder=settings.document_reorder_enabled,
                 )
             else:
                 app.state.retriever = retriever

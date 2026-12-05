@@ -1,5 +1,13 @@
 # Agentic placeholder / Harrier validation — 2026-12-05
 
+Follow-up: document reorder was also removed after initial commit `106c0ad`.
+Current focused suite: **47 passed** (four obsolete reorder tests removed, one
+regression test added). Current full suite: **203 passed, 7 failed, 2 collection
+errors, 1 skipped**, with the same ingestion failures listed below. Independent
+Standards/Spec review: **0 findings on each axis**. See
+[the follow-up review](remove-reorder-review.md). The results below describe the
+initial placeholder/Harrier change before this follow-up.
+
 Scope: agentic orchestration is a placeholder only. `/v1/chat/agentic` returns 501;
 existing `/v1/chat` remains single-pass. Reranking was removed. Harrier defaults,
 query instruction, tokenizer selection and 1024-dimensional response validation

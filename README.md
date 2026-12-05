@@ -77,9 +77,11 @@ chunks or graph.
 
 `POST /v1/retrieve` accepts `message`, `top_k` (default 8), `top_n` (default 50),
 and `mode` (`hybrid`, `dense`, or `sparse`). It embeds the query when needed,
-searches the one collection, takes the best `top_k` hits, and reorders for context.
+searches the one collection and takes the best `top_k` hits in descending search
+score order (ties use search-hit ID). That order is preserved when building chat context.
 Hybrid uses dense plus BM25 reciprocal rank fusion. There is no reranker service
 or reranker configuration; old `RERANK_*` environment variables are ignored.
+Document reorder was also removed; `DOCUMENT_REORDER_ENABLED` is ignored.
 
 `POST /v1/chat` accepts only `message` and `top_k`. It calls retrieval directly
 through the Python `Retriever` interface and sends fresh source context and the

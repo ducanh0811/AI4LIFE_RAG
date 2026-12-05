@@ -1,18 +1,16 @@
-"""Embed -> hybrid search -> top-k -> reorder. No reranker, ACL or KEV."""
+"""Embed -> hybrid search -> top-k in search order. No reranker, ACL or KEV."""
 
 import asyncio
 
 from packages.modules.retrieval.domain.models import RetrievedPassage
-from packages.modules.retrieval.services.document_reorder import reorder_for_long_context
 from packages.observability import note, stage
 
 
 class RetrievalPipeline:
-    def __init__(self, *, embedder, searcher, collection_name, reorder=True):
+    def __init__(self, *, embedder, searcher, collection_name):
         self.embedder = embedder
         self.searcher = searcher
         self.collection_name = collection_name
-        self.reorder = reorder
 
     async def retrieve(self, *, message, top_k=8, top_n=50, mode="hybrid"):
         if mode not in {"dense", "sparse", "hybrid"}:
@@ -62,9 +60,7 @@ class RetrievalPipeline:
             )
             if len(passages) == top_n:
                 break
-        ranked = passages[:top_k]
-        with stage("reorder"):
-            result = reorder_for_long_context(ranked) if self.reorder else ranked
+        result = passages[:top_k]
         note("search_hits", len(hits))
         note("returned_chunks", len(result))
         return result

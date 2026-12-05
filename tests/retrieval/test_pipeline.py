@@ -76,8 +76,31 @@ async def test_search_hits_with_repeated_ids_keep_search_order():
         embedder=Embedder(),
         searcher=Searcher(),
         collection_name="document_chunks",
-        reorder=False,
     )
     result = await instance.retrieve(message="question", top_k=3)
     assert [p.chunk_id for p in result] == ["same", "other", "same"]
     assert [p.score for p in result] == [0.9, 0.7, 0.5]
+
+
+async def test_top_k_preserves_search_relevance_order_in_context():
+    from packages.modules.retrieval.domain.models import ScoredChunk
+    from packages.observability import TelemetryStore
+
+    class Searcher:
+        async def search(self, **kwargs):
+            return [
+                ScoredChunk("d", 0.6, {"source_text": "fourth"}),
+                ScoredChunk("b", 0.8, {"source_text": "second"}),
+                ScoredChunk("a", 0.9, {"source_text": "first"}),
+                ScoredChunk("c", 0.7, {"source_text": "third"}),
+            ]
+
+    instance = RetrievalPipeline(
+        embedder=Embedder(), searcher=Searcher(), collection_name="document_chunks"
+    )
+    store = TelemetryStore()
+    with store.trace("retrieval") as trace:
+        result = await instance.retrieve(message="question", top_k=3)
+    assert [p.chunk_id for p in result] == ["a", "b", "c"]
+    assert [p.text for p in result] == ["first", "second", "third"]
+    assert [step["name"] for step in trace.export()["steps"]] == ["query_embedding", "search"]
