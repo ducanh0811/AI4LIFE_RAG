@@ -1,5 +1,4 @@
 from packages.modules.retrieval.integrations.hybrid import InMemoryHybridSearcher
-from packages.modules.retrieval.integrations.rerank import IdentityReranker
 from packages.modules.retrieval.services.pipeline import RetrievalPipeline
 
 
@@ -28,7 +27,6 @@ def pipeline():
     return RetrievalPipeline(
         embedder=Embedder(),
         searcher=search,
-        reranker=IdentityReranker(),
         collection_name="document_chunks",
     )
 
@@ -56,19 +54,14 @@ async def test_sparse_search_does_not_call_embedding():
     assert await instance.retrieve(message="question", mode="sparse")
 
 
-async def test_reranker_receives_all_search_hits_and_top_k():
-    class Reranker:
-        async def rerank(self, *, query, passages, top_k):
-            assert [p.chunk_id for p in passages] == ["current", "second"]
-            assert top_k == 1
-            return passages[:top_k]
-
+async def test_search_order_is_trimmed_to_top_k_without_a_reranker():
     instance = pipeline()
-    instance.reranker = Reranker()
-    assert len(await instance.retrieve(message="question", top_k=1)) == 1
+    result = await instance.retrieve(message="question", top_k=1)
+    assert [p.chunk_id for p in result] == ["current"]
+    assert result[0].score_provenance["final_method"] == "hybrid"
 
 
-async def test_search_hits_with_repeated_ids_are_preserved_before_reranking():
+async def test_search_hits_with_repeated_ids_keep_search_order():
     from packages.modules.retrieval.domain.models import ScoredChunk
 
     class Searcher:
@@ -79,21 +72,12 @@ async def test_search_hits_with_repeated_ids_are_preserved_before_reranking():
                 ScoredChunk("other", 0.7, {"source_text": "other", "chunk_id": "other"}),
             ]
 
-    class Reranker:
-        async def rerank(self, *, query, passages, top_k):
-            assert [(p.chunk_id, p.text) for p in passages] == [
-                ("same", "best copy"),
-                ("other", "other"),
-                ("same", "duplicate"),
-            ]
-            return passages[:top_k]
-
     instance = RetrievalPipeline(
         embedder=Embedder(),
         searcher=Searcher(),
-        reranker=Reranker(),
         collection_name="document_chunks",
         reorder=False,
     )
     result = await instance.retrieve(message="question", top_k=3)
     assert [p.chunk_id for p in result] == ["same", "other", "same"]
+    assert [p.score for p in result] == [0.9, 0.7, 0.5]

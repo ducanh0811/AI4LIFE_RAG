@@ -8,6 +8,8 @@ from pathlib import Path
 from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from packages.embedding_contract import HARRIER_MODEL
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -50,14 +52,14 @@ class Settings(BaseSettings):
 
     # Embedding service (company-forwarded in local development).
     embedding_url: str | None = None
-    embedding_model: str | None = None
+    embedding_model: str | None = HARRIER_MODEL
     embedding_api_key: str = ""
     embedding_timeout_seconds: float = 30.0
 
     # The chunking token counter uses the embedding model's tokenizer, but not
-    # its 8B weights.  Production images pre-cache the tokenizer at build time
+    # its weights. Production images pre-cache the tokenizer at build time
     # and keep this local-only to avoid a runtime Hugging Face dependency.
-    tokenizer_model: str = "Qwen/Qwen3-VL-Embedding-8B"
+    tokenizer_model: str = HARRIER_MODEL
     tokenizer_local_files_only: bool = True
 
     # Final embedding requests sent before Qdrant indexing.  These limits are

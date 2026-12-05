@@ -1,6 +1,6 @@
 ﻿# AI4LIFE RAG — Workflow, API và dữ liệu lưu trữ
 
-Tài liệu mô tả source code tại ngày 2026-12-04, kèm đối chiếu với `rag.excalidraw`. Cấu hình mẫu và chức năng có trong code không đồng nghĩa các model/server đã được kiểm chứng end-to-end.
+Tài liệu mô tả source code tại ngày 2026-12-05, kèm đối chiếu với `rag_workflow.excalidraw`. Cấu hình mẫu và chức năng có trong code không đồng nghĩa các model/server đã được kiểm chứng end-to-end.
 
 ## 1. Phạm vi
 
@@ -30,10 +30,9 @@ flowchart TB
     Chunk --> Embed[Embedding provider]
     Embed --> Qdrant[(Qdrant: dense + BM25)]
     Chunk --> Graph[(Neo4j: Document / Chunk / NEXT)]
-    Chat --> Retrieve[Retrieval: embed / hybrid / rerank / reorder]
+    Chat --> Retrieve[Retrieval: embed / hybrid / top-k / reorder]
     Retrieve --> Embed
     Retrieve --> Qdrant
-    Retrieve --> Rerank[Rerank provider]
     Chat --> LLM[LLM provider]
     Ingest -->|inspection| Qdrant
     Ingest -->|inspection| Graph
@@ -166,7 +165,7 @@ flowchart LR
     Q[Câu hỏi] --> E[Query embedding]
     E --> H[Qdrant dense + BM25 / RRF]
     H --> D[Bỏ hit không có text]
-    D --> R[Rerank top_k]
+    D --> R[Search-order top_k]
     R --> O[Context reorder]
     O --> C[Ghép context / đánh số nguồn]
     C --> L[Một lần gọi LLM]
@@ -175,11 +174,11 @@ flowchart LR
 
 1. Search một collection `QDRANT_COLLECTION_NAME`, mặc định `document_chunks`; không lọc tenant/KB/version.
 2. Mode hybrid kết hợp dense và BM25 bằng RRF tại Qdrant. Dense chỉ tìm vector; sparse chỉ BM25 và bỏ query embedding.
-3. Mặc định lấy `top_n=50` candidates; text ưu tiên `source_text`, rồi `search_text`, rồi `text`. Retrieval không dedup: các hit trùng ID vẫn được chuyển tới reranker, trong giới hạn top_n.
-4. Rerank chọn `top_k`; có thể tắt hoặc fallback khi rerank không sử dụng được. Sau đó có thể reorder cho long context.
+3. Mặc định lấy `top_n=50` candidates; text ưu tiên `source_text`, rồi `search_text`, rồi `text`. Retrieval không dedup: giữ các hit trùng ID trong giới hạn top_n.
+4. Chọn `top_k` theo điểm search/RRF; không gọi reranker. Sau đó có thể reorder cho long context.
 5. Chat gọi retrieval một lần, ghép tối đa 24.000 ký tự context mặc định; mỗi passage tối đa 6.000 ký tự.
 6. LLM nhận hai message mới: system chứa hướng dẫn/sources và user chứa câu hỏi hiện tại.
-7. Trả answer, citations và performance. Chưa có agent loop, query rewrite, MCP hoặc MCQ output contract.
+7. Trả answer, citations và performance. Agentic RAG chỉ là placeholder tại `packages/modules/chat/agentic.py`; `/v1/chat/agentic` trả HTTP 501. Chưa có agent loop, query rewrite, graph expansion, MCP hoặc MCQ output contract chạy thật.
 
 Prompt cho phép trả lời câu hỏi chung bằng kiến thức model khi nguồn không đủ, nhưng không bịa citations. Citations response liệt kê nguồn đưa vào context; chưa kiểm chứng từng nguồn đã được model thực sự trích trong answer.
 
@@ -205,7 +204,7 @@ Prefix nghiệp vụ là `/v1`. Swagger: `/docs`; OpenAPI JSON: `/openapi.json`.
 | GET | `/v1/documents/ingestion-jobs/{id}/graph` | Graph inspection |
 | POST | `/v1/retrieve` | Passages, chưa gọi LLM trả lời |
 | POST | `/v1/chat` | Retrieval + LLM |
-| GET | `/v1/monitoring/configuration` | Collection/model names, rerank/PDF/memory flags |
+| GET | `/v1/monitoring/configuration` | Collection/model names, single-pass chat, agentic placeholder/PDF/memory flags |
 | GET | `/v1/monitoring/health` | Health từng service; worker `not_checked` |
 | GET | `/v1/monitoring/metrics` | Metrics gần đây; tùy chọn `kind=chat` hoặc `kind=retrieval` |
 
@@ -251,7 +250,7 @@ Inspection chỉ nhận completed job. Khi job mới thay dữ liệu, chunks jo
 | `top_n` | 1–500, mặc định 50, phải >= top_k |
 | `mode` | hybrid / dense / sparse; mặc định hybrid |
 
-Response: `{query, results, performance}`. Mỗi result: `chunk_id`, `score`, `text`, `heading_path`, `source_uri`, `ordinal`, `token_count`, `metadata`, `score_provenance`. Metadata chứa payload index; score provenance mô tả nguồn điểm search/rerank.
+Response: `{query, results, performance}`. Mỗi result: `chunk_id`, `score`, `text`, `heading_path`, `source_uri`, `ordinal`, `token_count`, `metadata`, `score_provenance`. Metadata chứa payload index; score provenance mô tả nguồn điểm search/RRF.
 
 ### 5.4. Chat
 
@@ -375,7 +374,7 @@ Telemetry giữ tối đa 200 trace hoàn tất gần nhất trên mỗi API pro
 | Trace | trace_id, kind, started_at, total_ms, status, error_type |
 | Step | name, offset_ms, status, duration_ms |
 | Usage provider nếu có | prompt_tokens, completion_tokens, total_tokens |
-| Counts nếu được ghi | search_hits, returned_chunks, context_chars, rerank_enabled, rerank_fallback |
+| Counts nếu được ghi | search_hits, returned_chunks, context_chars |
 | Snapshot | scope, process_started_at, capacity, sample_count, active, successful, failed, success_rate_pct, p50_ms, p95_ms, stages, traces |
 
 Stages aggregate name/mean_ms/samples từ các step thành công. p50/p95 dựa trên cửa sổ trace gần đây. Step có thể lồng nhau nên không cộng mọi duration để ra total. Usage thiếu từ provider là null, không tự ước lượng cost. Timeline ingestion nằm riêng trong Redis.
@@ -392,28 +391,27 @@ Stages aggregate name/mean_ms/samples từ các step thành công. p50/p95 dựa
 | Neo4j | NEO4J_URI, NEO4J_USER, NEO4J_PASSWORD, NEO4J_DATABASE |
 | Embedding | EMBEDDING_URL, EMBEDDING_MODEL, EMBEDDING_API_KEY |
 | Tokenizer | TOKENIZER_MODEL, TOKENIZER_LOCAL_FILES_ONLY; tương thích embedding model |
-| Rerank | RERANK_ENABLED, RERANK_URL, RERANK_MODEL, RERANK_API_KEY |
 | LLM | LLM_BASE_URL, LLM_MODEL, LLM_API_KEY |
 
-.env.example hiện dùng Qwen/Qwen3-VL-Embedding-8B và Qwen/Qwen3-VL-Reranker-8B, chưa phải Harrier 0.6B. Model providers nằm ngoài Compose; Compose không khởi chạy các model đó. Tokenizer local không đồng nghĩa model embedding chạy trong API.
+.env.example và defaults dùng `microsoft/harrier-oss-v1-0.6b` cho embedding và tokenizer. Harrier trả vector 1024 chiều; query được thêm retrieval instruction, document không thêm prefix. Model providers nằm ngoài Compose; cần server embedding hỗ trợ Harrier. `.env` hiện có vẫn override defaults và không được sửa trong thay đổi này. Khi đổi model cần rebuild tokenizer và reindex; collection khác dimension phải dùng collection mới. Xem hướng dẫn và nguồn model trong README. Reranker đã được bỏ khỏi runtime và cấu hình.
 
 Volumes: documents-data, redis-data, qdrant-data, neo4j-data. Frontend cùng origin qua `/` và `/assets`; CORS hỗ trợ HTTP localhost/127.0.0.1/[::1] cổng 55xx cho Live Server.
 
-## 8. Đối chiếu rag.excalidraw
+## 8. Đối chiếu rag_workflow.excalidraw
 
 | Thiết kế | Hiện trạng |
 |---|---|
 | PDF → DeepSeek từng page → merge Markdown | Chưa có, PDF placeholder |
 | DeepSeek chuyển ảnh/bảng phi văn bản sang text và lấy đoạn quanh ảnh | Chưa có; Markdown table splitting không phải vision parsing |
 | Heading chunk chứa nhiều semantic chunk | Có heading-aware chunking, semantic chọn lọc; chưa có parent–child đầy đủ |
-| Harrier 0.6B | Cấu hình mẫu Qwen embedding |
+| Harrier 0.6B | Defaults, tokenizer, query instruction và kiểm tra 1024 chiều; chưa kiểm chứng provider thật |
 | Qdrant dense + BM25, hybrid + RRF | Có |
 | Neo4j heading_path và next chunk | Có NEXT; heading_path ở Qdrant, chưa có ở Neo4j |
 | Neo4j context expansion | Chưa có |
-| Agentic RAG / ReAct, đổi query, search nhiều vòng | Chưa có, retrieval một lần |
-| MCP tool_search | Chưa có |
+| Agentic RAG / ReAct, đổi query, search nhiều vòng | Code placeholder và endpoint 501; chat hiện tại retrieval một lần |
+| MCP tool_search | Có protocol cho tool_search/tool_expand_context trong code placeholder; chưa có MCP server |
 | Model MCQ Answer | Chưa có contract/prompt/validation chuyên MCQ |
-| Rerank và context reorder | Có trong code, sơ đồ chưa thể hiện rõ |
+| Rerank và context reorder | Đã bỏ rerank; giữ context reorder |
 
 Các phần còn thiếu là khoảng cách thiết kế, không phải chức năng đã tự động triển khai. Muốn đạt sơ đồ cần làm riêng PDF/vision, parent–child chunk nếu cần, graph context expansion, agent/search tool và MCQ output.
 

@@ -9,7 +9,8 @@ def test_defaults_describe_a_locally_runnable_service():
 
     assert settings.qdrant_collection_name == "document_chunks"
     assert settings.neo4j_database == "neo4j"
-    assert settings.tokenizer_model == "Qwen/Qwen3-VL-Embedding-8B"
+    assert settings.tokenizer_model == "microsoft/harrier-oss-v1-0.6b"
+    assert settings.embedding_model == settings.tokenizer_model
 
 
 def test_neo4j_uri_is_composed_from_host_and_bolt_port():

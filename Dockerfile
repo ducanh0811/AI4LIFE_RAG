@@ -16,7 +16,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-install-project
 
 # Only tokenizer assets are downloaded, never embedding model weights.
-ARG TOKENIZER_MODEL=Qwen/Qwen3-VL-Embedding-8B
+ARG TOKENIZER_MODEL=microsoft/harrier-oss-v1-0.6b
 RUN .venv/bin/python -c "from transformers import AutoTokenizer; AutoTokenizer.from_pretrained('${TOKENIZER_MODEL}', use_fast=True)"
 
 COPY packages ./packages

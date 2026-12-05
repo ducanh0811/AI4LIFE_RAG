@@ -18,8 +18,9 @@ async def configuration(request: Request):
         "qdrant_collection_name": settings.qdrant_collection_name,
         "llm_model": settings.llm_model or None,
         "embedding_model": settings.embedding_model,
-        "rerank_model": settings.rerank_model,
-        "rerank_enabled": settings.rerank_enabled,
+        "rerank_enabled": False,
+        "chat_pipeline": "single_pass_rag",
+        "agentic_rag": "placeholder",
         "pdf_processing": "placeholder",
         "conversation_memory": False,
     }

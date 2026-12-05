@@ -25,7 +25,6 @@ from packages.modules.monitoring.api import router as monitoring_router
 from packages.modules.retrieval.api import router as retrieval_router
 from packages.modules.retrieval.integrations.embedder import ProviderEmbedder
 from packages.modules.retrieval.integrations.hybrid import QdrantHybridSearcher
-from packages.modules.retrieval.integrations.rerank import HttpReranker, IdentityReranker
 from packages.modules.retrieval.services.pipeline import RetrievalPipeline
 from packages.observability import TelemetryStore
 
@@ -53,20 +52,9 @@ def create_app(settings=None, *, retriever=None, model=None):
                     api_key=settings.qdrant_api_key or None,
                 )
                 resources.extend([embedder, searcher])
-                reranker = (
-                    HttpReranker(
-                        url=settings.rerank_url,
-                        model=settings.rerank_model,
-                        timeout_seconds=settings.rerank_timeout_seconds,
-                        api_key=settings.rerank_api_key,
-                    )
-                    if settings.rerank_enabled
-                    else IdentityReranker()
-                )
                 app.state.retriever = RetrievalPipeline(
                     embedder=embedder,
                     searcher=searcher,
-                    reranker=reranker,
                     collection_name=settings.qdrant_collection_name,
                     reorder=settings.document_reorder_enabled,
                 )

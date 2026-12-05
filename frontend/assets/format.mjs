@@ -13,4 +13,4 @@ export function chartPoints(traces, width = 480, height = 130) {
   const max = Math.max(1, ...values);
   return values.map((v, i) => `${values.length === 1 ? width / 2 : i * width / (values.length - 1)},${height - v / max * height}`).join(' ');
 }
-export const labels = {retrieval:'Retrieval · tổng', query_embedding:'Query embedding', search:'Hybrid search', rerank:'Rerank', reorder:'Document reorder', context:'Build context', llm:'Answer generation'};
+export const labels = {retrieval:'Retrieval · tổng', query_embedding:'Query embedding', search:'Hybrid search', reorder:'Document reorder', context:'Build context', llm:'Answer generation'};

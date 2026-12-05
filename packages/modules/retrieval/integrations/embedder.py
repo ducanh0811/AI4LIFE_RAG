@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import httpx
 
+from packages.embedding_contract import query_input, validate_dimensions
+
 
 class ProviderEmbedder:
     """OpenAI-compatible embedding service client (POST {url} {model, input})."""
@@ -30,10 +32,15 @@ class ProviderEmbedder:
         response.raise_for_status()
         payload = response.json()
         data = payload.get("data", [])
-        return [item["embedding"] for item in data]
+        vectors = [item["embedding"] for item in data]
+        try:
+            validate_dimensions(self._model, vectors)
+        except ValueError as exc:
+            raise RuntimeError(str(exc)) from exc
+        return vectors
 
     def embed_query(self, text: str) -> list[float]:
-        vectors = self.embed_texts([text])
+        vectors = self.embed_texts([query_input(self._model, text)])
         if not vectors:
             raise RuntimeError("embedding service returned no vectors")
         return vectors[0]

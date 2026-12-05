@@ -1,4 +1,4 @@
-"""Embed -> hybrid search -> rerank -> reorder. No ACL or KEV."""
+"""Embed -> hybrid search -> top-k -> reorder. No reranker, ACL or KEV."""
 
 import asyncio
 
@@ -8,10 +8,9 @@ from packages.observability import note, stage
 
 
 class RetrievalPipeline:
-    def __init__(self, *, embedder, searcher, reranker, collection_name, reorder=True):
+    def __init__(self, *, embedder, searcher, collection_name, reorder=True):
         self.embedder = embedder
         self.searcher = searcher
-        self.reranker = reranker
         self.collection_name = collection_name
         self.reorder = reorder
 
@@ -63,8 +62,7 @@ class RetrievalPipeline:
             )
             if len(passages) == top_n:
                 break
-        with stage("rerank"):
-            ranked = await self.reranker.rerank(query=message, passages=passages, top_k=top_k)
+        ranked = passages[:top_k]
         with stage("reorder"):
             result = reorder_for_long_context(ranked) if self.reorder else ranked
         note("search_hits", len(hits))

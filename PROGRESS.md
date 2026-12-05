@@ -1,5 +1,22 @@
 # Theo dõi tiến độ theo MR
 
+## Update 2026-12-05: Agentic placeholder and Harrier defaults
+
+- Agentic RAG is code-only scaffolding: `/v1/chat/agentic` returns HTTP 501.
+  `/v1/chat` continues to use single-pass retrieval and answer generation.
+- Removed reranking from the retrieval service, settings, Compose and frontend.
+- Default embedding/tokenizer: `microsoft/harrier-oss-v1-0.6b`; query-only
+  retrieval instruction and 1024-dimensional provider response validation.
+- Added a credential-presence helper that returns booleans only. The user's
+  `.env` was not modified; its existing values still override defaults.
+- Validation: 50 focused Python tests and 4 frontend tests passed; changed-file
+  lint and formatting passed. Full suite: 206 passed, 7 ingestion failures,
+  2 collection errors, 1 skipped. See [validation details](docs/agentic-rag-validation.md).
+- Live provider inference, Docker build and reindexing were not verified.
+
+The section below records the earlier 2026-12-04 baseline.
+
+
 Cập nhật: 2026-12-04. Bắt đầu theo dõi từ thời điểm này, không tổng hợp lại các công việc cũ. Chi tiết hệ thống nằm trong [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Quy ước

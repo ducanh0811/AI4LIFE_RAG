@@ -23,9 +23,6 @@ async def test_empty_install_has_no_results_until_first_ingestion_creates_collec
             collection="default",
             dense_vector=[1.0],
             query_text="hello",
-            tenant_id="default",
-            document_ids=None,
-            extra_filters={"kb_id": "default"},
             top_n=50,
             mode="hybrid",
         )
@@ -45,9 +42,6 @@ async def test_connection_failure_is_not_mistaken_for_an_empty_collection():
             collection="default",
             dense_vector=[1.0],
             query_text="hello",
-            tenant_id="default",
-            document_ids=None,
-            extra_filters={},
             top_n=50,
             mode="hybrid",
         )

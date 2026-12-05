@@ -7,6 +7,7 @@ from typing import Any
 
 import httpx
 
+from packages.embedding_contract import validate_dimensions
 from packages.modules.ingestion.core.config import Settings
 
 
@@ -73,6 +74,7 @@ class EmbeddingService:
 
         if len(vectors) != len(texts):
             raise ValueError("Embedding response count does not match input count")
+        validate_dimensions(self._model, vectors)
         return vectors
 
     def close(self) -> None:

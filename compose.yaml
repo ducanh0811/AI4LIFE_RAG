@@ -5,7 +5,7 @@ x-app: &app
   build:
     context: .
     args:
-      TOKENIZER_MODEL: ${TOKENIZER_MODEL:-Qwen/Qwen3-VL-Embedding-8B}
+      TOKENIZER_MODEL: ${TOKENIZER_MODEL:-microsoft/harrier-oss-v1-0.6b}
   restart: unless-stopped
   init: true
   volumes:
@@ -27,14 +27,10 @@ x-app: &app
     QDRANT_COLLECTION_NAME: ${QDRANT_COLLECTION_NAME:-document_chunks}
     QDRANT_URL: http://qdrant:6333
     EMBEDDING_URL: ${EMBEDDING_URL:?Set EMBEDDING_URL}
-    EMBEDDING_MODEL: ${EMBEDDING_MODEL:-Qwen/Qwen3-VL-Embedding-8B}
+    EMBEDDING_MODEL: ${EMBEDDING_MODEL:-microsoft/harrier-oss-v1-0.6b}
     EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
-    TOKENIZER_MODEL: ${TOKENIZER_MODEL:-Qwen/Qwen3-VL-Embedding-8B}
+    TOKENIZER_MODEL: ${TOKENIZER_MODEL:-microsoft/harrier-oss-v1-0.6b}
     TOKENIZER_LOCAL_FILES_ONLY: ${TOKENIZER_LOCAL_FILES_ONLY:-true}
-    RERANK_ENABLED: ${RERANK_ENABLED:-true}
-    RERANK_URL: ${RERANK_URL:-http://host.docker.internal:18081/v1/rerank}
-    RERANK_MODEL: ${RERANK_MODEL:-Qwen/Qwen3-VL-Reranker-8B}
-    RERANK_API_KEY: ${RERANK_API_KEY:-}
     LLM_BASE_URL: ${LLM_BASE_URL:?Set LLM_BASE_URL}
     LLM_MODEL: ${LLM_MODEL:?Set LLM_MODEL}
     LLM_API_KEY: ${LLM_API_KEY:-}

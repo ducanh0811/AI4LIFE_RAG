@@ -81,8 +81,6 @@ def note(name, value):
         "search_hits",
         "returned_chunks",
         "context_chars",
-        "rerank_fallback",
-        "rerank_enabled",
     } and isinstance(value, (int, float, bool)):
         trace.values[name] = value
 

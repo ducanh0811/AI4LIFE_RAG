@@ -21,8 +21,6 @@ def client_for(handler, *, empty=False, broken=False):
                 else [
                     RetrievedPassage(
                         chunk_id="c1",
-                        doc_id="doc",
-                        kb_id="kb",
                         score=1,
                         text="A source",
                         heading_path=[],

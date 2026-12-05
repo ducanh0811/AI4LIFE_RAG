@@ -1,5 +1,7 @@
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from packages.modules.chat.agentic import AgenticRAGPipeline
 
 router = APIRouter(tags=["chat"])
 
@@ -25,3 +27,14 @@ async def chat(body: ChatRequest, request: Request):
             top_k=body.top_k,
         )
     return {**result, "performance": trace.export()}
+
+
+@router.post("/chat/agentic", responses={501: {"description": "Agentic RAG placeholder"}})
+async def agentic_chat(body: ChatRequest):
+    try:
+        return await AgenticRAGPipeline().answer(message=body.message, top_k=body.top_k)
+    except NotImplementedError as exc:
+        raise HTTPException(
+            status_code=501,
+            detail={"code": "agentic_rag_not_implemented", "message": str(exc)},
+        ) from exc

@@ -43,11 +43,10 @@ function renderRun(trace, target) {
     ${trace.steps.map(step => {
       const left = Math.min(100, Math.max(0, step.offset_ms / total * 100));
       const width = Math.max(0, Math.min(100 - left, (step.duration_ms || 0) / total * 100));
-      const child = ['query_embedding','search','rerank','reorder'].includes(step.name);
+      const child = ['query_embedding','search','reorder'].includes(step.name);
       return `<div class="step ${child ? 'child' : step.name === 'retrieval' ? 'parent' : ''}"><div class="step-title"><span class="${step.status === 'error' ? 'error' : ''}">${e(labels[step.name] || step.name)}</span><span>${ms(step.duration_ms)}</span></div><div class="track"><div class="bar" style="left:${left}%;width:${width}%"></div></div></div>`;
     }).join('')}
     <div class="counts"><div>Chunks đưa vào context<b>${n(counts.returned_chunks)}</b></div><div>Context characters<b>${n(counts.context_chars)}</b></div><div>Input tokens<b>${n(usage?.prompt_tokens)}</b></div><div>Output tokens<b>${n(usage?.completion_tokens)}</b></div></div>
-    ${counts.rerank_fallback ? '<div class="run-flags">Rerank fallback: dùng thứ tự search ban đầu.</div>' : ''}
     ${trace.error_type ? `<div class="run-flags error">Lỗi: ${e(trace.error_type)}</div>` : ''}
     ${!usage ? '<p class="muted fine">Provider chưa trả token usage. Không ước tính token hay chi phí.</p>' : ''}`;
 }
@@ -94,7 +93,7 @@ document.querySelectorAll('[data-view]').forEach(button => button.addEventListen
 async function loadConfig() {
   try {
     config = await api('/v1/monitoring/configuration');
-    $('#model-info').innerHTML = `<b>LLM</b> ${e(config.llm_model || 'Chưa cấu hình')}<br><b>Embedding</b> ${e(config.embedding_model || 'Chưa cấu hình')}<br><b>Rerank</b> ${e(config.rerank_enabled ? config.rerank_model || 'Bật' : 'Tắt')}`;
+    $('#model-info').innerHTML = `<b>LLM</b> ${e(config.llm_model || 'Chưa cấu hình')}<br><b>Embedding</b> ${e(config.embedding_model || 'Chưa cấu hình')}<br><b>Agentic RAG</b> ${e(config.agentic_rag || "placeholder")}`;
   } catch (error) {$('#model-info').textContent = `Không đọc được cấu hình: ${error.message}`;}
 }
 let metricsLoading = false;

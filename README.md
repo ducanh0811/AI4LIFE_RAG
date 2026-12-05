@@ -14,7 +14,7 @@ only `{"text": "Content to index"}`.
 
 Copy `.env.example` to `.env` and set the model endpoint URLs, model IDs, and
 Neo4j password. Model servers run outside the application. Optional
-`EMBEDDING_API_KEY`, `RERANK_API_KEY`, and `LLM_API_KEY` are sent only to the
+`EMBEDDING_API_KEY` and `LLM_API_KEY` are sent only to the
 corresponding providers.
 
 ```powershell
@@ -77,9 +77,9 @@ chunks or graph.
 
 `POST /v1/retrieve` accepts `message`, `top_k` (default 8), `top_n` (default 50),
 and `mode` (`hybrid`, `dense`, or `sparse`). It embeds the query when needed,
-searches the one collection, reranks hits, and reorders for context.
-Hybrid uses dense plus BM25 reciprocal rank fusion. Reranking can be disabled
-with `RERANK_ENABLED=false`; provider failure falls back to search ordering.
+searches the one collection, takes the best `top_k` hits, and reorders for context.
+Hybrid uses dense plus BM25 reciprocal rank fusion. There is no reranker service
+or reranker configuration; old `RERANK_*` environment variables are ignored.
 
 `POST /v1/chat` accepts only `message` and `top_k`. It calls retrieval directly
 through the Python `Retriever` interface and sends fresh source context and the
@@ -88,6 +88,60 @@ and measured `performance`. Citations contain `index`, `chunk_id`, and
 `source_uri`. These identify context supplied to the model; they do not guarantee
 that the answer cited every source. With no relevant context, the model can
 answer using general knowledge without fabricated source citations.
+
+### Agentic RAG placeholder
+
+`POST /v1/chat/agentic` accepts the same body as `/v1/chat` and returns HTTP 501
+with `detail.code=agentic_rag_not_implemented`. The orchestration entry point and
+future `tool_search` / `tool_expand_context` contracts live in
+`packages/modules/chat/agentic.py`. The intended flow is:
+
+```mermaid
+flowchart LR
+    Q[Question] --> P[Plan]
+    P --> S[tool_search: hybrid + RRF]
+    S --> E[Assess evidence]
+    E -->|rewrite query| S
+    E -->|expand context| G[tool_expand_context: Neo4j NEXT / heading_path]
+    G --> E
+    E -->|sufficient evidence or budget reached| A[Cited answer]
+```
+
+This loop is a placeholder only: no live planning, repeated tool execution,
+graph expansion, or MCP server has been implemented. `/v1/chat` remains the
+working single-pass RAG endpoint. Monitoring reports these statuses separately.
+
+### Harrier 0.6B embeddings
+
+The default embedding model and tokenizer are now
+`microsoft/harrier-oss-v1-0.6b`. Point `EMBEDDING_URL` at an external
+OpenAI-compatible embedding server serving this model. Qdrant stores its
+1,024-dimensional dense vectors with cosine distance alongside BM25 vectors;
+this does not require Qdrant-hosted Harrier inference. The query adapter adds the
+model's retrieval instruction; document/semantic-chunk embeddings remain
+unprefixed. Both adapters reject the wrong Harrier vector dimension.
+
+The [Microsoft model card](https://huggingface.co/microsoft/harrier-oss-v1-0.6b)
+defines the dimension and query instruction.
+[Qdrant's cloud inference catalog](https://qdrant.tech/documentation/cloud/inference/)
+does not currently list Harrier; use your external provider.
+
+Existing `.env` values override defaults. Set both `EMBEDDING_MODEL` and
+`TOKENIZER_MODEL` to the identifier above, and use a server that actually hosts
+Harrier. Rebuild the image to cache its tokenizer. Reindex your source after
+switching models. If the current collection has another dimension, select a new
+collection such as `QDRANT_COLLECTION_NAME=document_chunks_harrier` in both API
+and worker before reindexing; the adapter refuses incompatible collections
+without deleting them. No existing data is migrated automatically.
+
+To check credential presence without printing values:
+
+```sh
+python -m packages.credentials
+```
+
+The command returns booleans for known keys only. Keys may be optional for local
+unauthenticated providers; presence does not verify authentication or connectivity.
 
 The plain HTML/CSS/JavaScript frontend requires no npm build. Playground shows
 citations and measured run timing; Ingestion submits a file URI and polls real
