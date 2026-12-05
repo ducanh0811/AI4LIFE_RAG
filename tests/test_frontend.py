@@ -72,6 +72,13 @@ def test_unknown_assets_cannot_fall_back_to_the_application_html():
     assert client.get("/v1/missing-api").status_code == 404
 
 
+def test_browser_favicon_request_returns_an_image():
+    client = TestClient(create_app())
+    response = client.get("/favicon.ico")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("image/svg+xml")
+
+
 def test_monitoring_matches_real_chat_usage_and_excludes_content():
     class Retriever:
         async def retrieve(self, **kwargs):
@@ -112,7 +119,7 @@ def test_failed_chat_is_counted_and_configuration_does_not_expose_credentials():
 
     class Model:
         async def complete(self, **kwargs):
-            raise AssertionError("must not reach model after retrieval fails")
+            raise RuntimeError("private model failure text")
 
     settings = Settings(llm_api_key="secret-key", llm_base_url="http://secret-host/v1")
     with TestClient(create_app(settings, retriever=Retriever(), model=Model())) as client:
@@ -122,6 +129,7 @@ def test_failed_chat_is_counted_and_configuration_does_not_expose_credentials():
         assert data["active"] == 0
         assert data["traces"][0]["steps"][0]["status"] == "error"
         assert "private failure text" not in str(data)
+        assert "private model failure text" not in str(data)
         configuration = client.get("/v1/monitoring/configuration").json()
         assert configuration["conversation_memory"] is False
         assert "secret" not in str(configuration)

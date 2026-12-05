@@ -13,7 +13,8 @@ only `{"text": "Content to index"}`.
 ## Local setup
 
 Copy `.env.example` to `.env` and set the model endpoint URLs, model IDs, and
-Neo4j password. Model servers run outside the application. Optional
+Neo4j password. Compose starts a CPU Harrier embedding server with TEI; the LLM
+uses Mistral's hosted API (`mistral-large-latest`). Optional
 `EMBEDDING_API_KEY` and `LLM_API_KEY` are sent only to the
 corresponding providers.
 
@@ -31,8 +32,43 @@ API and worker share `QDRANT_COLLECTION_NAME`, default `document_chunks`, and th
 same embedding model and endpoint. Ingestion creates the named dense and BM25
 vectors using the embedding dimension returned by the provider. Reindex when
 changing the embedding model; do not query vectors from a different model.
-Docker caches the tokenizer, not model weights. Set the build argument
+The application image caches the tokenizer, not model weights. The TEI service
+downloads Harrier weights into the persistent `embedding-cache` volume. Set the build argument
 `TOKENIZER_MODEL` to match `EMBEDDING_MODEL` and rebuild when changing it.
+
+The first start downloads the embedding model and may take several minutes.
+API and worker wait for its health check. For this workspace, non-secret model
+and endpoint overrides are in the ignored `.env.runtime`; keep credentials in
+`.env` and start with:
+
+```sh
+docker compose --env-file .env --env-file .env.runtime up -d --build --wait --wait-timeout 600
+```
+
+`EMBEDDING_URL=http://embedding:80/v1/embeddings` is the container address. Native
+processes on the host use `http://localhost:18080/v1/embeddings` instead. The
+Mistral API key belongs in `LLM_API_KEY`; the existing HTTP adapter uses its
+OpenAI-compatible request shape, so the Mistral SDK is not required.
+
+Compose uses a small local-development resource profile:
+
+| Service | CPU limit | RAM limit |
+|---|---:|---:|
+| Harrier embedding | 1.5 | 2 GiB |
+| API | 0.5 | 384 MiB |
+| Celery worker | 1.0 | 640 MiB |
+| Redis | 0.25 | 96 MiB |
+| Qdrant | 0.5 | 256 MiB |
+| Neo4j | 0.5 | 640 MiB |
+
+Container RAM limits total 4,064 MiB (about 4 GiB); Docker/WSL and image builds
+use additional memory. These are ceilings, not memory allocated immediately.
+Harrier uses float16, two tokenizer threads and batches of up to 2,048 tokens.
+The ingestion embedding batch size is four. Neo4j uses a 128–256 MiB heap and
+64 MiB page cache. Redis retains queue/checkpoint data with `noeviction` and a
+48 MiB data limit. The worker remains at concurrency one. Neo4j's container
+health check probes the Bolt port without launching an extra JVM; API readiness
+still verifies a real database query and authentication.
 
 ## Index one file
 
@@ -91,6 +127,12 @@ and measured `performance`. Citations contain `index`, `chunk_id`, and
 that the answer cited every source. With no relevant context, the model can
 answer using general knowledge without fabricated source citations.
 
+If retrieval is unavailable (embedding or Qdrant failure), chat falls back to a
+normal LLM answer with no document context or citations. The response includes
+`fallback_reason: "retrieval_unavailable"`, and the UI labels it as normal chat.
+The failed retrieval stage remains visible in performance telemetry. LLM failures
+still return HTTP 502; fallback does not retry a failed model call.
+
 ### Agentic RAG placeholder
 
 `POST /v1/chat/agentic` accepts the same body as `/v1/chat` and returns HTTP 501
@@ -116,8 +158,9 @@ working single-pass RAG endpoint. Monitoring reports these statuses separately.
 ### Harrier 0.6B embeddings
 
 The default embedding model and tokenizer are now
-`microsoft/harrier-oss-v1-0.6b`. Point `EMBEDDING_URL` at an external
-OpenAI-compatible embedding server serving this model. Qdrant stores its
+`microsoft/harrier-oss-v1-0.6b`. Compose runs this model in its `embedding` service
+using `ghcr.io/huggingface/text-embeddings-inference:cpu-1.10`. An external
+OpenAI-compatible server can also be selected with `EMBEDDING_URL`. Qdrant stores its
 1,024-dimensional dense vectors with cosine distance alongside BM25 vectors;
 this does not require Qdrant-hosted Harrier inference. The query adapter adds the
 model's retrieval instruction; document/semantic-chunk embeddings remain
@@ -126,7 +169,7 @@ unprefixed. Both adapters reject the wrong Harrier vector dimension.
 The [Microsoft model card](https://huggingface.co/microsoft/harrier-oss-v1-0.6b)
 defines the dimension and query instruction.
 [Qdrant's cloud inference catalog](https://qdrant.tech/documentation/cloud/inference/)
-does not currently list Harrier; use your external provider.
+does not currently list Harrier; Compose serves embeddings separately with TEI.
 
 Existing `.env` values override defaults. Set both `EMBEDDING_MODEL` and
 `TOKENIZER_MODEL` to the identifier above, and use a server that actually hosts

@@ -123,6 +123,10 @@ def create_app(settings=None, *, retriever=None, model=None):
     if frontend.is_dir():
         app.mount("/assets", StaticFiles(directory=frontend / "assets"), name="frontend-assets")
 
+        @app.get("/favicon.ico", include_in_schema=False)
+        async def favicon():
+            return FileResponse(frontend / "assets" / "favicon.svg", media_type="image/svg+xml")
+
         @app.get("/", include_in_schema=False)
         async def workspace():
             return FileResponse(frontend / "index.html", headers={"Cache-Control": "no-cache"})

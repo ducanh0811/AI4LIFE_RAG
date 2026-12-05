@@ -26,15 +26,22 @@ x-app: &app
     QDRANT_HTTP_PORT: "6333"
     QDRANT_COLLECTION_NAME: ${QDRANT_COLLECTION_NAME:-document_chunks}
     QDRANT_URL: http://qdrant:6333
-    EMBEDDING_URL: ${EMBEDDING_URL:?Set EMBEDDING_URL}
+    EMBEDDING_URL: ${EMBEDDING_URL:-http://embedding:80/v1/embeddings}
     EMBEDDING_MODEL: ${EMBEDDING_MODEL:-microsoft/harrier-oss-v1-0.6b}
     EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
     TOKENIZER_MODEL: ${TOKENIZER_MODEL:-microsoft/harrier-oss-v1-0.6b}
     TOKENIZER_LOCAL_FILES_ONLY: ${TOKENIZER_LOCAL_FILES_ONLY:-true}
+    INDEXING_EMBEDDING_BATCH_SIZE: "4"
+    INDEXING_EMBEDDING_MAX_PAYLOAD_TOKENS: "2000"
+    CHUNK_SEMANTIC_BATCH_SIZE: "4"
+    CHUNK_SEMANTIC_MAX_PAYLOAD_TOKENS: "2000"
+    EMBEDDING_TIMEOUT_SECONDS: "120"
     LLM_BASE_URL: ${LLM_BASE_URL:?Set LLM_BASE_URL}
     LLM_MODEL: ${LLM_MODEL:?Set LLM_MODEL}
     LLM_API_KEY: ${LLM_API_KEY:-}
   depends_on:
+    embedding:
+      condition: service_healthy
     redis:
       condition: service_healthy
     neo4j:
@@ -43,13 +50,44 @@ x-app: &app
       condition: service_started
 
 services:
+  embedding:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.10
+    restart: unless-stopped
+    cpus: 1.5
+    mem_limit: 2g
+    mem_reservation: 1536m
+    memswap_limit: 2g
+    environment:
+      OMP_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+      RAYON_NUM_THREADS: "2"
+    command: ["--model-id", "${EMBEDDING_MODEL:-microsoft/harrier-oss-v1-0.6b}", "--pooling", "last-token", "--dtype", "float16", "--tokenization-workers", "2", "--max-concurrent-requests", "8", "--max-client-batch-size", "8", "--max-batch-tokens", "2048", "--port", "80"]
+    ports:
+      - 127.0.0.1:18080:80
+    volumes:
+      - embedding-cache:/data
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:80/health"]
+      interval: 10s
+      timeout: 5s
+      start_period: 300s
+      retries: 12
+
   api:
     <<: *app
+    cpus: 0.5
+    mem_limit: 384m
+    mem_reservation: 128m
+    memswap_limit: 384m
     ports:
       - ${API_BIND:-127.0.0.1}:${API_PORT:-8000}:8000
 
   worker:
     <<: *app
+    cpus: 1.0
+    mem_limit: 640m
+    mem_reservation: 256m
+    memswap_limit: 640m
     command: ["celery", "-A", "packages.modules.ingestion.core.celery_app:celery_app", "worker", "--loglevel=INFO", "--concurrency=1"]
     healthcheck:
       test: ["CMD", "celery", "-A", "packages.modules.ingestion.core.celery_app:celery_app", "inspect", "ping", "--timeout=5"]
@@ -60,7 +98,11 @@ services:
 
   redis:
     image: redis:7.4-alpine
-    command: ["redis-server", "--appendonly", "yes"]
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "48mb", "--maxmemory-policy", "noeviction"]
+    cpus: 0.25
+    mem_limit: 96m
+    mem_reservation: 32m
+    memswap_limit: 96m
     restart: unless-stopped
     volumes:
       - redis-data:/data
@@ -72,25 +114,40 @@ services:
 
   qdrant:
     image: qdrant/qdrant:v1.15.5
+    cpus: 0.5
+    mem_limit: 256m
+    mem_reservation: 96m
+    memswap_limit: 256m
+    environment:
+      QDRANT__STORAGE__PERFORMANCE__MAX_SEARCH_THREADS: "1"
+      QDRANT__STORAGE__OPTIMIZERS__MAX_OPTIMIZATION_THREADS: "1"
     restart: unless-stopped
     volumes:
       - qdrant-data:/qdrant/storage
 
   neo4j:
     image: neo4j:5.26-community
+    cpus: 0.5
+    mem_limit: 640m
+    mem_reservation: 256m
+    memswap_limit: 640m
     restart: unless-stopped
     environment:
       NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?Set NEO4J_PASSWORD}
+      NEO4J_server_memory_heap_initial__size: 128m
+      NEO4J_server_memory_heap_max__size: 256m
+      NEO4J_server_memory_pagecache_size: 64m
     volumes:
       - neo4j-data:/data
     healthcheck:
-      test: ["CMD-SHELL", "cypher-shell -u neo4j -p \"$${NEO4J_AUTH#*/}\" 'RETURN 1' >/dev/null"]
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/7687'"]
       interval: 15s
       timeout: 10s
       start_period: 30s
       retries: 15
 
 volumes:
+  embedding-cache:
   redis-data:
   qdrant-data:
   neo4j-data:

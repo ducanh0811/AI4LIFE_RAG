@@ -2,6 +2,12 @@
 
 ## Update 2026-12-05: Agentic placeholder and Harrier defaults
 
+- Runtime follow-up: Mistral model/key and real Harrier embeddings verified with
+  HTTP 200. Small CPU/RAM limits configured; four infrastructure containers have
+  the limits applied. API/worker image export is blocked by Docker storage
+  becoming read-only while C: has about 0.17 GiB free. See
+  [runtime validation](docs/runtime-validation.md) for exact results and limits.
+
 - Agentic RAG is code-only scaffolding: `/v1/chat/agentic` returns HTTP 501.
   `/v1/chat` continues to use single-pass retrieval and answer generation.
 - Removed reranking from the retrieval service, settings, Compose and frontend.

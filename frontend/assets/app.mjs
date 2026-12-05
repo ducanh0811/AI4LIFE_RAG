@@ -70,6 +70,12 @@ $('#chat-form').addEventListener('submit', async event => {
   try {
     const result = await api('/v1/chat', post({message:text, top_k:topK}));
     answer.querySelector('.message-text').textContent = result.answer;
+    if (result.fallback_reason === 'retrieval_unavailable') {
+      const fallback = document.createElement('p');
+      fallback.className = 'muted fine';
+      fallback.textContent = 'Chat thường · Truy xuất tài liệu đang lỗi; câu trả lời này không dùng tài liệu của bạn.';
+      answer.append(fallback);
+    }
     const sources = document.createElement('div'); sources.className = 'sources';
     for (const citation of result.citations || []) {
       const chip = document.createElement('span'); chip.className = 'source';

@@ -33,6 +33,14 @@ class HttpChatModel:
         try:
             payload = response.json()
             answer = payload["choices"][0]["message"]["content"]
+            if isinstance(answer, list):
+                answer = "".join(
+                    block["text"]
+                    for block in answer
+                    if isinstance(block, dict)
+                    and block.get("type") == "text"
+                    and isinstance(block.get("text"), str)
+                )
             if not isinstance(answer, str) or not answer.strip():
                 raise ValueError("empty model answer")
             note("usage", payload.get("usage"))

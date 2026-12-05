@@ -2,6 +2,9 @@
 
 from typing import Protocol
 
+import httpx
+from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
+
 from packages.modules.retrieval.public import Retriever
 from packages.observability import note, stage
 
@@ -17,8 +20,13 @@ class ChatService:
         self.context_chars = context_chars
 
     async def answer(self, *, message: str, top_k: int = 8):
-        with stage("retrieval"):
-            passages = await self.retriever.retrieve(message=message, top_k=top_k)
+        fallback_reason = None
+        try:
+            with stage("retrieval"):
+                passages = await self.retriever.retrieve(message=message, top_k=top_k)
+        except (httpx.HTTPError, ResponseHandlingException, UnexpectedResponse, RuntimeError):
+            passages = []
+            fallback_reason = "retrieval_unavailable"
         with stage("context"):
             context = []
             citations = []
@@ -46,6 +54,13 @@ class ChatService:
                 "from general knowledge without inventing source citations.\n\nSources:\n"
                 + "\n\n".join(context)
             )
+            if fallback_reason:
+                system = (
+                    "Answer the user's question in the user's language using general knowledge. "
+                    "Document retrieval is unavailable. Do not claim to have read the user's "
+                    "documents or invent source citations. If the question requires those "
+                    "documents, explain that you cannot access them right now."
+                )
         # Exactly two fresh messages per request; nothing is stored between turns.
         with stage("llm"):
             answer = await self.model.complete(
@@ -56,4 +71,7 @@ class ChatService:
             )
         note("returned_chunks", len(citations))
         note("context_chars", self.context_chars - remaining)
-        return {"answer": answer, "citations": citations, "used_retrieval": bool(citations)}
+        result = {"answer": answer, "citations": citations, "used_retrieval": bool(citations)}
+        if fallback_reason:
+            result["fallback_reason"] = fallback_reason
+        return result

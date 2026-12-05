@@ -1,5 +1,7 @@
 import httpx
+import pytest
 from fastapi.testclient import TestClient
+from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
 
 from packages.config import Settings
 from packages.main import create_app
@@ -7,12 +9,14 @@ from packages.modules.chat.model import HttpChatModel
 from packages.modules.retrieval.domain.models import RetrievedPassage
 
 
-def client_for(handler, *, empty=False, broken=False):
+def client_for(handler, *, empty=False, broken=False, retrieval_error=None):
     settings = Settings(llm_base_url="http://llm/v1", llm_model="test-model")
 
     class Retriever:
         async def retrieve(self, **kwargs):
             assert "user_id" not in kwargs and "agent_id" not in kwargs
+            if retrieval_error is not None:
+                raise retrieval_error
             if broken:
                 raise RuntimeError("retrieval unavailable")
             return (
@@ -99,3 +103,69 @@ def test_invalid_llm_response_returns_502():
 
     with client_for(handler) as client:
         assert client.post("/v1/chat", json={"message": "question"}).status_code == 502
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        ResponseHandlingException(httpx.ConnectError("unavailable")),
+        UnexpectedResponse(503, "unavailable", b"private upstream details", httpx.Headers()),
+        httpx.ConnectError("embedding unavailable"),
+        RuntimeError("retrieval unavailable"),
+    ],
+)
+def test_retrieval_failure_falls_back_to_normal_chat(error):
+    import json
+
+    def handler(request):
+        messages = json.loads(request.content)["messages"]
+        assert messages[-1] == {"role": "user", "content": "hello"}
+        assert "Sources:" not in messages[0]["content"]
+        return httpx.Response(200, json={"choices": [{"message": {"content": "Hello"}}]})
+
+    with client_for(handler, retrieval_error=error) as client:
+        response = client.post("/v1/chat", json={"message": "hello"})
+    assert response.status_code == 200
+    data = response.json()
+    assert data["answer"] == "Hello"
+    assert data["citations"] == []
+    assert data["used_retrieval"] is False
+    assert data["fallback_reason"] == "retrieval_unavailable"
+    assert "private upstream details" not in response.text
+    assert any(step["status"] == "error" for step in data["performance"]["steps"])
+
+
+def test_fallback_does_not_hide_llm_failure():
+    with client_for(lambda request: httpx.Response(503), broken=True) as client:
+        response = client.post("/v1/chat", json={"message": "hello"})
+    assert response.status_code == 502
+    assert response.json()["detail"] == "upstream provider unavailable"
+
+
+def test_mistral_text_blocks_are_rendered_as_a_normal_answer():
+    def handler(request):
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "message": {
+                            "content": [
+                                {
+                                    "type": "thinking",
+                                    "thinking": [{"type": "text", "text": "private reasoning"}],
+                                },
+                                {"type": "text", "text": "Hello"},
+                                {"type": "text", "text": " there"},
+                            ]
+                        }
+                    }
+                ]
+            },
+        )
+
+    with client_for(handler, broken=True) as client:
+        response = client.post("/v1/chat", json={"message": "hello"})
+    assert response.status_code == 200
+    assert response.json()["answer"] == "Hello there"
+    assert "private reasoning" not in response.text
