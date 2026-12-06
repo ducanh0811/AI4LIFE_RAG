@@ -90,7 +90,7 @@ services:
     mem_limit: 640m
     mem_reservation: 256m
     memswap_limit: 640m
-    command: ["celery", "-A", "packages.modules.ingestion.core.celery_app:celery_app", "worker", "--loglevel=INFO", "--concurrency=1"]
+    command: ["celery", "-A", "packages.modules.ingestion.core.celery_app:celery_app", "worker", "--loglevel=INFO", "--concurrency=4"]
     healthcheck:
       test: ["CMD", "celery", "-A", "packages.modules.ingestion.core.celery_app:celery_app", "inspect", "ping", "--timeout=5"]
       interval: 30s

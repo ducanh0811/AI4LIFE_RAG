@@ -84,7 +84,7 @@ use additional memory. These are ceilings, not memory allocated immediately.
 Harrier uses float16, two tokenizer threads and batches of up to 2,048 tokens.
 The ingestion embedding batch size is four. Neo4j uses a 128–256 MiB heap and
 64 MiB page cache. Redis retains queue/checkpoint data with `noeviction` and a
-48 MiB data limit. The worker remains at concurrency one. Neo4j's container
+48 MiB data limit. The worker pool uses concurrency eight. Neo4j's container
 health check probes the Bolt port without launching an extra JVM; API readiness
 still verifies a real database query and authentication.
 
@@ -125,7 +125,7 @@ curl -X POST http://localhost:8000/v1/documents/ingestion-jobs -H 'Content-Type:
 
 Submit one `source_uri` per job. Do not modify a submitted file while its job is
 queued or running. The worker reads it, chunks the text, calls embedding, and
-replaces the current indexes. Celery runs with concurrency 1. Redis retains job
+replaces the current indexes. Celery runs with concurrency 8; the shared index write lock still serializes ingestion jobs. Redis retains job
 status, checkpoints, and retry state. Job IDs and source URIs support monitoring,
 retry, inspection, and citations; they do not select a separate search corpus.
 Inspection checks job ownership so an old job does not report the newer file's
@@ -254,7 +254,7 @@ node --test tests/frontend.test.mjs
 The lockfile pins dependencies. Test doubles live under `tests/`, and tests do
 not need real model servers. Run the API with
 `uv run uvicorn packages.main:app --reload` and the worker with
-`uv run celery -A packages.modules.ingestion.core.celery_app:celery_app worker -l INFO --concurrency=1`.
+`uv run celery -A packages.modules.ingestion.core.celery_app:celery_app worker -l INFO --concurrency=8`.
 On Windows use `--pool=solo` for the local worker. Outside Docker, configure
 reachable Redis, Qdrant, and Neo4j hosts rather than Docker service hostnames.
 

@@ -47,7 +47,8 @@ class IngestionInspector:
             "text": text,
             "source_uri": result.get("source_uri"),
             "fallback_counts": result.get("fallback_counts", {}),
-            "phase": result.get("phase", "source"),
+            # Older workers wrote a result (including chunks) only on completion.
+            "phase": result.get("phase", "indexed" if "chunks" in result else "source"),
             "chunk_count": result.get("chunk_count"),
         }
 
@@ -147,6 +148,16 @@ class IngestionInspector:
             await reader.close()
         if subgraph is None:
             raise NotFoundError(f"no graph projection for ingestion job {ingestion_job_id}")
+        # Display metadata comes from the same job's immutable chunk artifact;
+        # topology and relationships remain exactly as returned by Neo4j.
+        stored = self.artifacts().result(ingestion_job_id) or {}
+        metadata = {item["chunk_id"]: item for item in stored.get("chunks", [])}
+        for node in subgraph["chunks"]:
+            properties = node["properties"]
+            chunk = metadata.get(properties.get("chunk_id"), {})
+            for field in ("content_type", "heading_path", "chunking_strategy"):
+                if field in chunk:
+                    properties[field] = chunk[field]
         return DocumentGraphResponse(
             ingestion_job_id=ingestion_job_id,
             document=subgraph["document"],

@@ -1,6 +1,58 @@
 import pytest
 
 
+async def test_graph_colors_use_stored_chunk_metadata_without_changing_relationships(
+    tmp_path, monkeypatch
+):
+    from packages.modules.ingestion.core.config import Settings
+    from packages.modules.ingestion.integrations.artifacts import IngestionArtifacts
+    from packages.modules.ingestion.integrations.graph_read import Neo4jSubgraphReader
+    from packages.modules.ingestion.services.inspection import IngestionInspector
+
+    artifacts = IngestionArtifacts(tmp_path)
+    artifacts.complete(
+        "job-1",
+        {"chunks": [{"chunk_id": "a", "content_type": "table", "heading_path": ["Settings"]}]},
+    )
+    edge = {"type": "CONTAINS", "source": "document", "target": "a", "properties": {}}
+
+    class Reader:
+        async def read_document_subgraph(self, **kwargs):
+            return {
+                "document": {},
+                "chunks": [{"properties": {"chunk_id": "a"}}],
+                "relationships": [edge],
+            }
+
+        async def close(self):
+            pass
+
+    monkeypatch.setattr(Neo4jSubgraphReader, "from_settings", lambda settings: Reader())
+    graph = await IngestionInspector(Settings(artifacts_dir=tmp_path)).graph("job-1")
+    assert graph.chunks[0]["properties"]["content_type"] == "table"
+    assert graph.chunks[0]["properties"]["heading_path"] == ["Settings"]
+    assert [rel.model_dump() for rel in graph.relationships] == [edge]
+
+
+def test_legacy_completed_artifact_can_be_displayed_in_showcase(tmp_path):
+    import json
+
+    from packages.modules.ingestion.core.config import Settings
+    from packages.modules.ingestion.integrations.artifacts import IngestionArtifacts
+    from packages.modules.ingestion.services.inspection import IngestionInspector
+
+    store = IngestionArtifacts(tmp_path)
+    store.snapshot("legacy-job", "original source")
+    inspector = IngestionInspector(Settings(artifacts_dir=tmp_path))
+    assert inspector.source("legacy-job")["phase"] == "source"
+    # Older workers wrote result files only after both indexes completed,
+    # before the explicit phase field was introduced.
+    (tmp_path / "legacy-job.result.json").write_text(
+        json.dumps({"chunks": [], "chunk_count": 0}), encoding="utf-8"
+    )
+    assert inspector.source("legacy-job")["phase"] == "indexed"
+
+
 def test_artifacts_keep_snapshot_and_availability_across_restarts(tmp_path):
     from packages.modules.ingestion.integrations.artifacts import IngestionArtifacts
 
@@ -168,15 +220,15 @@ async def test_lost_completion_response_recovers_from_durable_store(tmp_path):
 
 async def test_chunking_can_be_inspected_before_embedding_finishes(tmp_path):
     from packages.modules.ingestion.integrations.artifacts import IngestionArtifacts
+    from tests.ingestion.fakes import InMemoryIndexingOperationStore
     from tests.ingestion.test_job_processor import (
+        FakeGraphWriter,
         FakeReader,
         FakeVectorWriter,
-        FakeGraphWriter,
+        _command,
         _document,
         _processor,
-        _command,
     )
-    from tests.ingestion.fakes import InMemoryIndexingOperationStore
 
     class UnavailableEncoder:
         def encode_many(self, texts):

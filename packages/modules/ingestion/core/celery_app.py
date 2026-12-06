@@ -22,7 +22,7 @@ celery_app.conf.update(
     task_acks_late=True,
     task_reject_on_worker_lost=True,
     worker_prefetch_multiplier=1,
-    worker_concurrency=1,
+    worker_concurrency=4,
     broker_transport_options={
         "visibility_timeout": settings.celery_redis_visibility_timeout_seconds,
     },
