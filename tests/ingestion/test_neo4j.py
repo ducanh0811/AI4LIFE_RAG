@@ -16,7 +16,7 @@ class Transaction:
 
 def test_replacement_clears_only_the_document_graph_before_writing_topology():
     transaction = Transaction()
-    projection = _build(_chunk("a", next_chunk_id="b"), _chunk("b", parent_chunk_id="a"))
+    projection = _build(_chunk("a", next_chunk_id="b"), _chunk("b"))
     Neo4jGraphAdapter._upsert_transaction(
         transaction,
         Neo4jGraphAdapter._nodes_by_label(projection.nodes),
@@ -25,10 +25,10 @@ def test_replacement_clears_only_the_document_graph_before_writing_topology():
     query, parameters = transaction.calls[0]
     assert "DETACH DELETE" in query
     assert "node:Document OR node:Chunk" in query
-    assert parameters == {"operation_id": None}
+    assert parameters == {}
     assert "tenant_id" not in query and "kb_id" not in query
     writes = " ".join(query for query, _ in transaction.calls[1:])
-    for relationship in ("CONTAINS", "NEXT", "CHILD_OF"):
+    for relationship in ("CONTAINS", "NEXT"):
         assert relationship in writes
 
 

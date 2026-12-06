@@ -17,6 +17,7 @@ from packages.modules.ingestion.domain.indexing_operations import (
     IndexingOperationState,
     IndexingStageState,
 )
+from packages.modules.ingestion.integrations.artifacts import IngestionArtifacts
 from packages.modules.ingestion.integrations.neo4j import Neo4jGraphAdapter
 from packages.modules.ingestion.integrations.qdrant import QdrantVectorAdapter
 from packages.modules.ingestion.integrations.redis_operations import RedisIndexingOperationStore
@@ -77,6 +78,7 @@ def _build_processor(
             chunking_router=chunking_router,
             bundle_builder=IndexingBundleBuilder(embedding_batcher=embedding_batcher),
             operation_store=operation_store,
+            artifacts=IngestionArtifacts(settings.artifacts_dir),
         ),
         dense_encoder,
         graph_writer,

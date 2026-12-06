@@ -12,7 +12,7 @@ from packages.modules.ingestion.core.config import Settings
 from packages.modules.ingestion.domain.indexing import GraphNode, GraphProjection, GraphRelationship
 
 _NODE_LABELS = {"Document", "Chunk"}
-_RELATIONSHIP_TYPES = {"CONTAINS", "CHILD_OF", "NEXT"}
+_RELATIONSHIP_TYPES = {"CONTAINS", "NEXT"}
 
 _CONSTRAINTS = (
     "CREATE CONSTRAINT document_graph_node_id IF NOT EXISTS "
@@ -38,12 +38,6 @@ _RELATIONSHIP_QUERIES = {
         "MATCH (source:Document {graph_node_id: row.source_id}) "
         "MATCH (target:Chunk {graph_node_id: row.target_id}) "
         "MERGE (source)-[relationship:CONTAINS]->(target) SET relationship += row.properties"
-    ),
-    "CHILD_OF": (
-        "UNWIND $relationships AS row "
-        "MATCH (source:Chunk {graph_node_id: row.source_id}) "
-        "MATCH (target:Chunk {graph_node_id: row.target_id}) "
-        "MERGE (source)-[relationship:CHILD_OF]->(target) SET relationship += row.properties"
     ),
     "NEXT": (
         "UNWIND $relationships AS row "

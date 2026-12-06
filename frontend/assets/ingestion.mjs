@@ -1,0 +1,167 @@
+import {chunkStats, highlightSource} from './chunk-view.mjs';
+import {escapeHTML as e, number as n} from './format.mjs';
+
+export function initIngestion({api, post, notice}) {
+  const $ = selector => document.querySelector(selector);
+  let loadedJob = null, chunks = [], source = '', offset = null, loading = false;
+  let activeChunk = null, selection = 0, pendingJob = null, loadedPhase = null;
+
+  async function preview() {
+    const ticket = ++selection;
+    const uri = $('#source-uri').value;
+    if (!uri) return;
+    try {
+      const data = await api(`/v1/documents/source?source_uri=${encodeURIComponent(uri)}`);
+      if (ticket !== selection) return;
+      $('#source-preview').textContent = data.text;
+      $('#source-name').textContent = data.name;
+    } catch (error) { if (ticket === selection) notice(error.message); }
+  }
+
+  async function sources() {
+    try {
+      const data = await api('/v1/documents/sources');
+      const select = $('#source-uri');
+      select.replaceChildren(...data.sources.map(item => {
+        const option = document.createElement('option');
+        option.value = item.source_uri;
+        option.textContent = `${item.name} · ${n(item.size_bytes)} bytes`;
+        return option;
+      }));
+      $('#start-ingestion').disabled = data.sources.length === 0;
+      if (data.sources.length) await preview();
+      else $('#source-preview').textContent = 'Chưa có Markdown trong data/. Thêm file .md rồi bấm Làm mới danh sách.';
+    } catch (error) { notice(error.message); }
+  }
+
+  function renderChunks() {
+    const strategy = $('#strategy-filter').value;
+    const type = $('#type-filter').value;
+    const filtered = chunks.filter(c => (!strategy || c.metadata.chunking_strategy === strategy)
+      && (!type || c.metadata.content_type === type));
+    $('#chunk-list').replaceChildren(...filtered.map(chunk => {
+      const button = document.createElement('button');
+      button.className = 'chunk-card';
+      button.type = 'button';
+      button.innerHTML = `<span class="eyebrow">#${e(chunk.ordinal)} · ${e(chunk.metadata.content_type || 'prose')} · ${n(chunk.token_count)} tokens</span><b>${e((chunk.heading_path || []).join(' › ') || 'Không có heading')}</b><small>${e(chunk.metadata.chunking_strategy || '—')}</small><span class="chunk-excerpt"></span>`;
+      button.querySelector('.chunk-excerpt').textContent = chunk.text.slice(0,240);
+      button.addEventListener('click', () => choose(chunk));
+      return button;
+    }));
+    $('#chunk-count').textContent = `${filtered.length}/${chunks.length} chunks đã tải`;
+    const stats = chunkStats(chunks);
+    $('#chunk-stats').textContent = `Đã tải ${stats.count} chunks · Tokens min ${stats.min} / TB ${stats.mean.toFixed(1)} / max ${stats.max}`;
+  }
+
+  function choose(chunk) {
+    activeChunk = chunk;
+    $('#chunk-title').textContent = `Chunk #${chunk.ordinal} · ${chunk.chunk_id.slice(0,12)}`;
+    const original = chunk.metadata.source_span_text ?? chunk.text;
+    $('#chunk-source-text').textContent = original;
+    $('#chunk-indexed-text').textContent = chunk.text;
+    $('#synthetic-note').textContent = original !== chunk.text
+      ? 'Chunk có phần tái dựng (ví dụ header bảng lặp lại). Phần highlight bên trái là đoạn gốc; Indexed chunk text là nội dung được index.'
+      : '';
+    $('#chunk-search-text').textContent = chunk.metadata.search_text || '';
+    $('#chunk-provenance').textContent = JSON.stringify(chunk.metadata.provenance || {}, null, 2);
+    $('#next-context').disabled = loadedPhase !== 'indexed';
+    $('#expanded-context').textContent = '';
+    highlightSource($('#showcase-source'), source, chunk);
+  }
+
+  async function page(id, cursor) {
+    const query = cursor ? `&offset=${encodeURIComponent(cursor)}` : '';
+    return api(`/v1/documents/ingestion-jobs/${encodeURIComponent(id)}/chunks?limit=100${query}`);
+  }
+
+  async function load(id, completed = false) {
+    if (loadedJob === id && (loadedPhase === 'indexed' || !completed)) return;
+    if (loading) { pendingJob = {id, completed}; return; }
+    loading = true;
+    try {
+      const snapshot = await api(`/v1/documents/ingestion-jobs/${encodeURIComponent(id)}/source`);
+      if (snapshot.phase === 'source') return;
+      const result = await page(id);
+      loadedPhase = snapshot.phase || 'indexed';
+      loadedJob = id; chunks = result.chunks; source = snapshot.text; offset = result.next_offset;
+      activeChunk = null;
+      $('#next-context').disabled = true;
+      $('#chunk-title').textContent = 'Chọn chunk để xem chi tiết';
+      for (const id of ['chunk-source-text','chunk-indexed-text','synthetic-note','chunk-search-text','chunk-provenance','expanded-context']) $(`#${id}`).textContent = '';
+      $('#showcase').hidden = false;
+      $('#showcase-source').textContent = source;
+      $('#showcase-job').textContent = `${snapshot.source_uri || ''} · ${id} · ${snapshot.chunk_count || chunks.length} chunks · ${loadedPhase === 'indexed' ? 'INDEXED' : 'CHUNKED — embedding / indexing chưa hoàn tất'}`;
+      $('#fallback-count').textContent = `Fallback: ${Object.entries(snapshot.fallback_counts || {}).map(([key,value]) => `${key}: ${value}`).join(', ') || '0'}`;
+      $('#load-more-chunks').hidden = !offset;
+      updateFilters(); renderChunks();
+      if (loadedPhase !== 'indexed') {
+        $('#next-chain').textContent = 'NEXT sẽ khả dụng sau khi embedding và cả hai kho index hoàn tất.';
+        return;
+      }
+      try {
+        const graph = await api(`/v1/documents/ingestion-jobs/${encodeURIComponent(id)}/graph`);
+        const edges = graph.relationships.filter(edge => edge.type === 'NEXT');
+        $('#next-chain').textContent = `${graph.chunks.length} chunk nodes · ${edges.length} NEXT edges\n` + edges.map(edge => `${edge.source.slice(0,8)} → ${edge.target.slice(0,8)}`).join('   ');
+      } catch (error) { $('#next-chain').textContent = error.message; }
+    } catch (error) { notice(error.message); }
+    finally {
+      loading = false;
+      const queued = pendingJob; pendingJob = null;
+      if (queued) load(queued.id, queued.completed);
+    }
+  }
+
+  function updateFilters() {
+    for (const [id, key] of [['strategy-filter','chunking_strategy'],['type-filter','content_type']]) {
+      const select = $(`#${id}`), previous = select.value;
+      const values = [...new Set(chunks.map(c => c.metadata[key]).filter(Boolean))].sort();
+      select.replaceChildren(...['',...values].map(value => {
+        const option = document.createElement('option'); option.value=value; option.textContent=value || 'Tất cả'; return option;
+      }));
+      if (values.includes(previous)) select.value = previous;
+    }
+  }
+
+  $('#load-more-chunks').addEventListener('click', async () => {
+    if (loading || !offset) return;
+    loading = true;
+    try {
+      const result = await page(loadedJob, offset);
+      chunks.push(...result.chunks); offset = result.next_offset;
+      $('#load-more-chunks').hidden = !offset;
+      updateFilters(); renderChunks();
+    } catch (error) { notice(error.message); }
+    finally { loading = false; }
+  });
+  $('#next-context').addEventListener('click', async () => {
+    if (!activeChunk) return;
+    const selected = activeChunk;
+    $('#next-context').disabled = true;
+    try {
+      const data = await api('/v1/retrieve/expand', post({chunk_id:selected.chunk_id, limit:Number($('#expand-limit').value)}));
+      if (activeChunk !== selected) return;
+      $('#expanded-context').textContent = data.neighbors.length
+        ? data.neighbors.map(c => `#${c.ordinal}\n${c.source_text}`).join('\n\n')
+        : 'Đây là chunk cuối, không có chunk NEXT.';
+    } catch (error) { notice(error.message); }
+    finally { $('#next-context').disabled = false; }
+  });
+  $('#retry-ingestion').addEventListener('click', async () => {
+    const id = $('#job-id').value.trim();
+    if (!id) return;
+    try {
+      await api(`/v1/documents/ingestion-jobs/${encodeURIComponent(id)}/retry`, post({}));
+      document.dispatchEvent(new CustomEvent('ingestion:select-job', {detail:id}));
+    } catch (error) { notice(error.message); }
+  });
+  $('#strategy-filter').addEventListener('change', renderChunks);
+  $('#type-filter').addEventListener('change', renderChunks);
+  $('#refresh-sources').addEventListener('click', sources);
+  $('#source-uri').addEventListener('change', preview);
+  sources();
+  api('/v1/documents/current').then(current => {
+    if (current.state === 'ready') load(current.ingestion_job_id);
+    else notice('Index đang xử lý hoặc cần retry để khôi phục.');
+  }).catch(() => {});
+  return {load};
+}

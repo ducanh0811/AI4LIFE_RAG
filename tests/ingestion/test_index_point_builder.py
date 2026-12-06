@@ -20,9 +20,6 @@ def _chunk(
         dense_vector=dense_vector,
         sparse_text=f"search {chunk_id}",
         metadata={"ordinal": 0, "token_count": 11} if metadata is None else metadata,
-        parent_chunk_id=None,
-        ancestor_chunk_ids=(),
-        child_chunk_ids=(),
         previous_chunk_id=previous_chunk_id,
         next_chunk_id=next_chunk_id,
     )
@@ -54,9 +51,17 @@ def test_payload_carries_bundle_identity_and_chunk_topology():
     assert point.payload["search_text"] == "search a"
     assert point.payload["previous_chunk_id"] == "z"
     assert point.payload["next_chunk_id"] == "b"
-    assert point.payload["ancestor_chunk_ids"] == []
-    assert point.payload["child_chunk_ids"] == []
-    assert not {"tenant_id", "kb_id", "document_id", "schema_version", "normalization_version", "indexing_strategy"} & point.payload.keys()
+    assert (
+        not {
+            "tenant_id",
+            "kb_id",
+            "document_id",
+            "schema_version",
+            "normalization_version",
+            "indexing_strategy",
+        }
+        & point.payload.keys()
+    )
 
 
 def test_payload_preserves_chunk_metadata_and_lifts_token_count():
@@ -101,8 +106,35 @@ def test_empty_bundle_produces_no_points():
 
 
 def test_payload_allowlist_blocks_arbitrary_and_removed_metadata():
-    metadata = {"tenant_id": "old", "kb_id": "old", "document_id": "old", "schema_version": "1", "normalization_version": "1", "unexpected": {"data": 1}, "source_uri": "local://bucket/a", "ingestion_job_id": "job"}
+    metadata = {
+        "tenant_id": "old",
+        "kb_id": "old",
+        "document_id": "old",
+        "schema_version": "1",
+        "normalization_version": "1",
+        "unexpected": {"data": 1},
+        "source_uri": "local://bucket/a",
+        "ingestion_job_id": "job",
+    }
     payload = IndexPointBuilder().build(_bundle(_chunk(metadata=metadata)))[0].payload
-    assert set(payload) == {"ordinal", "heading_path", "source_uri", "ingestion_job_id", "chunk_id", "token_count", "source_text", "search_text", "parent_chunk_id", "ancestor_chunk_ids", "child_chunk_ids", "previous_chunk_id", "next_chunk_id"}
+    assert set(payload) == {
+        "ordinal",
+        "heading_path",
+        "source_uri",
+        "ingestion_job_id",
+        "chunk_id",
+        "token_count",
+        "source_text",
+        "search_text",
+        "previous_chunk_id",
+        "next_chunk_id",
+        "chunking_strategy",
+        "start_offset",
+        "end_offset",
+        "content_type",
+        "provenance",
+        "context_prefix",
+        "source_span_text",
+    }
     assert payload["source_uri"] == "local://bucket/a"
     assert payload["ingestion_job_id"] == "job"

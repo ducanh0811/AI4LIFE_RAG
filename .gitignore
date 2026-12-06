@@ -13,3 +13,7 @@ __pycache__/
 /data/
 .docker-local/
 docs/
+
+.worktrees/
+
+.playwright-cli/

@@ -1,3 +1,39 @@
+# Current ingestion update - 2026-12-06
+
+Existing UTF-8 Markdown in host data/ is read directly by API/worker via
+./data:/app/data. No upload or document-processing phase is implemented or
+required. Normalized JSON remains supported. Durable source snapshots and
+inspection results live in the separate ingestion-artifacts:/app/artifacts volume,
+independent of Redis's one-hour completed-job TTL.
+
+Chunk contracts are flat: no parent_chunk_id, ancestor_chunk_ids,
+child_chunk_ids or CHILD_OF. Internal heading trees still guide chunking/enrichment.
+Neo4j stores Document-CONTAINS-Chunk ownership and Chunk-NEXT-Chunk sequence only.
+POST /v1/retrieve/expand follows forward NEXT with a 1-10 hop bound and checks the
+index generation before and after reading. It hydrates content from Qdrant and
+reports stale, cyclic or missing targets as errors. This is explicit expansion;
+the normal chat path remains single-pass retrieval.
+
+GET /v1/documents/sources and /source provide existing-file selection/preview.
+GET /v1/documents/current and /ingestion-jobs/{id}/source expose current state
+and immutable source. Chunk inspection pages are ordinal-sorted and include
+chunking_strategy, content_type, start_offset, end_offset, provenance, source_span_text,
+source_text and search_text. Offsets are Unicode code points, start inclusive/end
+exclusive; the browser converts them correctly for emoji. Reconstructed table
+bodies are labeled separately from the original highlighted span.
+
+The worker snapshots source before chunking and retains it on retry. A shared
+OS file lock serializes replacements. Before destructive writes, an atomic current
+manifest gates retrieval/expansion until both stores and artifacts are coherent.
+A failed replacement does not promise to preserve the previous live index.
+The frontend shows the actual source/chunks, strategies, provenance, paginated
+statistics, NEXT chain, timeline, retry, and current-file restoration after reload.
+
+The older baseline sections below should be read with this update; legacy
+parent/child fields and documents-data mount descriptions are superseded.
+
+---
+
 ﻿# AI4LIFE RAG — Workflow, API và dữ liệu lưu trữ
 
 Tài liệu mô tả source code tại ngày 2026-12-05, kèm đối chiếu với `rag_workflow.excalidraw`. Cấu hình mẫu và chức năng có trong code không đồng nghĩa các model/server đã được kiểm chứng end-to-end.
@@ -177,7 +213,7 @@ flowchart LR
 4. Chọn `top_k` theo điểm search/RRF giảm dần; nếu bằng điểm thì theo ID. Giữ nguyên thứ tự này trong context, không rerank hoặc reorder.
 5. Chat gọi retrieval một lần, ghép tối đa 24.000 ký tự context mặc định; mỗi passage tối đa 6.000 ký tự.
 6. LLM nhận hai message mới: system chứa hướng dẫn/sources và user chứa câu hỏi hiện tại.
-7. Trả answer, citations và performance. Agentic RAG chỉ là placeholder tại `packages/modules/chat/agentic.py`; `/v1/chat/agentic` trả HTTP 501. Chưa có agent loop, query rewrite, graph expansion, MCP hoặc MCQ output contract chạy thật.
+7. Trả answer, citations và performance. Agentic RAG chỉ là placeholder tại `packages/modules/chat/agentic.py`; `/v1/chat/agentic` trả HTTP 501. Chưa có agent loop, query rewrite, automatic graph expansion in chat, MCP hoặc MCQ output contract chạy thật.
 
 Prompt cho phép trả lời câu hỏi chung bằng kiến thức model khi nguồn không đủ, nhưng không bịa citations. Citations response liệt kê nguồn đưa vào context; chưa kiểm chứng từng nguồn đã được model thực sự trích trong answer.
 
@@ -340,8 +376,6 @@ Payload được chọn tường minh:
 | `source_text` | Nội dung gốc chunk |
 | `search_text` | Nội dung có context để embed/search |
 | `previous_chunk_id`, `next_chunk_id` | Chunk trước/sau; đầu/cuối có thể null |
-| `parent_chunk_id` | Hiện null |
-| `ancestor_chunk_ids`, `child_chunk_ids` | Hiện [] |
 
 Không có tenant_id, kb_id hoặc document version. Parent/ancestor/child vẫn còn trong contract nhưng builder hiện chưa tạo hierarchy content chunk thực tế.
 
@@ -360,7 +394,6 @@ Neo4j không lưu property null; parent_chunk_id hiện không tồn tại thự
 |---|---|
 | `CONTAINS` | Document → từng content Chunk |
 | `NEXT` | Chunk → chunk kế tiếp |
-| `CHILD_OF` | Contract hỗ trợ Chunk → parent Chunk; bundle mặc định không có parent nên chưa sinh cạnh này |
 
 Constraints unique graph_node_id theo label Document/Chunk. Graph hiện không lưu heading_path, source text hoặc vector. qdrant_point_id liên kết sang Qdrant. Retrieval chưa traverse graph.
 

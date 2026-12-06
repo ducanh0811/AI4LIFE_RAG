@@ -34,15 +34,6 @@ class GraphProjectionBuilder:
         )
         for chunk in bundle.chunks:
             chunk_node_id = self._chunk_node_id(bundle, chunk.chunk_id)
-            if chunk.parent_chunk_id:
-                self._require_chunk(chunks_by_id, chunk.parent_chunk_id, "parent_chunk_id")
-                relationships.append(
-                    GraphRelationship(
-                        type="CHILD_OF",
-                        source_id=chunk_node_id,
-                        target_id=self._chunk_node_id(bundle, chunk.parent_chunk_id),
-                    )
-                )
             if chunk.next_chunk_id:
                 self._require_chunk(chunks_by_id, chunk.next_chunk_id, "next_chunk_id")
                 relationships.append(
@@ -81,7 +72,6 @@ class GraphProjectionBuilder:
                 "chunk_id": chunk.chunk_id,
                 "qdrant_point_id": chunk.qdrant_point_id,
                 "operation_id": operation_id,
-                "parent_chunk_id": chunk.parent_chunk_id,
                 "ordinal": chunk.metadata.get("ordinal"),
                 "token_count": chunk.metadata.get("token_count"),
             },

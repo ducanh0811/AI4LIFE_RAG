@@ -16,15 +16,17 @@ class SearchEnricher:
 
     name = "search-enrichment-v1"
 
-    def enrich(self, tree: SectionTree) -> tuple[SearchDocument, ...]:
+    def enrich(
+        self, tree: SectionTree, *, source_snapshot: str | None = None
+    ) -> tuple[SearchDocument, ...]:
         """Produce depth-first documents with body, hierarchy context, and metadata."""
         return tuple(
-            self._to_search_document(section, chunk, tree)
+            self._to_search_document(section, chunk, tree, source_snapshot=source_snapshot)
             for section, chunk in tree.iter_content_items()
         )
 
     def _to_search_document(
-        self, section: SectionNode, chunk: TextChunk, tree: SectionTree
+        self, section: SectionNode, chunk: TextChunk, tree: SectionTree, *, source_snapshot=None
     ) -> SearchDocument:
         source_text = chunk.text
         path_text = " > ".join(section.heading_path)
@@ -55,6 +57,8 @@ class SearchEnricher:
             "enrichment_strategy": self.name,
             "section_tree_strategy": tree.strategy,
         }
+        if source_snapshot is not None:
+            metadata["source_span_text"] = source_snapshot[chunk.start_offset : chunk.end_offset]
         return SearchDocument(
             id=chunk.id,
             source_text=source_text,

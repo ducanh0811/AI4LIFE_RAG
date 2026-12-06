@@ -19,6 +19,38 @@ class IngestionInspector:
     def __init__(self, settings: Settings):
         self._settings = settings
 
+    def artifacts(self):
+        from packages.modules.ingestion.integrations.artifacts import IngestionArtifacts
+
+        return IngestionArtifacts(self._settings.artifacts_dir)
+
+    def current(self):
+        store = self.artifacts()
+        current = store.current()
+        if not current:
+            raise NotFoundError("No file has been indexed yet")
+        result = store.result(current["ingestion_job_id"]) or {}
+        return {
+            **current,
+            "source_uri": result.get("source_uri"),
+            "chunk_count": result.get("chunk_count"),
+        }
+
+    def source(self, ingestion_job_id):
+        store = self.artifacts()
+        text = store.snapshot(ingestion_job_id)
+        if text is None:
+            raise NotFoundError("Source snapshot not found")
+        result = store.result(ingestion_job_id) or {}
+        return {
+            "ingestion_job_id": ingestion_job_id,
+            "text": text,
+            "source_uri": result.get("source_uri"),
+            "fallback_counts": result.get("fallback_counts", {}),
+            "phase": result.get("phase", "source"),
+            "chunk_count": result.get("chunk_count"),
+        }
+
     async def status(self, ingestion_job_id: str) -> IndexingOperationStatusResponse:
         """Return durable progress so the document module can monitor an accepted job."""
         operation = await self._load_operation(ingestion_job_id)
@@ -53,6 +85,32 @@ class IngestionInspector:
         self, ingestion_job_id: str, limit: int = 50, offset: str | None = None
     ) -> DocumentChunksResponse:
         """Read the indexed chunk content (from Qdrant) for a completed job, paginated."""
+        stored = self.artifacts().result(ingestion_job_id)
+        if stored:
+            try:
+                start = int(offset or "0")
+                if start < 0:
+                    raise ValueError()
+            except ValueError as exc:
+                raise ValidationError("Invalid chunk cursor") from exc
+            ordered = sorted(stored["chunks"], key=lambda chunk: chunk["ordinal"])
+            page = ordered[start : start + limit]
+            return DocumentChunksResponse(
+                ingestion_job_id=ingestion_job_id,
+                chunks=[
+                    ChunkView(
+                        point_id=chunk["point_id"],
+                        chunk_id=chunk["chunk_id"],
+                        ordinal=chunk["ordinal"],
+                        heading_path=chunk.get("heading_path") or [],
+                        token_count=chunk.get("token_count"),
+                        text=chunk["source_text"],
+                        metadata=chunk,
+                    )
+                    for chunk in page
+                ],
+                next_offset=str(start + limit) if start + limit < len(ordered) else None,
+            )
         operation = await self._load_operation(ingestion_job_id)
         if operation.state != "completed":
             raise ValidationError("inspection requires a completed ingestion job")
@@ -74,9 +132,14 @@ class IngestionInspector:
 
     async def graph(self, ingestion_job_id: str) -> DocumentGraphResponse:
         """Read the Neo4j subgraph (document + chunks + relationships) for a completed job."""
-        operation = await self._load_operation(ingestion_job_id)
-        if operation.state != "completed":
-            raise ValidationError("inspection requires a completed ingestion job")
+        current = self.artifacts().current()
+        if current:
+            if current["ingestion_job_id"] != ingestion_job_id or current["state"] != "ready":
+                raise ValidationError("Graph is unavailable or replaced by another job")
+        else:
+            operation = await self._load_operation(ingestion_job_id)
+            if operation.state != "completed":
+                raise ValidationError("inspection requires a completed ingestion job")
         reader = Neo4jSubgraphReader.from_settings(self._settings)
         try:
             subgraph = await reader.read_document_subgraph(operation_id=ingestion_job_id)

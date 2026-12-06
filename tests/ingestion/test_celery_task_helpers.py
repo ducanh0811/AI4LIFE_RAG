@@ -43,32 +43,28 @@ class FakeVectorWriter:
     def __init__(self) -> None:
         self.deleted = []
 
-    def delete_document(self, *, kb_id, document_id, operation_id=None):
-        self.deleted.append((kb_id, document_id, operation_id))
+    def delete_document(self, *, operation_id=None):
+        self.deleted.append(operation_id)
 
 
 class FakeGraphWriter:
     def __init__(self) -> None:
         self.deleted = []
 
-    def delete_document(self, *, tenant_id, kb_id, document_id, operation_id=None):
-        self.deleted.append((tenant_id, kb_id, document_id, operation_id))
+    def delete_document(self, *, operation_id=None):
+        self.deleted.append(operation_id)
 
 
 async def _store_with_document(document: bool = True) -> InMemoryIndexingOperationStore:
     store = InMemoryIndexingOperationStore()
     await store.create_or_resume(
         operation_id="ing-1",
-        kb_id="kb_test",
         source_uri="local://bucket/a.json",
         command_payload=PAYLOAD,
     )
     await store.claim_for_processing(operation_id="ing-1")
     if document:
-        await store.record_document(
-            operation_id="ing-1",
-            document_id="doc-1",
-        )
+        await store.mark_stage(operation_id="ing-1", stage="qdrant")
     return store
 
 
@@ -166,8 +162,8 @@ async def test_terminal_failure_removes_only_the_current_jobs_writes():
         retryable=True,
     )
     assert operation.compensation_state is CompensationState.COMPLETED
-    assert vector_writer.deleted == [("kb_test", "doc-1", "ing-1")]
-    assert graph_writer.deleted == [("t_test", "kb_test", "doc-1", "ing-1")]
+    assert vector_writer.deleted == ["ing-1"]
+    assert graph_writer.deleted == ["ing-1"]
 
 
 async def test_failure_after_both_indexes_are_checkpointed_preserves_indexed_document():

@@ -25,6 +25,7 @@ class Settings(BaseSettings):
 
     # Shared filesystem directory for normalized JSON (same API/worker mount).
     data_dir: Path = Path("./data")
+    artifacts_dir: Path = Path("./artifacts/ingestion")
 
     # Celery/Redis runs asynchronous ingestion; it is not a chat cache.
     celery_broker_url: str = "redis://localhost:6379/0"

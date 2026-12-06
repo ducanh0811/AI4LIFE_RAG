@@ -7,12 +7,14 @@ from packages.observability import note, stage
 
 
 class RetrievalPipeline:
-    def __init__(self, *, embedder, searcher, collection_name):
+    def __init__(self, *, embedder, searcher, collection_name, artifacts=None):
         self.embedder = embedder
         self.searcher = searcher
         self.collection_name = collection_name
+        self.artifacts = artifacts
 
     async def retrieve(self, *, message, top_k=8, top_n=50, mode="hybrid"):
+        generation = self.artifacts.require_ready() if self.artifacts else None
         if mode not in {"dense", "sparse", "hybrid"}:
             raise ValueError("unsupported search mode")
         if not 1 <= top_k <= 50 or not top_k <= top_n <= 500:
@@ -63,4 +65,6 @@ class RetrievalPipeline:
         result = passages[:top_k]
         note("search_hits", len(hits))
         note("returned_chunks", len(result))
+        if self.artifacts:
+            self.artifacts.require_ready(expected_job=generation)
         return result

@@ -16,9 +16,6 @@ class IndexedChunk:
     dense_vector: tuple[float, ...]
     sparse_text: str
     metadata: dict[str, object]
-    parent_chunk_id: str | None
-    ancestor_chunk_ids: tuple[str, ...]
-    child_chunk_ids: tuple[str, ...]
     previous_chunk_id: str | None
     next_chunk_id: str | None
 

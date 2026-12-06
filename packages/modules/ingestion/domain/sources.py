@@ -7,8 +7,8 @@ from urllib.parse import unquote, urlsplit
 def parse_local_uri(source_uri: str) -> Path:
     """local://normalized/doc.json identifies DATA_DIR/normalized/doc.json."""
     parsed = urlsplit(source_uri)
-    if parsed.scheme != "local" or not parsed.netloc or not parsed.path.strip("/"):
-        raise ValueError("source_uri must be a local://folder/file.json URI")
+    if parsed.scheme != "local" or not parsed.netloc:
+        raise ValueError("source_uri must be a local://file.md or local://folder/file.json URI")
     if parsed.query or parsed.fragment:
         raise ValueError("source_uri must not contain query or fragment")
     key = unquote(parsed.netloc + parsed.path)

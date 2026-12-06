@@ -16,12 +16,11 @@ async def test_seed_writes_a_file_the_worker_can_read_and_submits_its_uri(tmp_pa
 
     monkeypatch.setattr(seed, "get_settings", lambda: SimpleNamespace(data_dir=tmp_path))
     monkeypatch.setattr(seed.httpx, "post", submit)
-    monkeypatch.setattr("sys.argv", ["seed", "--text", "# Demo\n\nA document.", "--kb-id", "demo"])
+    monkeypatch.setattr("sys.argv", ["seed", "--text", "# Demo\n\nA document."])
     seed.main()
 
-    document = await LocalNormalizedDocumentReader(tmp_path).read(captured["source_uris"][0])
-    assert document.normalized.text == "# Demo\n\nA document."
-    assert captured["kb_id"] == "demo"
+    document = await LocalNormalizedDocumentReader(tmp_path).read(captured["source_uri"])
+    assert document.text == "# Demo\n\nA document."
     assert len(list(tmp_path.rglob("*.json"))) == 1
     assert json.loads(next(tmp_path.rglob("*.json")).read_text(encoding="utf-8")) == {
         "text": "# Demo\n\nA document."

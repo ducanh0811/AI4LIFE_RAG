@@ -1,4 +1,4 @@
-from uuid import NAMESPACE_URL, UUID, uuid5
+from uuid import UUID
 
 import pytest
 
@@ -107,14 +107,12 @@ def test_search_text_is_encoded_and_reused_as_the_sparse_text():
     assert indexed.metadata == document.metadata
 
 
-def test_chunk_to_chunk_hierarchy_stays_empty_in_this_phase():
+def test_single_chunk_has_no_next_or_previous_link():
     chunk = _chunk("a", 0)
 
     indexed = _build(_tree(chunk), [_document(chunk)]).chunks[0]
-
-    assert indexed.parent_chunk_id is None
-    assert indexed.ancestor_chunk_ids == ()
-    assert indexed.child_chunk_ids == ()
+    assert indexed.next_chunk_id is None
+    assert indexed.previous_chunk_id is None
 
 
 def test_search_documents_must_match_the_section_tree_chunk_ids():

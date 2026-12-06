@@ -20,7 +20,9 @@ class QdrantChunkReader:
         from qdrant_client import AsyncQdrantClient, models
 
         self._models = models
-        self._client: Any = AsyncQdrantClient(url=url, api_key=api_key, timeout=timeout)
+        self._client: Any = AsyncQdrantClient(
+            url=url, api_key=api_key, timeout=timeout, check_compatibility=False
+        )
 
     @classmethod
     def from_settings(cls, settings: Settings) -> QdrantChunkReader:
@@ -76,3 +78,22 @@ class QdrantChunkReader:
 
     async def close(self) -> None:
         await self._client.close()
+
+    async def by_ids(self, chunk_ids):
+        if not chunk_ids:
+            return {}
+        from packages.modules.ingestion.services.indexing.bundle_builder import (
+            IndexingBundleBuilder,
+        )
+
+        points = await self._client.retrieve(
+            collection_name=self.collection_name,
+            ids=[IndexingBundleBuilder._qdrant_point_id(item) for item in chunk_ids],
+            with_payload=True,
+            with_vectors=False,
+        )
+        return {
+            point.payload["chunk_id"]: dict(point.payload)
+            for point in points
+            if point.payload and point.payload.get("chunk_id")
+        }

@@ -20,11 +20,14 @@ from packages.modules.ingestion.api.router import api_router as ingestion_router
 from packages.modules.ingestion.core.config import get_settings as ingestion_settings
 from packages.modules.ingestion.core.container import Container
 from packages.modules.ingestion.core.errors import register_exception_handlers
+from packages.modules.ingestion.integrations.artifacts import IngestionArtifacts
 from packages.modules.ingestion.integrations.graph_read import Neo4jSubgraphReader
+from packages.modules.ingestion.integrations.qdrant_read import QdrantChunkReader
 from packages.modules.monitoring.api import router as monitoring_router
 from packages.modules.retrieval.api import router as retrieval_router
 from packages.modules.retrieval.integrations.embedder import ProviderEmbedder
 from packages.modules.retrieval.integrations.hybrid import QdrantHybridSearcher
+from packages.modules.retrieval.services.expansion import ContextExpansion
 from packages.modules.retrieval.services.pipeline import RetrievalPipeline
 from packages.observability import TelemetryStore
 
@@ -40,6 +43,15 @@ def create_app(settings=None, *, retriever=None, model=None):
         try:
             app.state.graph_reader = Neo4jSubgraphReader.from_settings(settings)
             resources.append(app.state.graph_reader)
+            artifacts = IngestionArtifacts(container.settings.artifacts_dir)
+            chunk_reader = QdrantChunkReader.from_settings(container.settings)
+            chunk_reader.collection_name = settings.qdrant_collection_name
+            resources.append(chunk_reader)
+            app.state.expansion = ContextExpansion(
+                graph=app.state.graph_reader,
+                chunks=chunk_reader,
+                artifacts=artifacts,
+            )
             if retriever is None:
                 embedder = ProviderEmbedder(
                     url=settings.embedding_url,
@@ -56,6 +68,7 @@ def create_app(settings=None, *, retriever=None, model=None):
                     embedder=embedder,
                     searcher=searcher,
                     collection_name=settings.qdrant_collection_name,
+                    artifacts=artifacts,
                 )
             else:
                 app.state.retriever = retriever

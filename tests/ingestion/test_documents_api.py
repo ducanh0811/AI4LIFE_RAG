@@ -1,14 +1,14 @@
 from fastapi.testclient import TestClient
 
 from packages.main import app
-from packages.modules.ingestion.deps import get_ingestion_batch_dispatcher
+from packages.modules.ingestion.deps import get_ingestion_dispatcher
 from packages.modules.ingestion.domain.indexing_operations import (
     CompensationState,
     IndexingOperation,
     IndexingOperationState,
 )
 from packages.modules.ingestion.services import inspection as inspection_module
-from packages.modules.ingestion.services.batch_dispatcher import IngestionBatchDispatcher
+from packages.modules.ingestion.services.dispatcher import IngestionDispatcher
 from tests.ingestion.fakes import InMemoryIndexingOperationStore
 
 ENDPOINT = "/v1/documents/ingestion-jobs"
@@ -22,21 +22,20 @@ class FakeQueue:
         self.enqueued.append({"payload": payload, "task_id": task_id})
 
 
-def _dispatcher(store: InMemoryIndexingOperationStore | None = None) -> IngestionBatchDispatcher:
-    return IngestionBatchDispatcher(
+def _dispatcher(store: InMemoryIndexingOperationStore | None = None) -> IngestionDispatcher:
+    return IngestionDispatcher(
         task_queue=FakeQueue(),
         operation_store=store or InMemoryIndexingOperationStore(),
     )
 
 
-def _override(dispatcher: IngestionBatchDispatcher) -> None:
-    app.dependency_overrides[get_ingestion_batch_dispatcher] = lambda: dispatcher
+def _override(dispatcher: IngestionDispatcher) -> None:
+    app.dependency_overrides[get_ingestion_dispatcher] = lambda: dispatcher
 
 
 def _operation(**overrides: object) -> IndexingOperation:
     defaults: dict[str, object] = {
         "operation_id": "ing-1",
-        "kb_id": "kb_test",
         "source_uri": "local://bucket/a.json",
         "command_payload": {"sequence": 0},
         "state": IndexingOperationState.PROCESSING,
@@ -65,49 +64,16 @@ def _patch_status_store(monkeypatch, operation: IndexingOperation | None) -> Non
 # --------------------------------------------------------------------------- #
 # POST /v1/documents/ingestion-jobs
 # --------------------------------------------------------------------------- #
-def test_a_valid_batch_is_accepted_with_202_and_one_job_per_uri():
+def test_one_markdown_source_is_accepted_with_202():
     _override(_dispatcher())
     try:
-        response = TestClient(app).post(
-            ENDPOINT,
-            json={
-                "tenant_id": "t_test",
-                "kb_id": "kb_test",
-                "source_uris": ["local://bucket/a.json", "local://bucket/b.json"],
-                "batch_id": "batch-mine",
-            },
-        )
+        response = TestClient(app).post(ENDPOINT, json={"source_uri": "local://book.md"})
     finally:
         app.dependency_overrides.clear()
-
     assert response.status_code == 202
-    body = response.json()
-    assert body["batch_id"] == "batch-mine"
-    assert body["kb_id"] == "kb_test"
-    assert body["status"] == "queued"
-    assert "activation_mode" not in body
-    assert body["dispatch_strategy"] == "celery-dispatch-v1"
-    assert [job["sequence"] for job in body["jobs"]] == [0, 1]
-    assert all(job["status"] == "queued" for job in body["jobs"])
-    assert all(job["ingestion_job_id"].startswith("ing-") for job in body["jobs"])
-
-
-def test_a_generated_batch_id_is_returned_when_none_is_supplied():
-    _override(_dispatcher())
-    try:
-        response = TestClient(app).post(
-            ENDPOINT,
-            json={
-                "tenant_id": "t_test",
-                "kb_id": "kb_test",
-                "source_uris": ["local://bucket/a.json"],
-            },
-        )
-    finally:
-        app.dependency_overrides.clear()
-
-    assert response.status_code == 202
-    assert response.json()["batch_id"].startswith("batch-")
+    assert response.json()["source_uri"] == "local://book.md"
+    assert response.json()["status"] == "queued"
+    assert response.json()["ingestion_job_id"]
 
 
 def test_the_removed_restore_contract_is_rejected():
@@ -117,7 +83,6 @@ def test_the_removed_restore_contract_is_rejected():
             ENDPOINT,
             json={
                 "tenant_id": "t_test",
-                "kb_id": "kb_test",
                 "source_uris": ["local://bucket/a.json"],
                 "activation_mode": "restore",
             },
@@ -136,13 +101,11 @@ def test_a_malformed_batch_is_rejected_with_422():
         {"tenant_id": "t_test", "kb_id": "kb_test", "source_uris": []},
         {
             "tenant_id": "t_test",
-            "kb_id": "kb_test",
             "source_uris": ["local://b/a.json", "local://b/a.json"],
         },
         {"tenant_id": "t_test", "kb_id": "kb_test"},
         {
             "tenant_id": "t_test",
-            "kb_id": "kb_test",
             "source_uris": ["local://b/a.json"],
             "unexpected": 1,
         },
@@ -166,7 +129,6 @@ def test_a_known_job_reports_its_durable_progress(monkeypatch):
     _patch_status_store(
         monkeypatch,
         _operation(
-            document_id="doc-1",
             attempt_count=2,
         ),
     )
@@ -177,10 +139,8 @@ def test_a_known_job_reports_its_durable_progress(monkeypatch):
     body = response.json()
     assert body == {
         "ingestion_job_id": "ing-1",
-        "kb_id": "kb_test",
         "source_uri": "local://bucket/a.json",
         "state": "processing",
-        "document_id": "doc-1",
         "attempt_count": 2,
         "last_error": None,
         "failure_stage": None,
@@ -222,9 +182,8 @@ async def test_a_compensated_failure_can_be_requeued_with_202():
     store = InMemoryIndexingOperationStore()
     await store.create_or_resume(
         operation_id="ing-1",
-        kb_id="kb_test",
         source_uri="local://bucket/a.json",
-        command_payload={"event_id": "evt-1", "sequence": 0},
+        command_payload={"ingestion_job_id": "ing-1", "source_uri": "local://bucket/a.json"},
     )
     await store.mark_failed(operation_id="ing-1", error=RuntimeError("boom"), retryable=True)
     _override(_dispatcher(store))
@@ -236,9 +195,7 @@ async def test_a_compensated_failure_can_be_requeued_with_202():
     assert response.status_code == 202
     body = response.json()
     assert body["ingestion_job_id"] == "ing-1"
-    assert body["event_id"] == "evt-1"
     assert body["source_uri"] == "local://bucket/a.json"
-    assert body["sequence"] == 0
     assert body["status"] == "queued"
 
 

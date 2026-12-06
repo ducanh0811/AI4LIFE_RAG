@@ -114,8 +114,10 @@ class IngestionJobProcessor:
         graph_builder: GraphProjectionBuilder | None = None,
         operation_store: IndexingOperationStore,
         stage_logger: IngestionStageLogger | None = None,
+        artifacts=None,
     ) -> None:
         self._reader = reader
+        self._artifacts = artifacts
         self._dense_encoder = dense_encoder
         self._vector_writer = vector_writer
         self._graph_writer = graph_writer
@@ -135,6 +137,12 @@ class IngestionJobProcessor:
         await self._operation_store.record_step(operation_id=operation_id, step=step)
 
     async def process(self, command: IngestionJobCommand) -> IngestionJobResult | None:
+        if self._artifacts:
+            with self._artifacts.lock():
+                return await self._process(command)
+        return await self._process(command)
+
+    async def _process(self, command: IngestionJobCommand) -> IngestionJobResult | None:
         context = IngestionLogContext.from_command(command)
         total_started_at = perf_counter()
         self._stage_logger.event("ingestion.job.started", context)
@@ -147,14 +155,26 @@ class IngestionJobProcessor:
             operation_id=command.ingestion_job_id
         )
         if claimed_operation is None:
+            if self._artifacts and operation.state == "completed":
+                current = self._artifacts.current()
+                stored = self._artifacts.result(command.ingestion_job_id)
+                if current and current["ingestion_job_id"] == command.ingestion_job_id and stored:
+                    self._artifacts.complete(command.ingestion_job_id, stored)
             self._stage_logger.event("ingestion.job.skipped", context, reason="not_claimed")
             return None
         operation = claimed_operation
         context = replace(context, attempt=operation.attempt_count)
         stage = "source.read"
         stage_started_at = await self._stage_logger.stage_started(stage, context)
+        mutating = False
         try:
-            document = await self._reader.read(command.source_uri)
+            saved = self._artifacts.snapshot(command.ingestion_job_id) if self._artifacts else None
+            if saved is None:
+                document = await self._reader.read(command.source_uri)
+                if self._artifacts:
+                    self._artifacts.snapshot(command.ingestion_job_id, document.text)
+            else:
+                document = NormalizedDocumentRequest(text=saved)
             await self._stage_logger.stage_completed(
                 stage,
                 context,
@@ -199,7 +219,28 @@ class IngestionJobProcessor:
 
             stage = "search_enrichment"
             stage_started_at = await self._stage_logger.stage_started(stage, context)
-            search_documents = self._search_enricher.enrich(section_tree)
+            search_documents = self._search_enricher.enrich(
+                section_tree, source_snapshot=document.text
+            )
+            if self._artifacts:
+                self._artifacts.prepare(
+                    command.ingestion_job_id,
+                    {
+                        "source_uri": command.source_uri,
+                        "text": document.text,
+                        "chunk_count": len(search_documents),
+                        "fallback_counts": dict(chunking_result.fallback_counts),
+                        "chunks": [
+                            dict(
+                                item.metadata,
+                                point_id=IndexingBundleBuilder._qdrant_point_id(item.id),
+                                source_text=item.source_text,
+                                search_text=item.search_text,
+                            )
+                            for item in search_documents
+                        ],
+                    },
+                )
             await self._stage_logger.stage_completed(
                 stage, context, stage_started_at, search_document_count=len(search_documents)
             )
@@ -239,6 +280,17 @@ class IngestionJobProcessor:
             # Each write is idempotent, but the stores are eventually consistent.
             # A Celery retry replays Qdrant before merging Neo4j after a partial failure.
             stage = "qdrant.upsert"
+            if self._artifacts:
+                current = self._artifacts.current()
+                if current and current["ingestion_job_id"] != command.ingestion_job_id:
+                    for write_stage in ("qdrant", "neo4j_projection"):
+                        operation = await self._operation_store.mark_stage(
+                            operation_id=command.ingestion_job_id,
+                            stage=write_stage,
+                            state=IndexingStageState.PENDING,
+                        )
+                self._artifacts.begin(command.ingestion_job_id)
+                mutating = True
             stage_started_at = await self._stage_logger.stage_started(stage, context)
             if operation.qdrant_state != IndexingStageState.COMPLETED:
                 if points:
@@ -268,6 +320,19 @@ class IngestionJobProcessor:
                 graph_node_count=len(projection.nodes),
                 graph_relationship_count=len(projection.relationships),
             )
+            if self._artifacts:
+                self._artifacts.complete(
+                    command.ingestion_job_id,
+                    {
+                        "source_uri": command.source_uri,
+                        "text": document.text,
+                        "chunks": [dict(point.payload, point_id=point.id) for point in points],
+                        "fallback_counts": dict(chunking_result.fallback_counts),
+                        "chunk_count": len(points),
+                        "graph_node_count": len(projection.nodes),
+                        "graph_relationship_count": len(projection.relationships),
+                    },
+                )
             await self._operation_store.mark_completed(
                 operation_id=command.ingestion_job_id,
                 chunk_count=len(bundle.chunks),
@@ -276,6 +341,24 @@ class IngestionJobProcessor:
                 graph_relationship_count=len(projection.relationships),
             )
         except Exception as exc:
+            if self._artifacts and mutating:
+                try:
+                    durable = await self._operation_store.get(operation_id=command.ingestion_job_id)
+                except Exception:
+                    durable = None
+                if durable and durable.state == "completed":
+                    stored = self._artifacts.result(command.ingestion_job_id)
+                    if stored:
+                        self._artifacts.complete(command.ingestion_job_id, stored)
+                        return IngestionJobResult(
+                            ingestion_job_id=command.ingestion_job_id,
+                            source_uri=command.source_uri,
+                            chunk_count=len(points),
+                            qdrant_point_ids=tuple(p.id for p in points),
+                            graph_node_count=len(projection.nodes),
+                            graph_relationship_count=len(projection.relationships),
+                        )
+                self._artifacts.begin(command.ingestion_job_id)
             await self._stage_logger.stage_failed(stage, context, stage_started_at, exc)
             # The task lifecycle owns durable failure state. Preserve the exact
             # pipeline stage on the original exception so it can be persisted

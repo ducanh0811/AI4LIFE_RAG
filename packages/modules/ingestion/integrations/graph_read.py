@@ -2,7 +2,7 @@
 
 Separate from the write adapter (``Neo4jGraphAdapter``, sync, used by the Celery
 worker). The API reads the projected topology for one document so the
-frontend can visualize the real graph (document + chunks + CONTAINS/NEXT/CHILD_OF).
+frontend can visualize the real graph (document + chunks + CONTAINS/NEXT).
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ _SUBGRAPH_CYPHER = """
 MATCH (d:Document {graph_node_id: "document", operation_id:$operation_id})
 OPTIONAL MATCH (d)-[:CONTAINS]->(ch:Chunk)
 WITH d, collect(DISTINCT ch) AS chunks
-OPTIONAL MATCH (a:Chunk)-[r:NEXT|CHILD_OF]->(b:Chunk)
+OPTIONAL MATCH (a:Chunk)-[r:NEXT]->(b:Chunk)
 WHERE a IN chunks AND b IN chunks
 RETURN
   {labels: labels(d), properties: properties(d)} AS document,
@@ -69,6 +69,18 @@ class Neo4jSubgraphReader:
             record = await result.single()
             if record is None or record["connected"] != 1:
                 raise RuntimeError("Neo4j connection probe returned an unexpected result")
+
+    async def next_chunks(self, *, chunk_id: str, operation_id: str, limit: int):
+        query = """MATCH (seed:Chunk {chunk_id:$chunk_id, operation_id:$operation_id})
+        MATCH p=(seed)-[:NEXT*1..10]->(n:Chunk)
+        WHERE length(p) <= $limit AND all(c IN nodes(p) WHERE c.operation_id=$operation_id)
+        RETURN n.chunk_id AS chunk_id, length(p) AS distance
+        ORDER BY distance LIMIT $limit"""
+        async with self._driver.session(database=self._database) as session:
+            result = await session.run(
+                query, chunk_id=chunk_id, operation_id=operation_id, limit=limit
+            )
+            return [record["chunk_id"] async for record in result]
 
     async def close(self) -> None:
         await self._driver.close()

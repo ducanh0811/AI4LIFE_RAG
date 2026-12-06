@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 
 from packages.modules.ingestion.api.schemas import (
     DocumentChunksResponse,
@@ -20,6 +20,32 @@ router = APIRouter(
     prefix="/documents",
     tags=["documents"],
 )
+
+
+@router.get("/sources")
+async def sources(request: Request):
+    from packages.modules.ingestion.services.sources import MarkdownSources
+
+    return MarkdownSources(request.app.state.container.settings.data_dir).list()
+
+
+@router.get("/source")
+async def source(request: Request, source_uri: str):
+    from packages.modules.ingestion.services.sources import MarkdownSources
+
+    return await MarkdownSources(request.app.state.container.settings.data_dir).preview(source_uri)
+
+
+@router.get("/current")
+async def current(inspector: IngestionInspector = Depends(get_ingestion_inspector)):
+    return inspector.current()
+
+
+@router.get("/ingestion-jobs/{ingestion_job_id}/source")
+async def snapshot(
+    ingestion_job_id: str, inspector: IngestionInspector = Depends(get_ingestion_inspector)
+):
+    return inspector.source(ingestion_job_id)
 
 
 @router.post("/ingestion-jobs", response_model=IngestionJobAcceptedResponse, status_code=202)

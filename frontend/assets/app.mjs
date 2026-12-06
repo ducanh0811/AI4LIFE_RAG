@@ -1,8 +1,10 @@
+import {initIngestion} from './ingestion.mjs';
 import {escapeHTML as e, duration as ms, number as n, chartPoints, labels} from './format.mjs';
 import {resolveApiBase} from './api.mjs';
 const $ = selector => document.querySelector(selector);
 const apiBase = resolveApiBase(window.location, $('meta[name="api-base"]')?.content);
 $('#api-docs').href = `${apiBase}/docs`;
+let showcase;
 let config = null, traces = [], busy = false, currentJob = null, queuedJob = null, jobPending = false, jobLoading = false, noticeTimer;
 const headings = {chat:['Playground','Hỏi từ dữ liệu của bạn','Một nơi để trò chuyện, kiểm tra nguồn và quan sát workflow RAG.'], ingestion:['Ingestion','Từ tài liệu đến tri thức','Theo dõi quá trình chunking, embedding và indexing của tài liệu.'], metrics:['Performance','Hiểu rõ từng lượt chạy','Quan sát latency và kết quả thực tế của workflow.']};
 function showView(view) {
@@ -140,6 +142,10 @@ async function loadJob(id) {
   try {
     const job = await api(`/v1/documents/ingestion-jobs/${encodeURIComponent(id)}`);
     jobPending = ['pending','processing'].includes(job.state);
+    $('#retry-ingestion').hidden = !(job.state === 'failed' && job.retryable);
+    if (job.state === 'completed' || job.steps?.some(step => step.name === 'search_enrichment' && step.status === 'completed')) {
+      showcase?.load(id, job.state === 'completed');
+    }
     const fields = [['Chunks',job.chunk_count],['Qdrant points',job.qdrant_point_count],['Graph nodes',job.graph_node_count],['Graph relationships',job.graph_relationship_count]];
     $('#job-detail').className = '';
     $('#job-detail').innerHTML = `<div class="divider"></div>${badge(job.state)}<p class="trace-id">${e(id)}</p><p class="muted">${e(job.source_uri)}<br>Lần xử lý: ${n(job.attempt_count)}</p><div class="counts">${fields.map(([label,value]) => `<div>${label}<b>${n(value)}</b></div>`).join('')}</div>${(job.steps || []).map(step => `<div class="step"><div class="step-title"><span>${e(step.name)} · ${e(step.status)}</span><span>${ms(step.duration_ms)}</span></div></div>`).join('')}${job.last_error ? `<p class="error muted">${e(job.failure_stage)}: ${e(job.last_error)}</p>` : ''}`;
@@ -162,4 +168,7 @@ $('#ingest-form').addEventListener('submit', async event => {
   } catch (error) {$('#ingest-result').textContent = error.message;}
   finally {button.disabled = false;}
 });
+showcase = initIngestion({api, post, notice});
+
+document.addEventListener('ingestion:select-job', event => {$('#job-id').value = event.detail; loadJob(event.detail);});
 loadConfig(); refreshMetrics(); health();

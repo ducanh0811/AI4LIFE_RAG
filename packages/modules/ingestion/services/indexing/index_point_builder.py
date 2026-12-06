@@ -47,9 +47,18 @@ class IndexPointBuilder:
             "token_count": chunk.metadata.get("token_count"),
             "source_text": chunk.source_text,
             "search_text": chunk.search_text,
-            "parent_chunk_id": chunk.parent_chunk_id,
-            "ancestor_chunk_ids": list(chunk.ancestor_chunk_ids),
-            "child_chunk_ids": list(chunk.child_chunk_ids),
+            **{
+                key: chunk.metadata.get(key)
+                for key in (
+                    "chunking_strategy",
+                    "start_offset",
+                    "end_offset",
+                    "content_type",
+                    "provenance",
+                    "context_prefix",
+                    "source_span_text",
+                )
+            },
             "previous_chunk_id": chunk.previous_chunk_id,
             "next_chunk_id": chunk.next_chunk_id,
         }

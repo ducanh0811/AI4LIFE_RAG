@@ -23,8 +23,8 @@ COPY packages ./packages
 COPY frontend ./frontend
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev \
     && useradd --create-home --uid 10001 appuser \
-    && mkdir -p /app/data \
-    && chown -R appuser:appuser /opt/huggingface /app/data
+    && mkdir -p /app/data /app/artifacts \
+    && chown -R appuser:appuser /opt/huggingface /app/data /app/artifacts
 USER appuser
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=8 \

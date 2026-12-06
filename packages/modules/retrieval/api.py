@@ -7,6 +7,19 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 router = APIRouter(tags=["retrieval"])
 
 
+class ExpandRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    chunk_id: str = Field(min_length=1, max_length=128)
+    limit: int = Field(default=1, ge=1, le=10)
+
+
+@router.post("/retrieve/expand")
+async def expand(body: ExpandRequest, request: Request):
+    with request.app.state.telemetry.trace("retrieval") as trace:
+        result = await request.app.state.expansion.expand(chunk_id=body.chunk_id, limit=body.limit)
+    return {**result, "performance": trace.export()}
+
+
 class RetrieveRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     message: str = Field(min_length=1, max_length=16000)

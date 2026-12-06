@@ -7,8 +7,9 @@ for the component flow and code locations.
 The application indexes exactly one current source file. Each new indexing run
 replaces the current Qdrant collection contents and Neo4j graph. It keeps no
 previous file history. Chat turns are independent and use the current chunks.
-PDF extraction remains a placeholder; submit a normalized JSON file containing
-only `{"text": "Content to index"}`.
+Read existing Markdown directly from `data/`; no upload, extraction or document
+processing is needed. Normalized JSON containing `{"text":"Content to index"}`
+remains supported. PDF extraction remains outside this workflow.
 
 ## Local setup
 
@@ -20,7 +21,8 @@ corresponding providers.
 
 ```powershell
 Copy-Item .env.example .env
-docker compose up -d --build --wait --wait-timeout 300
+docker compose build api
+docker compose up -d --no-build --wait --wait-timeout 600
 docker compose logs -f api worker
 ```
 
@@ -42,7 +44,8 @@ and endpoint overrides are in the ignored `.env.runtime`; keep credentials in
 `.env` and start with:
 
 ```sh
-docker compose --env-file .env --env-file .env.runtime up -d --build --wait --wait-timeout 600
+docker compose --env-file .env --env-file .env.runtime build api
+docker compose --env-file .env --env-file .env.runtime up -d --no-build --wait --wait-timeout 600
 ```
 
 `EMBEDDING_URL=http://embedding:80/v1/embeddings` is the container address. Native
@@ -72,8 +75,15 @@ still verifies a real database query and authentication.
 
 ## Index one file
 
-API and worker share the `documents-data` volume at `/app/data`. Outside Docker,
-set both processes to the same `DATA_DIR` (default `./data`). The seed command
+API and worker bind the host `./data` directory at `/app/data`. Put your existing
+`.md` files there, open **Ingestion**, select a file, preview it, and run ingestion.
+The page shows the source snapshot, actual chunk strategies, token counts,
+source highlights, enriched text and the real Neo4j NEXT chain. More than 100
+chunks are paginated; statistics describe loaded chunks. Generated artifacts
+use the separate `ingestion-artifacts` volume at `/app/artifacts`.
+
+Outside Docker, set both processes to the same `DATA_DIR` (default `./data`)
+and `ARTIFACTS_DIR` (default `./artifacts/ingestion`). The seed command
 writes a normalized JSON file and submits its local URI; it does not extract PDF:
 
 ```sh
@@ -90,12 +100,12 @@ curl -X POST http://localhost:8000/v1/retrieve -H 'Content-Type: application/jso
 curl -X POST http://localhost:8000/v1/chat -H 'Content-Type: application/json' -d '{"message":"What is AI4LIFE?","top_k":8}'
 ```
 
-To use your own file, copy `document.json` into the shared data directory:
+To submit existing Markdown through the API, place it in `data/` and use its
+relative local URI (no Docker copy or JSON wrapper is required):
 
 ```sh
-docker compose exec api mkdir -p /app/data/normalized
-docker compose cp document.json api:/app/data/normalized/document.json
-curl -X POST http://localhost:8000/v1/documents/ingestion-jobs -H 'Content-Type: application/json' -d '{"source_uri":"local://normalized/document.json"}'
+curl http://localhost:8000/v1/documents/sources
+curl -X POST http://localhost:8000/v1/documents/ingestion-jobs -H 'Content-Type: application/json' -d '{"source_uri":"local://Mang-truyen-thong-cong-nghiep.md"}'
 ```
 
 Submit one `source_uri` per job. Do not modify a submitted file while its job is
@@ -234,3 +244,29 @@ reachable Redis, Qdrant, and Neo4j hosts rather than Docker service hostnames.
 Add modules under `packages/modules/`; keep HTTP contracts in routers, business
 logic in services, infrastructure in adapters, and compose dependencies in
 `packages/main.py`. The Celery task uses the same ingestion services as the API.
+
+
+## Chunk inspection and NEXT expansion
+
+- `GET /v1/documents/source?source_uri=...`: preview a Markdown source (UTF-8, up to 10 MiB).
+- `GET /v1/documents/current`: current index identity and availability.
+- `GET /v1/documents/ingestion-jobs/{id}/source`: immutable run snapshot.
+- Existing `/chunks` inspection returns chunks in ordinal order with strategy,
+  content type, offsets, original `source_span_text`, indexed `source_text`,
+  `search_text` and provenance. Original spans can differ from reconstructed
+  table chunks that repeat headers; the UI labels these separately.
+- `POST /v1/retrieve/expand` with `{"chunk_id":"...","limit":1}` follows only
+  forward Neo4j NEXT relationships; limit is 1-10. Missing/cyclic/stale targets
+  report an upstream error, rather than pretending to be the last chunk.
+
+There is no parent/child chunk hierarchy. Heading analysis remains internal to
+chunking. Neo4j retains Document-CONTAINS-Chunk ownership and Chunk-NEXT-Chunk
+sequence. Ordinary chat remains single-pass retrieval; expansion is an explicit
+inspection action. Current-file inspection survives the Redis completed-job TTL.
+Source snapshots are immutable across retries; original files are never edited.
+
+Single-file replacement temporarily gates retrieval while indexes are changed.
+A failure after destructive writes leaves retrieval unavailable until recovery;
+chat labels its general-knowledge fallback. Concurrent worker writes are protected
+by a shared OS file lock. Reindex old data to populate the new provenance fields
+and remove legacy hierarchy payloads; the old named data volume is not deleted.

@@ -96,11 +96,6 @@ class IndexingBundleBuilder:
             dense_vector=dense_vector,
             sparse_text=document.search_text,
             metadata=document.metadata,
-            # Heading hierarchy is metadata in Phase 2.  These chunk-to-chunk
-            # fields remain for contract compatibility and later router phases.
-            parent_chunk_id=None,
-            ancestor_chunk_ids=(),
-            child_chunk_ids=(),
             previous_chunk_id=previous_chunk.id if previous_chunk else None,
             next_chunk_id=next_chunk.id if next_chunk else None,
         )

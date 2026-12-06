@@ -1,3 +1,11 @@
+# Update 2026-12-06: Markdown ingestion and NEXT showcase
+
+Implemented: direct Markdown sources, flat
+chunk contracts, NEXT-only expansion, durable inspection artifacts and before/after
+showcase. Old multi-tenant/batch fixtures have been migrated to the current
+single-file contract. Runtime verification and final test counts are recorded in
+docs/superpowers/plans/2026-12-06-ingestion-execution.md. No source Markdown is modified.
+
 # Theo dõi tiến độ theo MR
 
 ## Update 2026-12-05: Agentic placeholder and Harrier defaults

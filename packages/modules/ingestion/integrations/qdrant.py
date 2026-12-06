@@ -16,7 +16,7 @@ logger = get_logger(__name__)
 _DENSE_VECTOR_NAME = "dense"
 _SPARSE_VECTOR_NAME = "bm25"
 _PAYLOAD_KEYWORD_INDEXES = ("ingestion_job_id",)
-_OPTIONAL_PAYLOAD_KEYWORD_INDEXES = ("chunk_id", "parent_chunk_id")
+_OPTIONAL_PAYLOAD_KEYWORD_INDEXES = ("chunk_id",)
 _OPTIONAL_PAYLOAD_INTEGER_INDEXES = ("token_count",)
 
 

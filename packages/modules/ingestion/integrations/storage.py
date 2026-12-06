@@ -57,7 +57,12 @@ class LocalNormalizedDocumentReader:
         except OSError as exc:
             raise RetryableIngestionSourceError(f"source read failed: {source_uri}") from exc
         try:
-            payload = json.loads(raw.decode("utf-8"))
+            if len(raw) > 10 * 1024 * 1024:
+                raise ValueError("source exceeds 10 MiB")
+            text = raw.decode("utf-8")
+            if path.suffix.lower() in {".md", ".markdown"}:
+                return NormalizedDocumentRequest(text=text)
+            payload = json.loads(text)
             return NormalizedDocumentRequest.model_validate(payload)
         except (UnicodeDecodeError, ValueError) as exc:
             raise PermanentIngestionSourceError(
