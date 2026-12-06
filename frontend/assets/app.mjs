@@ -78,7 +78,7 @@ $('#chat-form').addEventListener('submit', async event => {
     if (result.fallback_reason === 'retrieval_unavailable') {
       const fallback = document.createElement('p');
       fallback.className = 'muted fine';
-      fallback.textContent = 'Chat thường · Truy xuất tài liệu đang lỗi; câu trả lời này không dùng tài liệu của bạn.';
+      fallback.textContent = 'Không thể truy cập knowledge base · Vui lòng thử lại sau.';
       answer.append(fallback);
     }
     const sources = document.createElement('div'); sources.className = 'sources';

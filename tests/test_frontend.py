@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from packages.config import Settings
 from packages.main import create_app
 from packages.modules.chat.model import HttpChatModel
+from packages.modules.retrieval.domain.models import RetrievedPassage
 
 
 def test_asset_paths_resolve_when_live_server_serves_repo_root():
@@ -82,7 +83,7 @@ def test_browser_favicon_request_returns_an_image():
 def test_monitoring_matches_real_chat_usage_and_excludes_content():
     class Retriever:
         async def retrieve(self, **kwargs):
-            return []
+            return [RetrievedPassage(chunk_id="c1", score=1, text="private source", heading_path=[])]
 
     settings = Settings(llm_base_url="http://provider/v1", llm_model="test-model")
     model = HttpChatModel(
@@ -108,6 +109,7 @@ def test_monitoring_matches_real_chat_usage_and_excludes_content():
         assert [step["name"] for step in trace["steps"]] == ["retrieval", "context", "llm"]
         assert "private question" not in str(data)
         assert "private answer" not in str(data)
+        assert "private source" not in str(data)
         assert client.get("/v1/monitoring/metrics?kind=retrieval").json()["sample_count"] == 0
         assert client.get("/v1/monitoring/metrics?kind=invalid").status_code == 422
 
@@ -115,7 +117,7 @@ def test_monitoring_matches_real_chat_usage_and_excludes_content():
 def test_failed_chat_is_counted_and_configuration_does_not_expose_credentials():
     class Retriever:
         async def retrieve(self, **kwargs):
-            raise RuntimeError("private failure text")
+            return [RetrievedPassage(chunk_id="c1", score=1, text="private source", heading_path=[])]
 
     class Model:
         async def complete(self, **kwargs):
@@ -127,8 +129,8 @@ def test_failed_chat_is_counted_and_configuration_does_not_expose_credentials():
         data = client.get("/v1/monitoring/metrics").json()
         assert data["failed"] == 1
         assert data["active"] == 0
-        assert data["traces"][0]["steps"][0]["status"] == "error"
-        assert "private failure text" not in str(data)
+        assert data["traces"][0]["steps"][-1]["status"] == "error"
+        assert "private source" not in str(data)
         assert "private model failure text" not in str(data)
         configuration = client.get("/v1/monitoring/configuration").json()
         assert configuration["conversation_memory"] is False

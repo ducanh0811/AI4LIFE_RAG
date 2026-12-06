@@ -134,14 +134,16 @@ through the Python `Retriever` interface and sends fresh source context and the
 question to the LLM. The response includes `answer`, `citations`, `used_retrieval`,
 and measured `performance`. Citations contain `index`, `chunk_id`, and
 `source_uri`. These identify context supplied to the model; they do not guarantee
-that the answer cited every source. With no relevant context, the model can
-answer using general knowledge without fabricated source citations.
+that the answer cited every source. The model must answer only from the supplied
+sources. If they do not contain enough information, it returns
+`Không có thông tin trong knowledge base để trả lời câu hỏi này.`
+An empty context returns this response directly without calling the LLM.
 
-If retrieval is unavailable (embedding or Qdrant failure), chat falls back to a
-normal LLM answer with no document context or citations. The response includes
-`fallback_reason: "retrieval_unavailable"`, and the UI labels it as normal chat.
+If retrieval is unavailable (embedding or Qdrant failure), chat reports that the
+knowledge base cannot be accessed and skips the LLM call. The response includes
+`fallback_reason: "retrieval_unavailable"`, and the UI labels the access failure.
 The failed retrieval stage remains visible in performance telemetry. LLM failures
-still return HTTP 502; fallback does not retry a failed model call.
+when answering with sources still return HTTP 502.
 
 ### Agentic RAG placeholder
 
@@ -267,7 +269,7 @@ Source snapshots are immutable across retries; original files are never edited.
 
 Single-file replacement temporarily gates retrieval while indexes are changed.
 A failure after destructive writes leaves retrieval unavailable until recovery;
-chat labels its general-knowledge fallback. Concurrent worker writes are protected
+chat labels knowledge base access failures. Concurrent worker writes are protected
 by a shared OS file lock. Reindex old data to populate the new provenance fields
 and remove legacy hierarchy payloads; the old named data volume is not deleted.
 
