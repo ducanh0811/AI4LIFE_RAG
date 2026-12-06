@@ -15,6 +15,7 @@
     <nav aria-label="Điều hướng">
       <button class="nav active" data-view="chat" aria-current="page"><span>↗</span> Playground <small>Chat</small></button>
       <button class="nav" data-view="ingestion"><span>▤</span> Ingestion <small>Jobs</small></button>
+      <button class="nav" data-view="graph"><span>&#9673;</span> Neo4j Graph <small>Relations</small></button>
       <button class="nav" data-view="metrics"><span>▥</span> Performance <small>Metrics</small></button>
     </nav>
     <div class="side-note"><span class="eyebrow">THE WORKFLOW</span><ol><li>Markdown source <em>data/</em></li><li>Ingestion & indexing</li><li>Hybrid retrieval</li><li>Answer generation</li><li>Agentic RAG <em>Placeholder</em></li></ol></div>
@@ -52,6 +53,20 @@
           </div><details><summary>Neo4j NEXT relationships</summary><pre id="next-chain"></pre></details>
         </div>
       </article>
+    </section>
+
+    <section id="view-graph" class="view" hidden>
+      <article class="panel"><div class="panel-heading"><h2>Neo4j relationships</h2><span class="mini-label">LIVE DATABASE</span></div><div class="panel-body">
+        <form id="graph-form" class="inline-form"><label class="sr-only" for="graph-job-id">Graph job ID</label><input id="graph-job-id" placeholder="Job ID (blank = current indexed file)"><button id="graph-refresh" class="button primary">Refresh graph</button></form>
+        <p id="graph-status" class="muted" role="status"></p><div id="graph-empty" class="empty small">Graph appears after Neo4j indexing completes.</div>
+        <div id="graph-content" hidden><p id="graph-counts" class="graph-counts"></p>
+          <div class="chunk-filters"><label>Relationship<select id="graph-relation"><option value="NEXT">NEXT: chunk sequence</option><option value="CONTAINS">CONTAINS: document ownership</option><option value="">All relationships</option></select></label><label>Find chunk<input id="graph-search" placeholder="Chunk ID, ordinal or source"></label></div>
+          <div class="graph-legend"><span class="graph-document-key">Document</span><span class="graph-chunk-key">Chunk</span><span>NEXT &rarr;</span><span>CONTAINS &rarr;</span></div>
+          <div class="graph-layout"><div><div class="graph-viewport"><svg id="neo4j-canvas" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Neo4j nodes and stored relationships"></svg></div><div class="graph-pagination"><button id="graph-prev" class="button subtle">Previous</button><span id="graph-page"></span><button id="graph-next" class="button subtle">Next</button></div></div><aside class="graph-properties"><h3 id="graph-detail-title">Select a node or relationship</h3><pre id="graph-properties"></pre></aside></div>
+          <details><summary>Relationships in this window</summary><div id="graph-edge-list" class="graph-edge-list"></div></details>
+          <p class="muted fine">40 chunks per window. Counts refer to the full graph; only actual relationships whose endpoints are visible are drawn. Click a node or relationship to inspect its properties.</p>
+        </div>
+      </div></article>
     </section>
 
     <section id="view-metrics" class="view" hidden><div class="metrics-heading"><p id="metrics-scope" class="muted">Tối đa 200 lượt chat/retrieval gần nhất trong bộ nhớ của một API process. Reset khi restart.</p><label class="filter">Loại workflow <select id="kind-filter"><option value="">Tất cả</option><option value="chat">Chat</option><option value="retrieval">Retrieval</option></select></label></div><div class="stat-grid" id="stats"></div><div class="two-column"><article class="panel"><div class="panel-heading"><h2>Latency theo lượt chạy</h2><span class="mini-label">BACKEND · MS</span></div><div id="latency-chart" class="panel-body chart"></div></article><article class="panel"><div class="panel-heading"><h2>Thời gian trung bình từng bước</h2></div><div id="stage-chart" class="panel-body"></div></article></div><article class="panel runs-panel"><div class="panel-heading"><h2>Recent runs</h2><span id="run-count" class="mini-label">0 RUNS</span></div><div class="table-scroll"><table><thead><tr><th>Trace ID</th><th>Workflow</th><th>Thời điểm</th><th>Trạng thái</th><th>Latency</th><th>Tokens</th></tr></thead><tbody id="runs"></tbody></table></div><div id="metrics-detail" class="panel-body" hidden></div></article></section>

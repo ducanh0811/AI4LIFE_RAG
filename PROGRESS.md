@@ -1,3 +1,11 @@
+## Neo4j graph tab (2026-12-06)
+
+Stored NEXT/CONTAINS relationships are shown with node and edge properties,
+filters, search and bounded pagination. Verification: 258 Python tests passed
+(1 skipped), 10 frontend tests passed, Ruff passed. A separate real Neo4j
+fixture verified 3 nodes and 3 relationships. The full Markdown book remains
+in background embedding; its worker was not restarted.
+
 # Update 2026-12-06: Markdown ingestion and NEXT showcase
 
 Implemented: direct Markdown sources, flat

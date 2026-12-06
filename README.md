@@ -270,3 +270,7 @@ A failure after destructive writes leaves retrieval unavailable until recovery;
 chat labels its general-knowledge fallback. Concurrent worker writes are protected
 by a shared OS file lock. Reindex old data to populate the new provenance fields
 and remove legacy hierarchy payloads; the old named data volume is not deleted.
+
+The **Neo4j Graph** tab displays stored Document/Chunk nodes and NEXT/CONTAINS
+relationships, with relationship filters, chunk search, pagination and property
+inspection. Leave Job ID blank to follow the current indexed file.

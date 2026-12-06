@@ -1,12 +1,14 @@
+import {initGraph} from './graph.mjs';
 import {initIngestion} from './ingestion.mjs';
 import {escapeHTML as e, duration as ms, number as n, chartPoints, labels} from './format.mjs';
 import {resolveApiBase} from './api.mjs';
 const $ = selector => document.querySelector(selector);
 const apiBase = resolveApiBase(window.location, $('meta[name="api-base"]')?.content);
 $('#api-docs').href = `${apiBase}/docs`;
-let showcase;
+let showcase, graphView;
 let config = null, traces = [], busy = false, currentJob = null, queuedJob = null, jobPending = false, jobLoading = false, noticeTimer;
 const headings = {chat:['Playground','Hỏi từ dữ liệu của bạn','Một nơi để trò chuyện, kiểm tra nguồn và quan sát workflow RAG.'], ingestion:['Ingestion','Từ tài liệu đến tri thức','Theo dõi quá trình chunking, embedding và indexing của tài liệu.'], metrics:['Performance','Hiểu rõ từng lượt chạy','Quan sát latency và kết quả thực tế của workflow.']};
+headings.graph = ['Neo4j Graph','Neo4j relationships','Document / Chunk - CONTAINS / NEXT'];
 function showView(view) {
   if (!headings[view]) return;
   document.querySelectorAll('.view').forEach(el => {el.hidden = el.id !== `view-${view}`;});
@@ -18,6 +20,7 @@ function showView(view) {
   $('#page-title').textContent = `${headings[view][1]}.`;
   $('#page-subtitle').textContent = headings[view][2];
   if (view === 'metrics') refreshMetrics();
+  if (view === 'graph') graphView?.refresh();
 }
 function notice(text) {clearTimeout(noticeTimer); $('#notice').textContent = text; $('#notice').hidden = false; noticeTimer = setTimeout(() => {$('#notice').hidden = true;}, 6500);}
 async function api(path, options = {}) {
@@ -169,6 +172,6 @@ $('#ingest-form').addEventListener('submit', async event => {
   finally {button.disabled = false;}
 });
 showcase = initIngestion({api, post, notice});
-
+graphView = initGraph({api});
 document.addEventListener('ingestion:select-job', event => {$('#job-id').value = event.detail; loadJob(event.detail);});
 loadConfig(); refreshMetrics(); health();

@@ -13,15 +13,17 @@ from packages.modules.ingestion.core.config import Settings
 
 _SUBGRAPH_CYPHER = """
 MATCH (d:Document {graph_node_id: "document", operation_id:$operation_id})
-OPTIONAL MATCH (d)-[:CONTAINS]->(ch:Chunk)
-WITH d, collect(DISTINCT ch) AS chunks
+OPTIONAL MATCH (d)-[ownership:CONTAINS]->(ch:Chunk)
+WITH d, collect(DISTINCT ch) AS chunks, collect(DISTINCT ownership) AS ownerships
 OPTIONAL MATCH (a:Chunk)-[r:NEXT]->(b:Chunk)
 WHERE a IN chunks AND b IN chunks
+WITH d, chunks, ownerships, collect(DISTINCT r) AS links
 RETURN
   {labels: labels(d), properties: properties(d)} AS document,
   [c IN chunks | {labels: labels(c), properties: properties(c)}] AS chunks,
-  [rel IN collect(DISTINCT r) WHERE rel IS NOT NULL |
-     {type: type(rel), source: startNode(rel).chunk_id, target: endNode(rel).chunk_id,
+  [rel IN ownerships + links WHERE rel IS NOT NULL |
+     {type: type(rel), source: coalesce(startNode(rel).chunk_id, startNode(rel).graph_node_id),
+      target: coalesce(endNode(rel).chunk_id, endNode(rel).graph_node_id),
       properties: properties(rel)}]
      AS relationships
 """
