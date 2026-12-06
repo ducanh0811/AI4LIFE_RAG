@@ -19,6 +19,21 @@ uses Mistral's hosted API (`mistral-large-latest`). Optional
 `EMBEDDING_API_KEY` and `LLM_API_KEY` are sent only to the
 corresponding providers.
 
+From Git Bash, WSL (with Docker integration), Linux or macOS:
+
+```bash
+bash run.sh
+```
+
+The script builds the shared app image once, starts services in the background,
+and waits up to 600 seconds for readiness. It loads `.env` and the optional
+`.env.runtime`. Existing containers are preserved so a running ingestion worker
+is not restarted. Use `bash run.sh --no-build` to skip building. To apply new code
+or configuration to existing containers, use `bash run.sh --recreate` when no
+ingestion job is running.
+
+Alternatively, run Compose directly in PowerShell:
+
 ```powershell
 Copy-Item .env.example .env
 docker compose build api

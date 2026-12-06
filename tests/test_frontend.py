@@ -83,7 +83,9 @@ def test_browser_favicon_request_returns_an_image():
 def test_monitoring_matches_real_chat_usage_and_excludes_content():
     class Retriever:
         async def retrieve(self, **kwargs):
-            return [RetrievedPassage(chunk_id="c1", score=1, text="private source", heading_path=[])]
+            return [
+                RetrievedPassage(chunk_id="c1", score=1, text="private source", heading_path=[])
+            ]
 
     settings = Settings(llm_base_url="http://provider/v1", llm_model="test-model")
     model = HttpChatModel(
@@ -117,7 +119,9 @@ def test_monitoring_matches_real_chat_usage_and_excludes_content():
 def test_failed_chat_is_counted_and_configuration_does_not_expose_credentials():
     class Retriever:
         async def retrieve(self, **kwargs):
-            return [RetrievedPassage(chunk_id="c1", score=1, text="private source", heading_path=[])]
+            return [
+                RetrievedPassage(chunk_id="c1", score=1, text="private source", heading_path=[])
+            ]
 
     class Model:
         async def complete(self, **kwargs):
