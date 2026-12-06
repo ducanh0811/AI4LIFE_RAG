@@ -8,5 +8,5 @@ class Settings(RetrievalSettings):
     llm_model: str = ""
     llm_api_key: str = ""
     llm_timeout_seconds: float = Field(default=90, gt=0)
-    llm_max_tokens: int = Field(default=1024, ge=1, le=32000)
+    llm_max_tokens: int = Field(default=4096, ge=1, le=32000)
     chat_context_chars: int = Field(default=24000, ge=100, le=200000)

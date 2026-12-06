@@ -106,6 +106,56 @@ def test_invalid_llm_response_returns_502():
         assert client.post("/v1/chat", json={"message": "question"}).status_code == 502
 
 
+def test_reasoning_token_limit_is_reported_without_exposing_reasoning():
+    import json
+
+    def handler(request):
+        assert json.loads(request.content)["max_tokens"] == 4096
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "finish_reason": "length",
+                        "message": {
+                            "content": [
+                                {
+                                    "type": "thinking",
+                                    "thinking": [{"type": "text", "text": "private reasoning"}],
+                                }
+                            ]
+                        },
+                    }
+                ],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 1024, "total_tokens": 1034},
+            },
+        )
+
+    with client_for(handler) as client:
+        response = client.post("/v1/chat", json={"message": "summarize"})
+    assert response.status_code == 502
+    assert response.json()["code"] == "llm_output_limit"
+    assert "private reasoning" not in response.text
+
+
+def test_truncated_final_answer_is_not_presented_as_complete():
+    def handler(request):
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {"finish_reason": "length", "message": {"content": "An unfinished answer [1]"}}
+                ]
+            },
+        )
+
+    with client_for(handler) as client:
+        response = client.post("/v1/chat", json={"message": "summarize"})
+    assert response.status_code == 502
+    assert response.json()["code"] == "llm_output_limit"
+    assert "An unfinished answer" not in response.text
+
+
 @pytest.mark.parametrize(
     "error",
     [

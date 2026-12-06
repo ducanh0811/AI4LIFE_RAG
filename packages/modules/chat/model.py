@@ -5,6 +5,10 @@ import httpx
 from packages.observability import note
 
 
+class ChatOutputLimitError(RuntimeError):
+    """The provider exhausted its completion budget before finishing an answer."""
+
+
 class HttpChatModel:
     def __init__(self, settings, *, transport=None):
         self.settings = settings
@@ -32,7 +36,11 @@ class HttpChatModel:
         response.raise_for_status()
         try:
             payload = response.json()
-            answer = payload["choices"][0]["message"]["content"]
+            note("usage", payload.get("usage"))
+            choice = payload["choices"][0]
+            if choice.get("finish_reason") == "length":
+                raise ChatOutputLimitError("LLM output token limit reached")
+            answer = choice["message"]["content"]
             if isinstance(answer, list):
                 answer = "".join(
                     block["text"]
@@ -43,7 +51,6 @@ class HttpChatModel:
                 )
             if not isinstance(answer, str) or not answer.strip():
                 raise ValueError("empty model answer")
-            note("usage", payload.get("usage"))
             return answer
         except (KeyError, IndexError, TypeError, ValueError) as exc:
             raise RuntimeError("invalid model response") from exc

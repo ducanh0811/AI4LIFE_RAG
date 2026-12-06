@@ -41,6 +41,7 @@ x-app: &app
     LLM_BASE_URL: ${LLM_BASE_URL:?Set LLM_BASE_URL}
     LLM_MODEL: ${LLM_MODEL:?Set LLM_MODEL}
     LLM_API_KEY: ${LLM_API_KEY:-}
+    LLM_MAX_TOKENS: ${LLM_MAX_TOKENS:-4096}
   depends_on:
     embedding:
       condition: service_healthy

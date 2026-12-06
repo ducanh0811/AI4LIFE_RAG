@@ -13,7 +13,7 @@ from neo4j.exceptions import Neo4jError, ServiceUnavailable, SessionExpired
 from packages.config import Settings
 from packages.logging import configure_logging
 from packages.modules.chat.api import router as chat_router
-from packages.modules.chat.model import HttpChatModel
+from packages.modules.chat.model import ChatOutputLimitError, HttpChatModel
 from packages.modules.chat.service import ChatService
 from packages.modules.documents.api import router as documents_router
 from packages.modules.ingestion.api.router import api_router as ingestion_router
@@ -114,6 +114,17 @@ def create_app(settings=None, *, retriever=None, model=None):
 
     for error in (httpx.HTTPError, RuntimeError, Neo4jError, ServiceUnavailable, SessionExpired):
         app.add_exception_handler(error, upstream_error)
+
+    @app.exception_handler(ChatOutputLimitError)
+    async def llm_output_limit(request, exc):
+        return JSONResponse(
+            status_code=502,
+            content={
+                "code": "llm_output_limit",
+                "detail": "LLM đã hết giới hạn token trước khi hoàn tất câu trả lời. "
+                "Hãy tăng LLM_MAX_TOKENS hoặc yêu cầu câu trả lời ngắn hơn.",
+            },
+        )
 
     @app.get("/health/live")
     async def live():
