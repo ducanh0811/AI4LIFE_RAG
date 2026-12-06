@@ -73,6 +73,18 @@ def test_unknown_assets_cannot_fall_back_to_the_application_html():
     assert client.get("/v1/missing-api").status_code == 404
 
 
+def test_frontend_modules_and_styles_revalidate_after_deployment():
+    client = TestClient(create_app())
+    for path in ("/", "/assets/app.mjs", "/assets/ingestion.mjs", "/assets/style.css"):
+        response = client.get(path)
+        assert response.status_code == 200
+        assert response.headers["cache-control"] == "no-cache"
+        if path.startswith("/assets/") and "etag" in response.headers:
+            cached = client.get(path, headers={"If-None-Match": response.headers["etag"]})
+            assert cached.status_code == 304
+            assert cached.headers["cache-control"] == "no-cache"
+
+
 def test_browser_favicon_request_returns_an_image():
     client = TestClient(create_app())
     response = client.get("/favicon.ico")

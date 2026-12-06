@@ -32,6 +32,13 @@ from packages.modules.retrieval.services.pipeline import RetrievalPipeline
 from packages.observability import TelemetryStore
 
 
+class FrontendAssets(StaticFiles):
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 def create_app(settings=None, *, retriever=None, model=None):
     settings = settings or Settings()
     container = Container(ingestion_settings())
@@ -134,7 +141,7 @@ def create_app(settings=None, *, retriever=None, model=None):
     if not frontend.is_dir():
         frontend = Path(__file__).resolve().parent / "web"
     if frontend.is_dir():
-        app.mount("/assets", StaticFiles(directory=frontend / "assets"), name="frontend-assets")
+        app.mount("/assets", FrontendAssets(directory=frontend / "assets"), name="frontend-assets")
 
         @app.get("/favicon.ico", include_in_schema=False)
         async def favicon():

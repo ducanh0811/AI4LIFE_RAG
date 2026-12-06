@@ -5,33 +5,55 @@ export function initIngestion({api, post, notice}) {
   const $ = selector => document.querySelector(selector);
   let loadedJob = null, chunks = [], source = '', offset = null, loading = false;
   let activeChunk = null, selection = 0, pendingJob = null, loadedPhase = null;
+  let catalogLoading = false;
 
   async function preview() {
     const ticket = ++selection;
     const uri = $('#source-uri').value;
     if (!uri) return;
+    $('#source-preview').textContent = 'Reading file...';
     try {
-      const data = await api(`/v1/documents/source?source_uri=${encodeURIComponent(uri)}`);
+      const data = await api(`/v1/documents/source?source_uri=${encodeURIComponent(uri)}`, {signal:AbortSignal.timeout(15000)});
       if (ticket !== selection) return;
       $('#source-preview').textContent = data.text;
       $('#source-name').textContent = data.name;
-    } catch (error) { if (ticket === selection) notice(error.message); }
+    } catch (error) {
+      if (ticket === selection) {
+        $('#source-preview').textContent = `Không thể xem file. ${error.message}`;
+        notice(error.message);
+      }
+    }
   }
 
   async function sources() {
+    if (catalogLoading) return;
+    catalogLoading = true;
+    const select = $('#source-uri'), refresh = $('#refresh-sources');
+    const previous = select.value;
+    refresh.disabled = true;
+    $('#start-ingestion').disabled = true;
+    $('#source-preview').textContent = 'Reading files...';
     try {
-      const data = await api('/v1/documents/sources');
-      const select = $('#source-uri');
+      const data = await api('/v1/documents/sources', {signal:AbortSignal.timeout(15000)});
       select.replaceChildren(...data.sources.map(item => {
         const option = document.createElement('option');
         option.value = item.source_uri;
         option.textContent = `${item.name} · ${n(item.size_bytes)} bytes`;
         return option;
       }));
+      if (data.sources.some(item => item.source_uri === previous)) select.value = previous;
       $('#start-ingestion').disabled = data.sources.length === 0;
       if (data.sources.length) await preview();
       else $('#source-preview').textContent = 'Chưa có Markdown trong data/. Thêm file .md rồi bấm Làm mới danh sách.';
-    } catch (error) { notice(error.message); }
+    } catch (error) {
+      select.replaceChildren();
+      $('#source-name').textContent = 'File list unavailable';
+      $('#source-preview').textContent = `Không thể tải danh sách Markdown. ${error.message}\nBấm Refresh files để thử lại.`;
+      notice(error.message);
+    } finally {
+      catalogLoading = false;
+      refresh.disabled = false;
+    }
   }
 
   function renderChunks() {
