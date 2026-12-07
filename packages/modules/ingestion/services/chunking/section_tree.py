@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import replace
 from hashlib import sha256
 
@@ -20,8 +20,16 @@ class SectionTreeBuilder:
 
     name = "markdown-structure-v2"
 
-    def __init__(self, markdown_parser: MarkdownAstParser | None = None) -> None:
+    def __init__(
+        self,
+        markdown_parser: MarkdownAstParser | None = None,
+        *,
+        heading_resolver: Callable[
+            [Sequence[tuple[int, int, str]]], Sequence[tuple[int, int, str]]
+        ] | None = None,
+    ) -> None:
         self._markdown_parser = markdown_parser or MarkdownAstParser()
+        self._heading_resolver = heading_resolver
 
     def build(self, document: NormalizedText, chunks: Sequence[TextChunk]) -> SectionTree:
         roots: list[SectionNode] = []
@@ -61,6 +69,9 @@ class SectionTreeBuilder:
                 continue
             title = ast.tokens[index + 1].content if index + 1 < len(ast.tokens) else ""
             headings.append((token.source_start, int(token.tag[1:]), title.strip()))
+
+        if self._heading_resolver is not None:
+            headings = list(self._heading_resolver(headings))
 
         sections: list[SectionNode] = []
         stack: list[SectionNode] = []
