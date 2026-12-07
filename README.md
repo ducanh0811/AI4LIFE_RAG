@@ -291,3 +291,55 @@ and remove legacy hierarchy payloads; the old named data volume is not deleted.
 The **Neo4j Graph** tab displays stored Document/Chunk nodes and NEXT/CONTAINS
 relationships, with relationship filters, chunk search, pagination and property
 inspection. Leave Job ID blank to follow the current indexed file.
+
+## Book semantic sectioning and benchmark
+
+For `data/Mang-truyen-thong-cong-nghiep.md`, choose **Auto** or
+**Industrial networks · LLM semantic** in Ingestion. The book profile numbers
+source sentences, asks the LLM for contiguous semantic sections, creates bounded
+chunks and generates a short title, 1–2 sentence summary and 3–7 keywords per
+chunk. Source text and Unicode offsets remain immutable. Dense and BM25 indexing
+use the same enriched `search_text`. Default processing keeps the existing
+structural/heading pipeline. The explicit book profile rejects other source files.
+
+Ingestion's inspector shows numbered sentences, section/chunk metadata, original
+source, indexed search text and before/after token counts. Artifacts and validated
+LLM cache live inside `ARTIFACTS_DIR`; API and worker must share this directory.
+`INGESTION_LLM_*` inherits `LLM_*` unless overridden;
+`BOOK_ENRICHMENT_ENABLED=false` provides the boundary-only ablation. A preparation
+configuration change requires a new ingestion job.
+
+Open **Benchmark**, choose `Benchmark-Mang-truyen-thong-cong-nghiep.json` or upload
+a JSON array (up to 10 MiB / 1,000 cases), and select retrieval or QA. Leave Case
+IDs and filters blank to run the whole dataset, or enter one ID such as `A001`.
+Top K controls returned chunks; Top N controls candidate count. QA uses the same
+stateless chat path and captures the exact context supplied to the answer model.
+Optional LLM judge adds correctness/faithfulness with per-fact reasons and actual
+source references. Gold answers never enter the generation prompt.
+
+Runs execute in Celery, survive browser reload, and retain immutable dataset,
+source and configuration snapshots. Use **Hủy run** to finish current cases and
+stop starting new ones. **Phục hồi run** appears only when an active run has no
+live worker lease; completed cases are skipped on recovery. **Chạy lại câu lỗi**
+creates a child run. Reindexing the source during evaluation invalidates the run.
+Only one benchmark can be active in a namespace. History, case detail and
+JSON/CSV exports come from the server; browser storage keeps only the selected ID.
+
+Evidence recall and MRR use mapped source quotes. Page hit, lexical key-fact
+coverage and citation-reference validity are labelled proxies. Unmapped/image
+evidence does not silently become recall zero; missing judge/provider usage is
+shown as unscored/unknown. Every aggregate exposes a scored denominator. Compare
+runs only with identical dataset/source hashes, selected cases and metric version;
+the UI lists configuration differences. Table search/filters apply to its current
+page, while exports contain the server's full snapshot.
+
+`BENCHMARK_CONCURRENCY` defaults to 1 (request maximum 4), with a 300-second
+per-case timeout, 600-second lease and 30-second heartbeat. `BENCHMARK_JUDGE_*`
+inherits `LLM_*`. API/worker need the same code/configuration, Redis and artifact
+volume. A worker whose recorded models/code differ invalidates a frozen run.
+The benchmark API is under `/v1/benchmarks`; see `/docs` for request contracts.
+
+Run offline checks with `node --test tests/*.test.mjs` and `uv run pytest -q`.
+Live Redis lifecycle tests additionally require `BENCHMARK_TEST_REDIS_URL` and
+use isolated per-test namespaces. Runtime evaluation results are recorded in
+`docs/benchmark-validation.md`; unit tests alone do not establish book quality.

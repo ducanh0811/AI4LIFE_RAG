@@ -1,5 +1,6 @@
 import pytest
 from pydantic import ValidationError
+
 from packages.modules.ingestion.api.schemas import NormalizedDocumentRequest
 
 

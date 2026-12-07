@@ -470,3 +470,31 @@ Các phần còn thiếu là khoảng cách thiết kế, không phải chức n
 | Frontend/runtime | frontend/; compose.yaml |
 
 Business logic nằm trong services; truy cập datastore/model nằm trong integrations/adapters. API validate và mapping response; các module dùng public interface, main.py ghép dependency.
+
+## 10. Book profile và benchmark
+
+Profile `industrial_networks_llm_v1` chỉ áp dụng cho sách mạng truyền thông trong
+data root. `BookSourceParser` tạo sentence/unit IDs, pages và Unicode spans;
+`LLMSectioner` chọn exhaustive contiguous ranges; `BookSemanticChunker` tạo chunks;
+`ContextualEnricher` sinh title/summary/keywords cho từng chunk và section prefix.
+`BookPreparation` điều phối async, cache, progress và giới hạn search text trước
+khi indexing saga thay index. Source snapshot không bị LLM viết lại. Qdrant dense
+và BM25 cùng dùng search_text; Neo4j vẫn chỉ Document/Chunk, CONTAINS/NEXT.
+
+Module `packages/modules/benchmark/` sở hữu dataset snapshots, source-quote mapping,
+metrics, optional semantic judge, case runner, durable run store và API. Case runner
+gọi retrieval/chat thật một lần, rồi mới dùng gold để chấm. Chat capture là dữ liệu
+riêng từng request, gồm retrieved chunks đầy đủ và context đã cắt thực tế.
+
+Celery task `benchmark.run` chỉ nhận run ID. Redis quản lý single-active guard,
+owner lease, heartbeat, case checkpoints và metadata nhỏ; immutable source/dataset/
+manifest/case files nằm trong `ARTIFACTS_DIR/benchmarks` trên volume dùng chung.
+Commit case reference dùng owner CAS để worker cũ không ghi đè. Export đóng băng
+references trước khi stream. Source generation/config/code guard ngăn trộn kết quả
+giữa các index hoặc worker version. Frontend Benchmark đọc state từ backend và
+chỉ lưu selected run ID ở localStorage.
+
+Reference DOCX được đọc để thiết kế sectioning/enrichment; không thay đổi DOCX,
+không thêm parent–child retrieval, agentic loop hoặc datastore mới. Runtime ablation
+phải dùng collection/artifacts riêng và Neo4j riêng vì graph replacement hiện xóa
+toàn bộ Document/Chunk trong instance đã cấu hình.
