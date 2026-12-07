@@ -73,6 +73,16 @@ def test_unknown_assets_cannot_fall_back_to_the_application_html():
     assert client.get("/v1/missing-api").status_code == 404
 
 
+def test_benchmark_navigation_modules_and_book_profile_are_served():
+    client = TestClient(create_app())
+    html = client.get("/").text
+    assert 'data-view="benchmark"' in html
+    assert 'id="view-benchmark"' in html
+    assert 'value="industrial_networks_llm_v1"' in html
+    for name in ("benchmark.mjs", "benchmark-view.mjs"):
+        assert client.get("/assets/" + name).status_code == 200
+
+
 def test_frontend_modules_and_styles_revalidate_after_deployment():
     client = TestClient(create_app())
     for path in ("/", "/assets/app.mjs", "/assets/ingestion.mjs", "/assets/style.css"):

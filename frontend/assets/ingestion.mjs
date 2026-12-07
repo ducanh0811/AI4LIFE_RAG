@@ -1,4 +1,4 @@
-import {chunkStats, highlightSource} from './chunk-view.mjs';
+import {chunkStats, highlightSource, renderChunkEnrichment} from './chunk-view.mjs';
 import {escapeHTML as e, number as n} from './format.mjs';
 
 export function initIngestion({api, post, notice}) {
@@ -85,6 +85,7 @@ export function initIngestion({api, post, notice}) {
       ? 'Chunk có phần tái dựng (ví dụ header bảng lặp lại). Phần highlight bên trái là đoạn gốc; Indexed chunk text là nội dung được index.'
       : '';
     $('#chunk-search-text').textContent = chunk.metadata.search_text || '';
+    $('#chunk-enrichment').innerHTML = renderChunkEnrichment(chunk);
     $('#chunk-provenance').textContent = JSON.stringify(chunk.metadata.provenance || {}, null, 2);
     $('#next-context').disabled = loadedPhase !== 'indexed';
     $('#expanded-context').textContent = '';
@@ -102,11 +103,14 @@ export function initIngestion({api, post, notice}) {
     loading = true;
     try {
       const snapshot = await api(`/v1/documents/ingestion-jobs/${encodeURIComponent(id)}/source`);
+      $('#semantic-source-panel').hidden = !snapshot.semantic?.numbered_text;
+      $('#semantic-numbered').textContent = snapshot.semantic?.numbered_text || '';
       if (snapshot.phase === 'source') return;
       const result = await page(id);
       loadedPhase = snapshot.phase || 'indexed';
       loadedJob = id; chunks = result.chunks; source = snapshot.text; offset = result.next_offset;
       activeChunk = null;
+      $('#chunk-enrichment').innerHTML = '';
       $('#next-context').disabled = true;
       $('#chunk-title').textContent = 'Chọn chunk để xem chi tiết';
       for (const id of ['chunk-source-text','chunk-indexed-text','synthetic-note','chunk-search-text','chunk-provenance','expanded-context']) $(`#${id}`).textContent = '';

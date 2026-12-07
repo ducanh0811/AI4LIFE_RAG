@@ -1114,6 +1114,27 @@ footer>span{
   }
 }
 
+/* Benchmark and semantic inspection share the existing workspace panels. */
+#view-benchmark .panel,#view-benchmark section{min-width:0}
+#view-benchmark .two-column{align-items:start}
+.bm-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0}
+.bm-fields label{display:grid;gap:6px;min-width:0}
+.bm-fields input{width:100%;min-width:0}
+.bm-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
+.bm-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.bm-metric{display:grid;gap:6px;padding:12px;border:1px solid #e1e5d8;border-radius:10px;background:#f7f8f2}
+.bm-metric span,.bm-metric small{font-size:11px;color:#61705d}.bm-metric strong{font-size:21px}
+#view-benchmark pre,#semantic-numbered,.semantic-progress{white-space:pre-wrap;overflow-wrap:anywhere;max-height:380px;overflow:auto;font:12px/1.65 monospace;background:#f7f8f2;padding:12px;border-radius:8px}
+#view-benchmark progress{width:100%;height:8px;accent-color:#5e843d}
+.bm-wrap{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.7}
+.bm-results{margin:24px 0}.bm-question{min-width:200px;max-width:380px;white-space:normal}
+.bm-history{display:grid;gap:10px;max-height:520px;overflow:auto}.bm-history .chunk-card{width:100%}
+#bm-case-detail{border-top:1px solid #e1e5d8}#bm-case-detail h4{margin:18px 0 8px}
+#bm-case-detail details{border:1px solid #e1e5d8;border-radius:8px;padding:12px}
+#bm-case-detail summary{overflow-wrap:anywhere;font-size:13px}
+#bm-dataset-info,#bm-error,#bm-page{font-size:12px;overflow-wrap:anywhere}
+@media(max-width:600px){.bm-fields,.bm-metrics{grid-template-columns:1fr}.bm-actions .button{flex:1}#view-benchmark .panel-body{padding:16px}}
+
 /* Inspect actual ingestion output without changing source content. */
 select{width:100%;padding:10px;border:1px solid #d8ddcf;border-radius:8px;background:white;color:inherit}
 .source-preview{max-height:320px;overflow:auto;white-space:pre-wrap;font:13px/1.6 monospace;background:#f5f7ef;padding:16px;border-radius:10px}

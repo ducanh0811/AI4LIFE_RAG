@@ -1,14 +1,16 @@
 import {initGraph} from './graph.mjs';
 import {initIngestion} from './ingestion.mjs';
+import {initBenchmark} from './benchmark.mjs';
 import {escapeHTML as e, duration as ms, number as n, chartPoints, labels} from './format.mjs';
 import {resolveApiBase} from './api.mjs';
 const $ = selector => document.querySelector(selector);
 const apiBase = resolveApiBase(window.location, $('meta[name="api-base"]')?.content);
 $('#api-docs').href = `${apiBase}/docs`;
-let showcase, graphView;
+let showcase, graphView, benchmarkView;
 let config = null, traces = [], busy = false, currentJob = null, queuedJob = null, jobPending = false, jobLoading = false, noticeTimer;
 const headings = {chat:['Playground','Hỏi từ dữ liệu của bạn','Một nơi để trò chuyện, kiểm tra nguồn và quan sát workflow RAG.'], ingestion:['Ingestion','Từ tài liệu đến tri thức','Theo dõi quá trình chunking, embedding và indexing của tài liệu.'], metrics:['Performance','Hiểu rõ từng lượt chạy','Quan sát latency và kết quả thực tế của workflow.']};
 headings.graph = ['Neo4j Graph','Neo4j relationships','Document / Chunk - CONTAINS / NEXT'];
+headings.benchmark = ['Benchmark','Đo chất lượng trên bộ câu hỏi','Chạy retrieval và QA, đối chiếu nguồn và xem kết quả từng câu.'];
 function showView(view) {
   if (!headings[view]) return;
   document.querySelectorAll('.view').forEach(el => {el.hidden = el.id !== `view-${view}`;});
@@ -21,6 +23,7 @@ function showView(view) {
   $('#page-subtitle').textContent = headings[view][2];
   if (view === 'metrics') refreshMetrics();
   if (view === 'graph') graphView?.refresh();
+  if (view === 'benchmark') benchmarkView?.refresh();
 }
 function notice(text) {clearTimeout(noticeTimer); $('#notice').textContent = text; $('#notice').hidden = false; noticeTimer = setTimeout(() => {$('#notice').hidden = true;}, 6500);}
 async function api(path, options = {}) {
@@ -34,7 +37,8 @@ async function api(path, options = {}) {
   try {data = await response.json();} catch {throw new Error(`Server trả dữ liệu không hợp lệ (${response.status}).`);}
   if (!response.ok) {
     const detail = typeof data.detail === 'string' ? data.detail : data.error?.message || `Yêu cầu không hợp lệ (HTTP ${response.status})`;
-    throw new Error(`${detail}${response.status === 404 ? ' · ID không tồn tại hoặc đã hết thời gian lưu.' : ''}`);
+    const error = new Error(`${detail}${response.status === 404 ? ' · ID không tồn tại hoặc đã hết thời gian lưu.' : ''}`);
+    error.status = response.status; error.data = data; throw error;
   }
   return data;
 }
@@ -152,6 +156,10 @@ async function loadJob(id) {
     const fields = [['Chunks',job.chunk_count],['Qdrant points',job.qdrant_point_count],['Graph nodes',job.graph_node_count],['Graph relationships',job.graph_relationship_count]];
     $('#job-detail').className = '';
     $('#job-detail').innerHTML = `<div class="divider"></div>${badge(job.state)}<p class="trace-id">${e(id)}</p><p class="muted">${e(job.source_uri)}<br>Lần xử lý: ${n(job.attempt_count)}</p><div class="counts">${fields.map(([label,value]) => `<div>${label}<b>${n(value)}</b></div>`).join('')}</div>${(job.steps || []).map(step => `<div class="step"><div class="step-title"><span>${e(step.name)} · ${e(step.status)}</span><span>${ms(step.duration_ms)}</span></div></div>`).join('')}${job.last_error ? `<p class="error muted">${e(job.failure_stage)}: ${e(job.last_error)}</p>` : ''}`;
+    if(job.semantic_progress){
+      const progress=document.createElement('pre');progress.className='semantic-progress';
+      progress.textContent=JSON.stringify(job.semantic_progress,null,2);$('#job-detail').append(progress);
+    }
   } catch (error) {jobPending = false; $('#job-detail').className = 'empty small error'; $('#job-detail').textContent = error.message;}
   finally {
     jobLoading = false;
@@ -164,7 +172,7 @@ setInterval(() => {if (currentJob && jobPending && $('#job-auto').checked && !do
 $('#ingest-form').addEventListener('submit', async event => {
   event.preventDefault(); const button = event.submitter; button.disabled = true;
   try {
-    const data = await api('/v1/documents/ingestion-jobs', post({source_uri:$('#source-uri').value.trim()}));
+    const data = await api('/v1/documents/ingestion-jobs', post({source_uri:$('#source-uri').value.trim(), processing_profile:$('#processing-profile').value}));
     const id = data.ingestion_job_id;
     $('#ingest-result').textContent = id ? `Đã tạo job: ${id}` : 'Đã gửi yêu cầu. Kiểm tra response qua API docs để lấy job ID.';
     if (id) {$('#job-id').value = id; loadJob(id);}
@@ -173,5 +181,7 @@ $('#ingest-form').addEventListener('submit', async event => {
 });
 showcase = initIngestion({api, post, notice});
 graphView = initGraph({api});
+benchmarkView = initBenchmark({api,notice,root:$('#view-benchmark'),apiBase});
+window.addEventListener('pagehide',()=>benchmarkView.destroy());
 document.addEventListener('ingestion:select-job', event => {$('#job-id').value = event.detail; loadJob(event.detail);});
 loadConfig(); refreshMetrics(); health();

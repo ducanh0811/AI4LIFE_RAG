@@ -1,3 +1,13 @@
+import {escapeHTML as e} from './format.mjs';
+
+export function renderChunkEnrichment(chunk) {
+  const m=chunk.metadata||{},enrichment=m.enrichment,section=m.semantic_section;
+  if(!enrichment&&!section)return '<p class="muted fine">Chunk này dùng profile mặc định.</p>';
+  return `<p class="muted">Source ${e(m.source_token_count??chunk.token_count??'—')} tokens → Search ${e(m.search_token_count??'—')} tokens · Câu ${e((m.sentence_ids||[]).join(', '))}</p>
+    <h4>${e(enrichment?.title||'Enrichment')}</h4><p>${e(enrichment?.summary||enrichment?.status||'Chưa có')}</p><p class="muted">${e((enrichment?.keywords||[]).join(' · '))}</p>
+    <details><summary>Semantic section · ${e(section?.title||m.semantic_section_id||'')}</summary><pre>${e(JSON.stringify({section,context_prefix:chunk.context_prefix??m.context_prefix},null,2))}</pre></details>`;
+}
+
 export function sourceSpan(text, start, end) {
   const chars = Array.from(text);
   const a = Math.max(0, Math.min(chars.length, start ?? 0));
