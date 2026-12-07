@@ -74,6 +74,10 @@ class GraphProjectionBuilder:
                 "operation_id": operation_id,
                 "ordinal": chunk.metadata.get("ordinal"),
                 "token_count": chunk.metadata.get("token_count"),
+                **{key: chunk.metadata[key] for key in (
+                    "source_hash", "processing_profile", "heading_path", "semantic_section_id",
+                    "title", "summary", "keywords", "pages", "sentence_ids",
+                ) if key in chunk.metadata},
             },
         )
 

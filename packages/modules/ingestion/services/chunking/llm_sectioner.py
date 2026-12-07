@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from packages.llm_json import JsonLLMClient
 from packages.modules.ingestion.domain.semantic import BookSourceMap, SourceUnit
+from packages.modules.ingestion.services.chunking.book_source import validate_short_summary
 from packages.modules.ingestion.services.chunking.token_counter import (
     RegexTokenCounter,
     TokenCounter,
@@ -40,9 +41,7 @@ class SemanticSection(BaseModel):
     @field_validator("summary")
     @classmethod
     def nonblank_summary(cls, value):
-        if not value.strip():
-            raise ValueError("summary is blank")
-        return value.strip()
+        return validate_short_summary(value)
 
     @field_validator("keywords")
     @classmethod

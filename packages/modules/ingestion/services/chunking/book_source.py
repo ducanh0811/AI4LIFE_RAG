@@ -37,6 +37,15 @@ _ABBREVIATION = re.compile(
 _SENTENCE_END = re.compile(r'[.!?]+["”’\)\]]*(?=\s|$)|\n[ \t]*\n')
 
 
+def validate_short_summary(value: str) -> str:
+    if not value.strip():
+        raise ValueError("summary is blank")
+    parsed = BookSourceParser().parse(NormalizedText(text=value))
+    if not 1 <= len(parsed.units) <= 2 or any(unit.kind != "prose" for unit in parsed.units):
+        raise ValueError("summary must be 1-2 plain sentences")
+    return value.strip()
+
+
 def resolve_processing_profile(
     source_path: Path, requested: str, *, data_root: Path | None = None
 ) -> str:

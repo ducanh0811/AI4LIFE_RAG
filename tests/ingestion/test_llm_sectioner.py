@@ -33,6 +33,7 @@ def client_for(responses, calls):
     [section(2, 3)], [section(1, 1), section(3, 3)],
     [section(1, 2), section(2, 3)], [section(3, 1)],
     [section(1, 4)], [section(1, 3, evidence=[999])],
+    [{**section(1, 3), "summary": "Câu một. Câu hai. Câu ba."}],
 ])
 async def test_invalid_ranges_and_evidence_fail_closed(invalid):
     calls = []
