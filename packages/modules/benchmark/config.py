@@ -1,0 +1,29 @@
+"""Benchmark controls share the existing data directory, broker and artifacts."""
+
+from pathlib import Path
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class BenchmarkSettings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    data_dir: Path = Path("data")
+    artifacts_dir: Path = Path("artifacts/ingestion")
+    celery_broker_url: str = "redis://localhost:6379/0"
+    benchmark_redis_url: str | None = None
+    benchmark_concurrency: int = Field(default=1, ge=1, le=4)
+    benchmark_lease_seconds: int = 600
+    benchmark_heartbeat_seconds: int = 30
+    benchmark_case_timeout_seconds: float = Field(default=300, gt=0)
+    benchmark_judge_base_url: str | None = None
+    benchmark_judge_model: str | None = None
+    benchmark_judge_api_key: str | None = None
+
+    @property
+    def root(self):
+        return self.artifacts_dir.parent / "benchmarks"
+
+    @property
+    def redis_url(self):
+        return self.benchmark_redis_url or self.celery_broker_url
