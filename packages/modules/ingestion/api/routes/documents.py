@@ -53,7 +53,9 @@ async def queue_ingestion_job(
     payload: IngestionJobRequest,
     dispatcher: IngestionDispatcher = Depends(get_ingestion_dispatcher),
 ) -> IngestionJobAcceptedResponse:
-    job = await dispatcher.dispatch(source_uri=payload.source_uri)
+    job = await dispatcher.dispatch(
+        source_uri=payload.source_uri, processing_profile=payload.processing_profile,
+    )
     return IngestionJobAcceptedResponse(
         ingestion_job_id=job.ingestion_job_id, source_uri=job.source_uri
     )

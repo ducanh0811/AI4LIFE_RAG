@@ -5,7 +5,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import field_validator, model_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from packages.embedding_contract import HARRIER_MODEL
@@ -26,6 +26,24 @@ class Settings(BaseSettings):
     # Shared filesystem directory for normalized JSON (same API/worker mount).
     data_dir: Path = Path("./data")
     artifacts_dir: Path = Path("./artifacts/ingestion")
+
+    ingestion_llm_base_url: str | None = None
+    ingestion_llm_model: str | None = None
+    ingestion_llm_api_key: str | None = None
+    ingestion_llm_timeout_seconds: float | None = Field(default=None, gt=0)
+    ingestion_llm_max_tokens: int | None = Field(default=None, ge=1, le=32000)
+    book_enrichment_enabled: bool = True
+
+    def json_llm_config(self, defaults):
+        from packages.llm_json import JsonLLMConfig
+
+        return JsonLLMConfig(
+            self.ingestion_llm_base_url or defaults.llm_base_url,
+            self.ingestion_llm_api_key or defaults.llm_api_key,
+            self.ingestion_llm_model or defaults.llm_model,
+            self.ingestion_llm_timeout_seconds or defaults.llm_timeout_seconds,
+            self.ingestion_llm_max_tokens or defaults.llm_max_tokens,
+        )
 
     # Celery/Redis runs asynchronous ingestion; it is not a chat cache.
     celery_broker_url: str = "redis://localhost:6379/0"

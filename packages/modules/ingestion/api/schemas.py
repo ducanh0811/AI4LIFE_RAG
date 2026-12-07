@@ -22,6 +22,7 @@ class NormalizedDocumentRequest(BaseModel):
 class IngestionJobRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     source_uri: str = Field(min_length=1)
+    processing_profile: Literal["auto", "default", "industrial_networks_llm_v1"] = "auto"
 
     @field_validator("source_uri")
     @classmethod
@@ -66,6 +67,7 @@ class IndexingOperationStatusResponse(BaseModel):
     graph_relationship_count: int | None = None
     # Measured sub-step status/timing; no estimated token/cost data.
     steps: list[StepView] = Field(default_factory=list)
+    semantic_progress: dict[str, Any] | None = None
 
 
 class ChunkView(BaseModel):

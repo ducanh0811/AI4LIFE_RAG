@@ -74,7 +74,7 @@ class LLMSectioner:
         self.counter = token_counter or RegexTokenCounter()
         self.max_input_tokens = max_input_tokens
         self.progress = progress
-        self.stats = {"windows": 0, "units_done": 0, "usage": None}
+        self.stats = {"windows": 0, "units_done": 0, "usage": None, "usage_complete": True}
 
     @staticmethod
     def _messages(units: tuple[SourceUnit, ...]):
@@ -168,12 +168,15 @@ class LLMSectioner:
                 cursor = next_id - group[0].unit_id
                 self.stats["windows"] += 1
                 self.stats["units_done"] = next_id - 1
-                if result.usage is not None:
+                self.stats["usage_complete"] = self.stats["usage_complete"] and result.usage is not None
+                if self.stats["usage_complete"]:
                     usage = self.stats["usage"] or {}
                     self.stats["usage"] = {
                         key: usage.get(key, 0) + result.usage.get(key, 0)
                         for key in usage.keys() | result.usage.keys()
                     }
+                else:
+                    self.stats["usage"] = None
                 if self.progress:
                     self.progress({**self.stats, "units_total": len(source.units)})
         return tuple(sections)

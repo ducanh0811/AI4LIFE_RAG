@@ -114,6 +114,89 @@ def test_command_defaults_to_the_first_attempt():
     assert command.attempt == 0
 
 
+def test_command_processing_profile_survives_retry_payload():
+    command = _command(processing_profile="industrial_networks_llm_v1")
+    assert command.processing_profile == "industrial_networks_llm_v1"
+    assert IngestionJobCommand.from_payload(command.as_payload()).processing_profile == command.processing_profile
+
+
+async def test_book_preparation_failure_never_replaces_ready_index(tmp_path):
+    from packages.modules.ingestion.core.config import Settings
+    from packages.modules.ingestion.integrations.artifacts import IngestionArtifacts
+
+    class FailedPreparation:
+        async def prepare(self, document):
+            raise ValueError("LLM semantic boundaries invalid")
+
+    artifacts = IngestionArtifacts(tmp_path / "artifacts")
+    artifacts.complete("previous", {"chunks": []})
+    vector, graph = FakeVectorWriter(), FakeGraphWriter()
+    processor = IngestionJobProcessor(
+        reader=FakeReader(_document()), dense_encoder=MockDenseEncoder(dimension=4),
+        vector_writer=vector, graph_writer=graph, operation_store=InMemoryIndexingOperationStore(),
+        artifacts=artifacts, book_preparer=FailedPreparation(),
+        settings=Settings(_env_file=None, data_dir=tmp_path),
+    )
+    with pytest.raises(ValueError, match="boundaries invalid"):
+        await processor.process(_command(source_uri="local://Mang-truyen-thong-cong-nghiep.md"))
+    assert vector.upserted == [] and graph.upserted == []
+    assert artifacts.current()["ingestion_job_id"] == "previous"
+
+
+async def test_default_profile_does_not_call_book_llm(tmp_path):
+    from packages.modules.ingestion.core.config import Settings
+
+    class UnexpectedPreparation:
+        async def prepare(self, document):
+            raise AssertionError("default profile must not call the LLM")
+
+    vector, graph = FakeVectorWriter(), FakeGraphWriter()
+    processor = IngestionJobProcessor(
+        reader=FakeReader(_document()), dense_encoder=MockDenseEncoder(dimension=4),
+        vector_writer=vector, graph_writer=graph, operation_store=InMemoryIndexingOperationStore(),
+        book_preparer=UnexpectedPreparation(), settings=Settings(_env_file=None, data_dir=tmp_path),
+    )
+    result = await processor.process(_command(
+        source_uri="local://Mang-truyen-thong-cong-nghiep.md", processing_profile="default",
+    ))
+    assert result.chunk_count > 0
+
+
+async def test_book_preparation_metadata_is_written_to_immutable_job_artifacts(tmp_path):
+    from hashlib import sha256
+
+    from packages.modules.ingestion.core.config import Settings
+    from packages.modules.ingestion.integrations.artifacts import IngestionArtifacts
+    from packages.modules.ingestion.services.chunking.router import ChunkingRouter
+    from packages.modules.ingestion.services.search_enrichment.contextual import (
+        PreparedSearchDocuments,
+    )
+    from packages.modules.ingestion.services.search_enrichment.enricher import SearchEnricher
+
+    seen = []
+
+    class Prepared:
+        async def prepare(self, document):
+            seen.append(document)
+            result = ChunkingRouter().chunk(document)
+            return PreparedSearchDocuments(result, SearchEnricher().enrich(result.section_tree), {})
+
+    artifacts = IngestionArtifacts(tmp_path / "artifacts")
+    vector, graph = FakeVectorWriter(), FakeGraphWriter()
+    processor = IngestionJobProcessor(
+        reader=FakeReader(_document()), dense_encoder=MockDenseEncoder(dimension=4),
+        vector_writer=vector, graph_writer=graph, operation_store=InMemoryIndexingOperationStore(),
+        artifacts=artifacts, book_preparer=Prepared(), settings=Settings(_env_file=None, data_dir=tmp_path),
+    )
+    await processor.process(_command(source_uri="local://Mang-truyen-thong-cong-nghiep.md"))
+    assert artifacts.snapshot("ing-1") == TEXT
+    result = artifacts.result("ing-1")
+    assert result["source_hash"] == sha256(TEXT.encode()).hexdigest()
+    assert result["processing_profile"] == "industrial_networks_llm_v1"
+    assert result["enrichment_enabled"] is True
+    assert seen[0].metadata["source_hash"] == result["source_hash"]
+
+
 @pytest.mark.parametrize("field", ["ingestion_job_id", "source_uri"])
 def test_command_reports_missing_required_field(field):
     payload = dict(PAYLOAD)

@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+from hashlib import sha256
 from time import perf_counter
 from typing import Protocol
 
 from packages.logging import get_logger
 from packages.modules.ingestion.api.schemas import NormalizedDocumentRequest
+from packages.modules.ingestion.core.config import Settings, get_settings
 from packages.modules.ingestion.core.ingestion_logging import (
     IngestionLogContext,
     IngestionStageLogger,
@@ -17,6 +19,11 @@ from packages.modules.ingestion.domain.indexing import GraphProjection
 from packages.modules.ingestion.domain.indexing_operations import (
     IndexingStageState,
     StepRecord,
+)
+from packages.modules.ingestion.integrations.storage import resolve_source_path
+from packages.modules.ingestion.services.chunking.book_source import (
+    BOOK_PROFILE,
+    resolve_processing_profile,
 )
 from packages.modules.ingestion.services.chunking.router import ChunkingRouter
 from packages.modules.ingestion.services.encoding.dense import DenseEncoder
@@ -55,6 +62,7 @@ class IngestionJobCommand:
     ingestion_job_id: str
     source_uri: str
     attempt: int = 0
+    processing_profile: str = "auto"
 
     @classmethod
     def from_payload(cls, payload: dict[str, object]) -> IngestionJobCommand:
@@ -66,10 +74,14 @@ class IngestionJobCommand:
         attempt = payload.get("attempt", 0)
         if type(attempt) is not int or attempt < 0:
             raise ValueError("ingestion attempt must be a non-negative integer")
+        profile = payload.get("processing_profile", "auto")
+        if not isinstance(profile, str) or profile not in {"auto", "default", BOOK_PROFILE}:
+            raise ValueError("Invalid processing profile")
         return cls(
             ingestion_job_id=payload["ingestion_job_id"],
             source_uri=payload["source_uri"],
             attempt=attempt,
+            processing_profile=profile,
         )
 
     def as_payload(self) -> dict[str, object]:
@@ -77,6 +89,7 @@ class IngestionJobCommand:
             "ingestion_job_id": self.ingestion_job_id,
             "source_uri": self.source_uri,
             "attempt": self.attempt,
+            **({"processing_profile": self.processing_profile} if self.processing_profile != "auto" else {}),
         }
 
 
@@ -115,9 +128,13 @@ class IngestionJobProcessor:
         operation_store: IndexingOperationStore,
         stage_logger: IngestionStageLogger | None = None,
         artifacts=None,
+        book_preparer=None,
+        settings: Settings | None = None,
     ) -> None:
         self._reader = reader
         self._artifacts = artifacts
+        self._book_preparer = book_preparer
+        self._settings = settings or get_settings()
         self._dense_encoder = dense_encoder
         self._vector_writer = vector_writer
         self._graph_writer = graph_writer
@@ -184,7 +201,26 @@ class IngestionJobProcessor:
             stage = "chunking"
             stage_started_at = await self._stage_logger.stage_started(stage, context)
             normalized_text = self._normalized_text(document, command)
-            chunking_result = self._chunking_router.chunk(normalized_text)
+            profile = resolve_processing_profile(
+                resolve_source_path(command.source_uri, self._settings.data_dir),
+                command.processing_profile, data_root=self._settings.data_dir,
+            )
+            preparation_metadata = {
+                "processing_profile": profile,
+                "source_hash": sha256(document.text.encode()).hexdigest(),
+                "enrichment_enabled": profile == BOOK_PROFILE and self._settings.book_enrichment_enabled,
+            }
+            normalized_text = replace(normalized_text, metadata={
+                **normalized_text.metadata, **preparation_metadata,
+            })
+            prepared = None
+            if profile == BOOK_PROFILE:
+                if self._book_preparer is None:
+                    raise ValueError("Book LLM preparation must be configured for this processing profile")
+                prepared = await self._book_preparer.prepare(normalized_text)
+                chunking_result = prepared.chunking
+            else:
+                chunking_result = self._chunking_router.chunk(normalized_text)
             analysis = chunking_result.analysis
             markdown_total_tokens = analysis.profile.total_tokens if analysis else None
             await self._stage_logger.stage_completed(
@@ -219,13 +255,14 @@ class IngestionJobProcessor:
 
             stage = "search_enrichment"
             stage_started_at = await self._stage_logger.stage_started(stage, context)
-            search_documents = self._search_enricher.enrich(
+            search_documents = prepared.search_documents if prepared else self._search_enricher.enrich(
                 section_tree, source_snapshot=document.text
             )
             if self._artifacts:
                 self._artifacts.prepare(
                     command.ingestion_job_id,
                     {
+                        **preparation_metadata,
                         "source_uri": command.source_uri,
                         "text": document.text,
                         "chunk_count": len(search_documents),
@@ -324,6 +361,7 @@ class IngestionJobProcessor:
                 self._artifacts.complete(
                     command.ingestion_job_id,
                     {
+                        **preparation_metadata,
                         "source_uri": command.source_uri,
                         "text": document.text,
                         "chunks": [dict(point.payload, point_id=point.id) for point in points],
@@ -359,6 +397,7 @@ class IngestionJobProcessor:
                             graph_relationship_count=len(projection.relationships),
                         )
                 self._artifacts.begin(command.ingestion_job_id)
+            stage = getattr(exc, "ingestion_stage", stage)
             await self._stage_logger.stage_failed(stage, context, stage_started_at, exc)
             # The task lifecycle owns durable failure state. Preserve the exact
             # pipeline stage on the original exception so it can be persisted
@@ -380,6 +419,10 @@ class IngestionJobProcessor:
             graph_node_count=len(projection.nodes),
             graph_relationship_count=len(projection.relationships),
         )
+
+    async def close(self):
+        if self._book_preparer is not None:
+            await self._book_preparer.close()
 
     @staticmethod
     def _normalized_text(

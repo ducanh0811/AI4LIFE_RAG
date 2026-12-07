@@ -96,7 +96,7 @@ class ContextualEnricher:
         self.max_input_tokens = max_input_tokens
         self.progress = progress
         self.stats = {"calls": 0, "cache_hits": 0, "chunks_done": 0, "resplit_rounds": 0,
-                      "usage": None}
+                      "usage": None, "usage_complete": True}
         self._memory = {}
 
     def _messages(self, payload):
@@ -136,10 +136,15 @@ class ContextualEnricher:
         value = ChunkEnrichment(**result.value.model_dump(), model=result.model)
         self._memory[key] = value
         self.stats["calls"] += result.attempts
-        if result.usage is not None:
+        if result.cached:
+            self.stats["cache_hits"] += 1
+        self.stats["usage_complete"] = self.stats["usage_complete"] and result.usage is not None
+        if self.stats["usage_complete"]:
             usage = self.stats["usage"] or {}
             self.stats["usage"] = {key: usage.get(key, 0) + result.usage.get(key, 0)
                                    for key in usage.keys() | result.usage.keys()}
+        else:
+            self.stats["usage"] = None
         return value
 
     def _chunk_payload(self, chunk, source):

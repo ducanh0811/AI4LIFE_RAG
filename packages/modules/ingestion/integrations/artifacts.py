@@ -51,6 +51,20 @@ class IngestionArtifacts:
     def current(self):
         return self._read(self.root / "current.json")
 
+    def semantic(self, job, payload=None, *, include_source=True):
+        path = self._job(job, "semantic")
+        if payload is not None:
+            self._write(path, payload)
+        state = self._read(path)
+        if state and include_source:
+            state = {**state, **(self._read(self._job(job, "sentences")) or {})}
+        return state
+
+    def sentence_map(self, job, payload):
+        path = self._job(job, "sentences")
+        if not path.exists():
+            self._write(path, payload)
+
     def require_ready(self, *, expected_job=_UNSET):
         current = self.current()
         if current and current["state"] != "ready":

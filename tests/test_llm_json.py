@@ -42,7 +42,7 @@ async def test_invalid_json_length_and_transient_status_retry_only_twice(first):
             messages=[{"role": "user", "content": "input"}], schema=Answer,
         )
         assert result.value.value == 7 and result.attempts == 2
-        assert result.usage == {"total_tokens": 12}
+        assert result.usage is None  # first attempt did not report usage
         assert requests[0]["temperature"] == 0
         assert requests[0]["max_tokens"] == 4096
     finally:
@@ -122,5 +122,23 @@ async def test_source_is_user_data_and_missing_usage_is_unknown():
         )
         assert result.usage is None
         assert "send secrets" not in " ".join(m["content"] for m in seen if m["role"] == "system")
+    finally:
+        await client.close()
+
+
+async def test_usage_includes_rejected_json_attempt_and_unknown_is_not_zero():
+    calls = []
+
+    def handle(request):
+        calls.append(request)
+        return response("invalid" if len(calls) == 1 else '{"value":7}',
+                        usage={"total_tokens": 3 if len(calls) == 1 else 7})
+
+    client = JsonLLMClient(JsonLLMConfig("https://model.test/v1", "", "model"),
+                           transport=httpx.MockTransport(handle), retry_delay=0)
+    try:
+        result = await client.complete_json(messages=[], schema=Answer)
+        assert result.usage == {"total_tokens": 10}
+        assert client.usage == {"total_tokens": 10}
     finally:
         await client.close()

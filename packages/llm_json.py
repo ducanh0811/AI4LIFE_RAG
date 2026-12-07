@@ -33,6 +33,7 @@ class JsonLLMResult(Generic[T]):
     usage: dict[str, int] | None
     model: str
     attempts: int
+    cached: bool = False
 
 
 class JsonLLMClient:
@@ -40,11 +41,21 @@ class JsonLLMClient:
         self.config = config
         self.retry_delay = retry_delay
         self.calls = 0
+        self._usage = {}
+        self._usage_complete = True
         self.client = httpx.AsyncClient(
             timeout=config.timeout_seconds,
             headers={"Authorization": f"Bearer {config.api_key}"} if config.api_key else {},
             transport=transport,
         )
+
+    @property
+    def usage(self):
+        if not self._usage_complete:
+            return None
+        if self.calls == 0:
+            return {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
+        return dict(self._usage) or None
 
     @staticmethod
     def prepare_messages(messages, schema):
@@ -70,6 +81,8 @@ class JsonLLMClient:
         if not self.config.model.strip():
             raise ValueError("A JSON LLM model must be configured")
         prepared = self.prepare_messages(messages, schema)
+        call_usage = {}
+        usage_complete = True
         for attempt in range(1, 3):
             try:
                 self.calls += 1
@@ -83,9 +96,24 @@ class JsonLLMClient:
                         "response_format": {"type": "json_object"},
                     },
                 )
-                response.raise_for_status()
                 try:
                     payload = response.json()
+                except ValueError:
+                    payload = None
+                raw_usage = payload.get("usage") if isinstance(payload, dict) else None
+                usage = {
+                    key: raw_usage[key]
+                    for key in ("prompt_tokens", "completion_tokens", "total_tokens")
+                    if isinstance(raw_usage, dict) and type(raw_usage.get(key)) is int
+                    and raw_usage[key] >= 0
+                }
+                if not usage:
+                    usage_complete = self._usage_complete = False
+                for key, count in usage.items():
+                    call_usage[key] = call_usage.get(key, 0) + count
+                    self._usage[key] = self._usage.get(key, 0) + count
+                response.raise_for_status()
+                try:
                     choice = payload["choices"][0]
                     if choice.get("finish_reason") == "length":
                         raise ValueError("structured completion output limit reached")
@@ -100,20 +128,19 @@ class JsonLLMClient:
                         validator(value)
                 except (ValueError, TypeError, KeyError, IndexError) as error:
                     raise StructuredOutputError("LLM output violates JSON/source contract") from error
-                raw_usage = payload.get("usage")
-                usage = {
-                    key: raw_usage[key]
-                    for key in ("prompt_tokens", "completion_tokens", "total_tokens")
-                    if isinstance(raw_usage, dict) and type(raw_usage.get(key)) is int
-                    and raw_usage[key] >= 0
-                }
-                return JsonLLMResult(value, usage or None, self.config.model, attempt)
+                return JsonLLMResult(
+                    value, call_usage if usage_complete else None, self.config.model, attempt,
+                )
             except httpx.HTTPStatusError as error:
                 if error.response.status_code != 429 and error.response.status_code < 500:
                     raise
                 if attempt == 2:
                     raise
-            except (httpx.RequestError, StructuredOutputError):
+            except httpx.RequestError:
+                usage_complete = self._usage_complete = False
+                if attempt == 2:
+                    raise
+            except StructuredOutputError:
                 if attempt == 2:
                     raise
             if self.retry_delay:

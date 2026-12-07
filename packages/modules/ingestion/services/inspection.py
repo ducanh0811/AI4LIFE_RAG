@@ -34,6 +34,9 @@ class IngestionInspector:
             **current,
             "source_uri": result.get("source_uri"),
             "chunk_count": result.get("chunk_count"),
+            "processing_profile": result.get("processing_profile", "default"),
+            "source_hash": result.get("source_hash"),
+            "enrichment_enabled": result.get("enrichment_enabled", False),
         }
 
     def source(self, ingestion_job_id):
@@ -50,6 +53,7 @@ class IngestionInspector:
             # Older workers wrote a result (including chunks) only on completion.
             "phase": result.get("phase", "indexed" if "chunks" in result else "source"),
             "chunk_count": result.get("chunk_count"),
+            "semantic": store.semantic(ingestion_job_id),
         }
 
     async def status(self, ingestion_job_id: str) -> IndexingOperationStatusResponse:
@@ -69,6 +73,7 @@ class IngestionInspector:
             graph_node_count=operation.graph_node_count,
             graph_relationship_count=operation.graph_relationship_count,
             steps=[StepView(**step.to_dict()) for step in operation.steps],
+            semantic_progress=self.artifacts().semantic(ingestion_job_id, include_source=False),
         )
 
     async def _load_operation(self, ingestion_job_id: str):
