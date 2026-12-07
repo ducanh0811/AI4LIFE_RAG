@@ -21,6 +21,7 @@ from packages.modules.ingestion.domain.chunking import (
     TextChunk,
     deterministic_chunk_id,
 )
+from packages.modules.ingestion.domain.semantic import ProtectedPiece
 from packages.modules.ingestion.services.chunking.block_parser import MarkdownBlockParser
 from packages.modules.ingestion.services.chunking.chunk_validator import ChunkValidator
 from packages.modules.ingestion.services.chunking.profile import MarkdownProfileBuilder
@@ -251,6 +252,19 @@ class MarkdownStructureChunker:
                 source=document.text, section_tree=section_tree, blocks=blocks
             ),
         )
+
+    def split_protected(self, block: MarkdownBlock) -> tuple[ProtectedPiece, ...]:
+        """Expose schema-preserving block splitting to document-specific planners."""
+        if block.content_type is ChunkContentType.PROSE:
+            raise ValueError("split_protected does not accept prose")
+        try:
+            pieces, _ = self._route_block(block)
+        except _SpecializedSplitFallback as error:
+            raise ValueError(f"Protected block cannot preserve its schema: {error.reason}") from error
+        self._validate_strategy_output(block, pieces)
+        return tuple(ProtectedPiece(
+            piece.text, piece.start_offset, piece.end_offset, piece.provenance,
+        ) for piece in pieces)
 
     def _route_blocks(
         self, document: NormalizedText, blocks: Sequence[MarkdownBlock]

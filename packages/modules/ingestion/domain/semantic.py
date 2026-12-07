@@ -1,6 +1,15 @@
 """Source addresses shared by sentence sectioning, enrichment and evaluation."""
 
 from dataclasses import dataclass
+from typing import Any
+
+
+@dataclass(frozen=True, slots=True)
+class ProtectedPiece:
+    text: str
+    start_offset: int
+    end_offset: int
+    provenance: dict[str, Any]
 
 
 @dataclass(frozen=True, slots=True)
