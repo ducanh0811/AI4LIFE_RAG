@@ -27,3 +27,13 @@ class BenchmarkSettings(BaseSettings):
     @property
     def redis_url(self):
         return self.benchmark_redis_url or self.celery_broker_url
+
+    def json_judge_config(self, defaults):
+        from packages.llm_json import JsonLLMConfig
+
+        return JsonLLMConfig(
+            self.benchmark_judge_base_url or defaults.llm_base_url,
+            self.benchmark_judge_api_key or defaults.llm_api_key,
+            self.benchmark_judge_model or defaults.llm_model,
+            defaults.llm_timeout_seconds, defaults.llm_max_tokens,
+        )

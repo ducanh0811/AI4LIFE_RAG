@@ -142,3 +142,21 @@ async def test_usage_includes_rejected_json_attempt_and_unknown_is_not_zero():
         assert client.usage == {"total_tokens": 10}
     finally:
         await client.close()
+
+
+async def test_usage_reports_only_fields_known_for_every_attempt():
+    calls = []
+
+    def handle(request):
+        calls.append(request)
+        return response("invalid" if len(calls) == 1 else '{"value":7}',
+                        usage={"total_tokens": 3, "prompt_tokens": 2} if len(calls) == 1
+                        else {"total_tokens": 7})
+
+    client = JsonLLMClient(JsonLLMConfig("https://model.test/v1", "", "model"),
+                           transport=httpx.MockTransport(handle), retry_delay=0)
+    try:
+        result = await client.complete_json(messages=[], schema=Answer)
+        assert result.usage == client.usage == {"total_tokens": 10}
+    finally:
+        await client.close()

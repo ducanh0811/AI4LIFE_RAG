@@ -42,6 +42,7 @@ class JsonLLMClient:
         self.retry_delay = retry_delay
         self.calls = 0
         self._usage = {}
+        self._usage_keys = None
         self._usage_complete = True
         self.client = httpx.AsyncClient(
             timeout=config.timeout_seconds,
@@ -55,7 +56,7 @@ class JsonLLMClient:
             return None
         if self.calls == 0:
             return {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
-        return dict(self._usage) or None
+        return {key: self._usage[key] for key in (self._usage_keys or ())} or None
 
     @staticmethod
     def prepare_messages(messages, schema):
@@ -82,6 +83,7 @@ class JsonLLMClient:
             raise ValueError("A JSON LLM model must be configured")
         prepared = self.prepare_messages(messages, schema)
         call_usage = {}
+        call_usage_keys = None
         usage_complete = True
         for attempt in range(1, 3):
             try:
@@ -109,6 +111,8 @@ class JsonLLMClient:
                 }
                 if not usage:
                     usage_complete = self._usage_complete = False
+                call_usage_keys = set(usage) if call_usage_keys is None else call_usage_keys & usage.keys()
+                self._usage_keys = set(usage) if self._usage_keys is None else self._usage_keys & usage.keys()
                 for key, count in usage.items():
                     call_usage[key] = call_usage.get(key, 0) + count
                     self._usage[key] = self._usage.get(key, 0) + count
@@ -129,7 +133,8 @@ class JsonLLMClient:
                 except (ValueError, TypeError, KeyError, IndexError) as error:
                     raise StructuredOutputError("LLM output violates JSON/source contract") from error
                 return JsonLLMResult(
-                    value, call_usage if usage_complete else None, self.config.model, attempt,
+                    value, ({key: call_usage[key] for key in (call_usage_keys or ())} or None)
+                    if usage_complete else None, self.config.model, attempt,
                 )
             except httpx.HTTPStatusError as error:
                 if error.response.status_code != 429 and error.response.status_code < 500:

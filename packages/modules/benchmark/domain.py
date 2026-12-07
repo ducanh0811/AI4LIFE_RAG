@@ -103,6 +103,12 @@ class BenchmarkRunConfig(StrictModel):
     concurrency: int = Field(default=1, ge=1, le=4)
     parent_run_id: str | None = None
 
+    @model_validator(mode="after")
+    def judge_requires_qa(self):
+        if self.judge_enabled and self.mode != "qa":
+            raise ValueError("Semantic judge is available only in QA mode")
+        return self
+
 
 class CaseResult(StrictModel):
     case_id: str
