@@ -12,7 +12,7 @@ settings = get_settings()
 celery_app = Celery(
     "ingestion-service",
     broker=settings.celery_broker_url,
-    include=["packages.modules.ingestion.services.celery_tasks"],
+    include=["packages.modules.ingestion.services.celery_tasks", "packages.modules.benchmark.tasks"],
 )
 celery_app.conf.update(
     accept_content=["json"],
@@ -36,4 +36,5 @@ def _init_logging(**_: object) -> None:
 
 # Import after configuring the app so API processes and Celery workers register
 # the same task name deterministically.
+import packages.modules.benchmark.tasks  # noqa: E402, F401
 import packages.modules.ingestion.services.celery_tasks  # noqa: E402, F401

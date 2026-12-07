@@ -12,9 +12,10 @@ class BenchmarkSettings(BaseSettings):
     artifacts_dir: Path = Path("artifacts/ingestion")
     celery_broker_url: str = "redis://localhost:6379/0"
     benchmark_redis_url: str | None = None
+    benchmark_namespace: str = Field(default="ai4life:benchmarks", pattern=r"^[A-Za-z0-9:_-]{1,120}$")
     benchmark_concurrency: int = Field(default=1, ge=1, le=4)
-    benchmark_lease_seconds: int = 600
-    benchmark_heartbeat_seconds: int = 30
+    benchmark_lease_seconds: int = Field(default=600, ge=1)
+    benchmark_heartbeat_seconds: float = Field(default=30, gt=0)
     benchmark_case_timeout_seconds: float = Field(default=300, gt=0)
     benchmark_judge_base_url: str | None = None
     benchmark_judge_model: str | None = None
@@ -22,7 +23,7 @@ class BenchmarkSettings(BaseSettings):
 
     @property
     def root(self):
-        return self.artifacts_dir.parent / "benchmarks"
+        return self.artifacts_dir / "benchmarks"
 
     @property
     def redis_url(self):

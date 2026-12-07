@@ -102,6 +102,7 @@ class BenchmarkRunConfig(StrictModel):
     judge_enabled: bool = False
     concurrency: int = Field(default=1, ge=1, le=4)
     parent_run_id: str | None = None
+    expected_source_uri: str | None = None
 
     @model_validator(mode="after")
     def judge_requires_qa(self):
