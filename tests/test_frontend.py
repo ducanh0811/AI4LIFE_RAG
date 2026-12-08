@@ -73,12 +73,14 @@ def test_unknown_assets_cannot_fall_back_to_the_application_html():
     assert client.get("/v1/missing-api").status_code == 404
 
 
-def test_benchmark_navigation_modules_and_book_profile_are_served():
+def test_benchmark_and_prepared_chunks_ingestion_are_served_without_llm_profile():
     client = TestClient(create_app())
     html = client.get("/").text
     assert 'data-view="benchmark"' in html
     assert 'id="view-benchmark"' in html
-    assert 'value="industrial_networks_llm_v1"' in html
+    assert 'id="processing-profile"' not in html
+    assert 'scripts.prepare_book' in html
+    assert '.chunks.json' in html
     for name in ("benchmark.mjs", "benchmark-view.mjs"):
         assert client.get("/assets/" + name).status_code == 200
 

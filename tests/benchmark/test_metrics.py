@@ -59,6 +59,8 @@ def test_aggregate_excludes_unknown_scores_and_reports_groups_and_latency_sample
     ]
     result = aggregate(results)
     assert result["metrics"]["evidence_recall_at_k"] == {"mean": 0.5, "scored": 1}
+    assert result["scored_case_ids"]["evidence_recall_at_k"] == ["1"]
+    assert result["scored_case_ids"]["correctness"] == []
     assert result["counts"]["failed"] == 1
     assert result["counts"]["unmapped"] == 1
     assert result["groups"]["needs_image"]["true"]["count"] == 1
@@ -72,3 +74,49 @@ def test_usage_fields_missing_from_one_case_are_not_assumed_zero():
         {"state": "completed", "metrics": {}, "timings": {}, "usage": {"total_tokens": 20}},
     ]
     assert aggregate(results)["usage"] == {"total_tokens": 30}
+
+
+def test_projected_table_does_not_credit_a_quote_in_an_omitted_column():
+    source = "<!-- page 1 -->\n| A | B |\n| --- | --- |\n| visible | omitted |\n"
+    case = make_case(evidence=[{"page": 1, "quote": "omitted"}])
+    mapping = EvidenceResolver().resolve(case, source)
+    start = source.index("| visible")
+    metadata = {"provenance": {"horizontal_table_projection": True,
+        "trace_column_range": [0, 0], "column_range": [0, 1],
+        "source_spans": [{"start": start, "end": len(source)}]}}
+    projected = RetrievedPassage(chunk_id="a", score=1, text="| A |\n| --- |\n| visible |",
+                                  heading_path=[], metadata=metadata)
+    result = RetrievalScorer().score(case, mapping, [projected])
+    assert result.evidence_recall_at_k == 0
+    assert result.mrr_at_k == 0
+    included = RetrievedPassage(chunk_id="b", score=1, text="| B |\n| --- |\n| omitted |",
+        heading_path=[], metadata={"provenance": {**metadata["provenance"], "column_range": [1, 2]}})
+    result = RetrievalScorer().score(case, mapping, [projected, included])
+    assert result.evidence_recall_at_k == 1
+    assert result.mrr_at_k == 0.5
+
+
+def test_oversized_projected_cells_keep_original_offsets_and_can_be_exported():
+    from hashlib import sha256
+
+    from packages.modules.ingestion.api.schemas import NormalizedDocumentRequest
+    from tests.ingestion.test_markdown_structure_chunker import _chunk
+
+    row = ["trace", "earlier", "skip", "excluded", "long " * 30, "five", "six", "last"]
+    source = ("<!-- page 1 -->\n| " + " | ".join(f"H{i}" for i in range(8))
+              + " |\n| " + " | ".join("---" for _ in row) + " |\n| " + " | ".join(row) + " |\n")
+    chunks = _chunk(source, hard_max_tokens=25).chunks
+    fragments = [c for c in chunks if c.provenance.get("oversized_table_row_fragment")]
+    assert fragments
+    for chunk in fragments:
+        cells = [cell for cell in chunk.text.splitlines()[-1].split("|") if cell.strip()]
+        assert len(cells) == 1
+        assert source[chunk.start_offset:chunk.end_offset] == cells[0].strip()
+    document = NormalizedDocumentRequest.model_validate({
+        "format": "prepared-chunks-v1", "text": source,
+        "source_hash": sha256(source.encode()).hexdigest(),
+        "prepared_chunks": [{"text": c.text, "start_offset": c.start_offset,
+            "end_offset": c.end_offset, "content_type": "table", "provenance": c.provenance,
+            "title": "table", "summary": "table data", "keywords": ["table", "row", "column"]}
+            for c in chunks]})
+    assert len(document.prepared_chunks) == len(chunks)

@@ -72,7 +72,7 @@ class BenchmarkService:
             if config.expected_source_uri and config.expected_source_uri != record["source_uri"]:
                 raise ValueError("Current indexed source differs from the selected source")
             if Path(dataset.name).name == "Benchmark-Mang-truyen-thong-cong-nghiep.json":
-                parsed = urlsplit(record["source_uri"])
+                parsed = urlsplit(record.get("original_source_uri") or record["source_uri"])
                 if unquote(parsed.netloc + parsed.path).strip("/") != BOOK_NAME:
                     raise ValueError("This benchmark requires the indexed industrial-network book")
             digest = sha256(text.encode()).hexdigest()
@@ -98,7 +98,7 @@ class BenchmarkService:
             if parent["dataset_hash"] != dataset.sha256 or parent["source_hash"] != source_hash:
                 raise ValueError("Parent run has a different dataset or source snapshot")
         development, holdout = development_split(dataset.cases)
-        semantic = self.artifacts.semantic(job, include_source=False) or {}
+        semantic = record.get("preparation") or {}
         run_id = uuid4().hex
         manifest = {
             "run_id": run_id, "dataset_id": dataset.id, "dataset_name": dataset.name,

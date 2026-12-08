@@ -32,15 +32,18 @@ class SearchEnricher:
         path_text = " > ".join(section.heading_path)
         # Context is separate from source text so protected chunks retain their
         # source offsets and provenance while embeddings keep useful framing.
-        search_text = "\n\n".join(
-            part for part in (path_text, chunk.context_prefix, source_text) if part
-        )
+        enrichment = chunk.metadata.get("enrichment") or {}
+        parts = [path_text, chunk.context_prefix]
+        if enrichment.get("summary") and enrichment.get("keywords"):
+            parts.extend(["Tóm tắt: " + enrichment["summary"],
+                          "Từ khóa: " + ", ".join(enrichment["keywords"])])
+        search_text = "\n\n".join([*dict.fromkeys(part for part in parts if part), source_text])
         metadata = {
             **chunk.metadata,
             "section_id": section.id,
             "chunk_id": chunk.id,
             "ordinal": chunk.ordinal,
-            "title": section.title,
+            "title": enrichment.get("title") or section.title,
             "heading_path": list(section.heading_path),
             "parent_section_id": chunk.parent_section_id,
             "parent_section_parent_id": section.parent_id,

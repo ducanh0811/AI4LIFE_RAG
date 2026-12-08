@@ -6,7 +6,7 @@ from math import ceil, isfinite
 
 from packages.modules.benchmark.evidence import normalize_text
 
-METRIC_VERSION = "source-evidence-v1"
+METRIC_VERSION = "source-evidence-v2"
 
 
 @dataclass(frozen=True)
@@ -24,11 +24,46 @@ class RetrievalMetrics:
         return asdict(self)
 
 
+def _projected_cells(text, start, end, provenance):
+    """A projected row covers only its retained columns, not the whole row."""
+    columns = set()
+    for name in ("trace_column_range", "column_range"):
+        bounds = provenance.get(name)
+        if (isinstance(bounds, list) and len(bounds) == 2
+                and all(type(value) is int for value in bounds) and 0 <= bounds[0] <= bounds[1]):
+            columns.update(range(*bounds))
+    result = []
+    cursor = start
+    for line in text[start:end].splitlines(keepends=True):
+        row = line.rstrip("\r\n")
+        low, high = len(row) - len(row.lstrip()), len(row.rstrip())
+        pipes, escaped = [], False
+        for index in range(low, high):
+            character = row[index]
+            if character == "|" and not escaped:
+                pipes.append(index)
+            escaped = character == "\\" and not escaped
+        bounds = [low - 1, *pipes, high]
+        if pipes and pipes[0] == low:
+            bounds.pop(0)
+        if pipes and pipes[-1] == high - 1:
+            bounds.pop()
+        for column, (left, right) in enumerate(zip(bounds, bounds[1:])):
+            if column in columns:
+                result.append((cursor + max(low, left), cursor + min(high, right + 1)))
+        cursor += len(line)
+    return [(a, b) for a, b in result if a < b]
+
+
 def _source_spans(passage, mapped):
     metadata = passage.metadata
     provenance = metadata.get("provenance") or {}
     projected = provenance.get("source_spans")
     spans = []
+    if provenance.get("oversized_table_row_fragment"):
+        start, end = provenance.get("source_start"), provenance.get("source_end")
+        if type(start) is int and type(end) is int and 0 <= start < end <= len(mapped.text):
+            return [(start, end)]
     if isinstance(projected, list) and projected:
         for item in projected:
             if not isinstance(item, dict):
@@ -36,7 +71,8 @@ def _source_spans(passage, mapped):
             start = item.get("start_offset", item.get("start", item.get("source_start")))
             end = item.get("end_offset", item.get("end", item.get("source_end")))
             if type(start) is int and type(end) is int and 0 <= start < end <= len(mapped.text):
-                spans.append((start, end))
+                spans.extend(_projected_cells(mapped.text, start, end, provenance)
+                             if provenance.get("horizontal_table_projection") else [(start, end)])
         return spans
     start, end = metadata.get("start_offset"), metadata.get("end_offset")
     if type(start) is int and type(end) is int and 0 <= start < end <= len(mapped.text):
@@ -127,6 +163,12 @@ def aggregate(case_results) -> dict:
         usage = {key: sum(r["usage"][key] for r in results) for key in keys} or None
     return {
         "metric_version": METRIC_VERSION,
+        "scored_case_ids": {
+            key: sorted(r["case_id"] for r in results if any(
+                isinstance(group, dict) and isinstance(group.get(key), (int, float))
+                and isfinite(group[key]) for group in r.get("metrics", {}).values()))
+            for key in METRICS
+        },
         "counts": {
             "total": len(results),
             "completed": sum(r["state"] == "completed" for r in results),

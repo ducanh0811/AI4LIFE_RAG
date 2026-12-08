@@ -4,10 +4,10 @@ from pydantic import ValidationError
 from packages.modules.ingestion.api.schemas import NormalizedDocumentRequest
 
 
-def test_text_is_the_complete_public_document_contract():
+def test_plain_text_document_contract_remains_supported():
     request = NormalizedDocumentRequest.model_validate({"text": "# Catalog"})
-    assert request.model_dump() == {"text": "# Catalog"}
-    assert set(request.model_json_schema()["properties"]) == {"text"}
+    assert request.model_dump(exclude_unset=True) == {"text": "# Catalog"}
+    assert request.prepared_chunks is None
 
 
 @pytest.mark.parametrize("text", ["", " \n", None, 12])

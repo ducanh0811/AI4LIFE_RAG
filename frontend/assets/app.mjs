@@ -156,10 +156,6 @@ async function loadJob(id) {
     const fields = [['Chunks',job.chunk_count],['Qdrant points',job.qdrant_point_count],['Graph nodes',job.graph_node_count],['Graph relationships',job.graph_relationship_count]];
     $('#job-detail').className = '';
     $('#job-detail').innerHTML = `<div class="divider"></div>${badge(job.state)}<p class="trace-id">${e(id)}</p><p class="muted">${e(job.source_uri)}<br>Lần xử lý: ${n(job.attempt_count)}</p><div class="counts">${fields.map(([label,value]) => `<div>${label}<b>${n(value)}</b></div>`).join('')}</div>${(job.steps || []).map(step => `<div class="step"><div class="step-title"><span>${e(step.name)} · ${e(step.status)}</span><span>${ms(step.duration_ms)}</span></div></div>`).join('')}${job.last_error ? `<p class="error muted">${e(job.failure_stage)}: ${e(job.last_error)}</p>` : ''}`;
-    if(job.semantic_progress){
-      const progress=document.createElement('pre');progress.className='semantic-progress';
-      progress.textContent=JSON.stringify(job.semantic_progress,null,2);$('#job-detail').append(progress);
-    }
   } catch (error) {jobPending = false; $('#job-detail').className = 'empty small error'; $('#job-detail').textContent = error.message;}
   finally {
     jobLoading = false;
@@ -172,7 +168,7 @@ setInterval(() => {if (currentJob && jobPending && $('#job-auto').checked && !do
 $('#ingest-form').addEventListener('submit', async event => {
   event.preventDefault(); const button = event.submitter; button.disabled = true;
   try {
-    const data = await api('/v1/documents/ingestion-jobs', post({source_uri:$('#source-uri').value.trim(), processing_profile:$('#processing-profile').value}));
+    const data = await api('/v1/documents/ingestion-jobs', post({source_uri:$('#source-uri').value.trim()}));
     const id = data.ingestion_job_id;
     $('#ingest-result').textContent = id ? `Đã tạo job: ${id}` : 'Đã gửi yêu cầu. Kiểm tra response qua API docs để lấy job ID.';
     if (id) {$('#job-id').value = id; loadJob(id);}

@@ -79,7 +79,10 @@ class DatasetRepository:
             try:
                 if path.stat().st_size > MAX_BYTES:
                     raise ValueError("Benchmark exceeds 10 MiB")
-                dataset = self.import_cases(name, json.loads(path.read_text(encoding="utf-8-sig")))
+                payload = json.loads(path.read_text(encoding="utf-8-sig"))
+                if isinstance(payload, dict) and payload.get("format") == "prepared-chunks-v1":
+                    continue
+                dataset = self.import_cases(name, payload)
             except (ValueError, TypeError, UnicodeDecodeError) as error:
                 entries.append({"id": None, "name": name, "case_count": None,
                                 "valid": False, "error": str(error)[:600]})

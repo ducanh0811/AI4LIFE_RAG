@@ -45,6 +45,15 @@ class IngestionArtifacts:
         self._write(path, {"text": text})
         return text
 
+    def input_document(self, job, payload=None):
+        """Freeze prepared input too, so retry never drops its chunk boundaries."""
+        path = self._job(job, "input")
+        existing = self._read(path)
+        if existing is not None or payload is None:
+            return existing
+        self._write(path, payload)
+        return payload
+
     def result(self, job):
         return self._read(self._job(job, "result"))
 

@@ -16,7 +16,13 @@ export function initIngestion({api, post, notice}) {
       const data = await api(`/v1/documents/source?source_uri=${encodeURIComponent(uri)}`, {signal:AbortSignal.timeout(15000)});
       if (ticket !== selection) return;
       $('#source-preview').textContent = data.text;
-      $('#source-name').textContent = data.name;
+      $('#source-name').textContent = data.format === 'prepared-chunks-v1'
+        ? `${data.name} · ${data.chunk_count} chunks đã chuẩn bị · giữ nguyên ranh giới khi index`
+        : data.name;
+      $('#start-ingestion').textContent = data.format === 'prepared-chunks-v1' ? 'Embedding & index chunks' : 'Run ingestion';
+      if(data.chunks_preview) $('#source-preview').textContent=data.chunks_preview.map((c,i)=>
+        `Chunk ${i+1}: ${c.title}\nSummary: ${c.summary}\nKeywords: ${c.keywords.join(', ')}\n\n${c.text}`
+      ).join('\n\n────────────────\n\n');
     } catch (error) {
       if (ticket === selection) {
         $('#source-preview').textContent = `Không thể xem file. ${error.message}`;
@@ -103,8 +109,8 @@ export function initIngestion({api, post, notice}) {
     loading = true;
     try {
       const snapshot = await api(`/v1/documents/ingestion-jobs/${encodeURIComponent(id)}/source`);
-      $('#semantic-source-panel').hidden = !snapshot.semantic?.numbered_text;
-      $('#semantic-numbered').textContent = snapshot.semantic?.numbered_text || '';
+      $('#semantic-source-panel').hidden = !snapshot.preparation?.numbered_text;
+      $('#semantic-numbered').textContent = snapshot.preparation?.numbered_text || '';
       if (snapshot.phase === 'source') return;
       const result = await page(id);
       loadedPhase = snapshot.phase || 'indexed';

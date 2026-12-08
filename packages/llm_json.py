@@ -145,9 +145,16 @@ class JsonLLMClient:
                 usage_complete = self._usage_complete = False
                 if attempt == 2:
                     raise
-            except StructuredOutputError:
+            except StructuredOutputError as error:
                 if attempt == 2:
                     raise
+                reason = error.__cause__
+                details = (reason.errors(include_input=False, include_context=False)
+                           if hasattr(reason, "errors") else str(reason))
+                prepared = [*prepared, {"role": "user", "content": (
+                    "Previous output failed validation: " + json.dumps(details, ensure_ascii=False)[:1600]
+                    + ". Correct this error and return only concise JSON matching the same schema and source IDs."
+                )}]
             if self.retry_delay:
                 await asyncio.sleep(self.retry_delay)
         raise AssertionError("unreachable retry state")

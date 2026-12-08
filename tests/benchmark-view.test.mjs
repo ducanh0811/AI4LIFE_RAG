@@ -15,10 +15,11 @@ test('rows and full context detail escape dataset and model HTML',()=>{
   assert.match(html,/Rank 1/); assert.match(html,/Actual supplied context/);assert.match(html,/&lt;gold&gt;/);
 });
 test('compare requires matching corpus, dataset, selected cases and metric version',()=>{
-  const a={dataset_hash:'d',source_hash:'s',selected_case_ids:['1','2'],metric_version:'m',config:{retrieval:{top_k:8}}};
+  const a={dataset_hash:'d',source_hash:'s',selected_case_ids:['1','2'],metric_version:'m',state:'completed',progress:{done:2,total:2,failed:0},summary:{scored_case_ids:{mrr_at_k:['1','2']}},config:{retrieval:{top_k:8}}};
   assert.equal(compareRuns(a,{...a,config:{retrieval:{top_k:4}}}).compatible,true);
   assert.ok(compareRuns(a,{...a,config:{retrieval:{top_k:4}}}).differences.length);
   for(const change of [{source_hash:'x'},{dataset_hash:'x'},{selected_case_ids:['1']},{metric_version:'x'}]) assert.equal(compareRuns(a,{...a,...change}).compatible,false);
+  for(const change of [{state:'cancelled'},{state:'invalidated'},{progress:{done:1,total:2,failed:0}},{summary:{scored_case_ids:{mrr_at_k:['1']}}}]) assert.equal(compareRuns(a,{...a,...change}).compatible,false);
 });
 test('upload parsing validates array, malformed JSON and size before posting',()=>{
   assert.throws(()=>parseDataset('{'),/JSON/);assert.throws(()=>parseDataset('{}'),/mảng/);

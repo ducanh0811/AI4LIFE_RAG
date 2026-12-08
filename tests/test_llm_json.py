@@ -160,3 +160,37 @@ async def test_usage_reports_only_fields_known_for_every_attempt():
         assert result.usage == client.usage == {"total_tokens": 10}
     finally:
         await client.close()
+async def test_retry_supplies_validation_feedback_to_repair_invalid_metadata():
+    import json
+
+    import httpx
+
+    from packages.llm_json import JsonLLMClient, JsonLLMConfig
+
+    bodies = []
+
+    def provider(request):
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, json={"choices": [{"message": {"content": '{"value":1}'},
+            "finish_reason": "stop"}]})
+
+    from pydantic import BaseModel
+
+    class Output(BaseModel):
+        value: int
+
+    attempts = []
+
+    def validate(value):
+        attempts.append(value)
+        if len(attempts) == 1:
+            raise ValueError("title must have at most 12 words")
+
+    client = JsonLLMClient(JsonLLMConfig("https://fixture/v1", "", "fixture", 30, 4096),
+                           transport=httpx.MockTransport(provider), retry_delay=0)
+    try:
+        await client.complete_json(messages=[{"role": "user", "content": "Generate metadata"}],
+                                   schema=Output, validator=validate)
+        assert "12 words" in bodies[1]["messages"][-1]["content"]
+    finally:
+        await client.close()

@@ -292,54 +292,49 @@ The **Neo4j Graph** tab displays stored Document/Chunk nodes and NEXT/CONTAINS
 relationships, with relationship filters, chunk search, pagination and property
 inspection. Leave Job ID blank to follow the current indexed file.
 
-## Book semantic sectioning and benchmark
+## Prepared book chunks and benchmark
 
-For `data/Mang-truyen-thong-cong-nghiep.md`, choose **Auto** or
-**Industrial networks · LLM semantic** in Ingestion. The book profile numbers
-source sentences, asks the LLM for contiguous semantic sections, creates bounded
-chunks and generates a short title, 1–2 sentence summary and 3–7 keywords per
-chunk. Source text and Unicode offsets remain immutable. Dense and BM25 indexing
-use the same enriched `search_text`. Default processing keeps the existing
-structural/heading pipeline. The explicit book profile rejects other source files.
+The book is prepared outside the application. The ingestion worker does not call
+an LLM to split or enrich it.
 
-Ingestion's inspector shows numbered sentences, section/chunk metadata, original
-source, indexed search text and before/after token counts. Artifacts and validated
-LLM cache live inside `ARTIFACTS_DIR`; API and worker must share this directory.
-`INGESTION_LLM_*` inherits `LLM_*` unless overridden;
-`BOOK_ENRICHMENT_ENABLED=false` provides the boundary-only ablation. A preparation
-configuration change requires a new ingestion job.
+1. Run python -m scripts.prepare_book --env-file .env.runtime from the repo root
+   (or use .env with working LLM_* settings). This numbers source sentences,
+   uses LLM semantic sectioning and creates final chunks with title, a short
+   summary and 3–7 keywords. Validated calls are cached under
+   artifacts/book-preparation/cache, so rerunning resumes without repeating them.
+2. Review data/Mang-truyen-thong-cong-nghiep.chunks.json. The original Markdown
+   is unchanged. The file includes the original text/hash, explicit chunk offsets,
+   sentence/page metadata, summaries, keywords and numbered source text.
+3. In **Ingestion**, refresh files, select the .chunks.json and click
+   **Embedding & index chunks**. Existing ingestion preserves those boundaries,
+   combines source text + summary + keywords + context for both dense and BM25
+   indexing, and stores the summaries/keywords in the payload. It does not split
+   or generate metadata again. Ordinary Markdown still uses the existing pipeline.
+4. Inspect source/search text and metadata, then use **Benchmark** to select the
+   question dataset and run retrieval or QA. Its optional semantic judge and
+   history/export remain inside the same application.
 
-Open **Benchmark**, choose `Benchmark-Mang-truyen-thong-cong-nghiep.json` or upload
-a JSON array (up to 10 MiB / 1,000 cases), and select retrieval or QA. Leave Case
-IDs and filters blank to run the whole dataset, or enter one ID such as `A001`.
-Top K controls returned chunks; Top N controls candidate count. QA uses the same
-stateless chat path and captures the exact context supplied to the answer model.
-Optional LLM judge adds correctness/faithfulness with per-fact reasons and actual
-source references. Gold answers never enter the generation prompt.
+The portable format is prepared-chunks-v1; input is bounded to 10 MiB. Invalid
+checksums, offsets, empty chunks or missing summaries/keywords are rejected before
+index writes. The full prepared input is frozen with each ingestion job so a retry
+cannot accidentally fall back to splitting the source again. Source citations refer
+back to the original Markdown URI. The preparation script never connects to Redis,
+Celery, Qdrant or Neo4j. No separate book ingestion service is needed.
 
-Runs execute in Celery, survive browser reload, and retain immutable dataset,
-source and configuration snapshots. Use **Hủy run** to finish current cases and
-stop starting new ones. **Phục hồi run** appears only when an active run has no
-live worker lease; completed cases are skipped on recovery. **Chạy lại câu lỗi**
-creates a child run. Reindexing the source during evaluation invalidates the run.
-Only one benchmark can be active in a namespace. History, case detail and
-JSON/CSV exports come from the server; browser storage keeps only the selected ID.
+LLM_* configures the offline script; --max-tokens defaults to 8192. Its tokenizer
+must match EMBEDDING_MODEL; the existing Docker image also includes the script and
+cached tokenizer. API and worker continue sharing their existing data/artifact
+volumes. Removed settings BOOK_ENRICHMENT_ENABLED and INGESTION_LLM_* no longer
+select worker behavior.
 
-Evidence recall and MRR use mapped source quotes. Page hit, lexical key-fact
-coverage and citation-reference validity are labelled proxies. Unmapped/image
-evidence does not silently become recall zero; missing judge/provider usage is
-shown as unscored/unknown. Every aggregate exposes a scored denominator. Compare
-runs only with identical dataset/source hashes, selected cases and metric version;
-the UI lists configuration differences. Table search/filters apply to its current
-page, while exports contain the server's full snapshot.
+Benchmark runs use the existing app/worker and keep their own immutable snapshots.
+Evidence recall/MRR use mapped source quotes; page hit and lexical fact coverage
+are proxies. Missing judge scores remain unscored. Export/compare are in the tab;
+comparison requires complete successful runs and matching dataset/source/cases,
+metric version and scored case sets. Table filters
+apply to the current result page. See /docs for API contracts.
 
-`BENCHMARK_CONCURRENCY` defaults to 1 (request maximum 4), with a 300-second
-per-case timeout, 600-second lease and 30-second heartbeat. `BENCHMARK_JUDGE_*`
-inherits `LLM_*`. API/worker need the same code/configuration, Redis and artifact
-volume. A worker whose recorded models/code differ invalidates a frozen run.
-The benchmark API is under `/v1/benchmarks`; see `/docs` for request contracts.
-
-Run offline checks with `node --test tests/*.test.mjs` and `uv run pytest -q`.
-Live Redis lifecycle tests additionally require `BENCHMARK_TEST_REDIS_URL` and
-use isolated per-test namespaces. Runtime evaluation results are recorded in
-`docs/benchmark-validation.md`; unit tests alone do not establish book quality.
+Run python -m pytest -q, python -m ruff check packages scripts/prepare_book.py tests
+and node --test tests/*.test.mjs. Previous evaluation notes in
+docs/benchmark-validation.md are historical; automatic full-book ablation was
+stopped when the workflow was simplified on 2026-12-08.

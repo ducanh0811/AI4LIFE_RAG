@@ -8,8 +8,6 @@ from dataclasses import dataclass
 import httpx
 from celery import Task
 
-from packages.config import Settings as ApplicationSettings
-from packages.llm_json import JsonLLMClient
 from packages.logging import get_logger
 from packages.modules.ingestion.core.celery_app import celery_app
 from packages.modules.ingestion.core.config import get_settings
@@ -36,7 +34,6 @@ from packages.modules.ingestion.services.indexing.job_processor import (
     IngestionJobCommand,
     IngestionJobProcessor,
 )
-from packages.modules.ingestion.services.semantic_preparation import BookPreparation
 
 logger = get_logger(__name__)
 
@@ -82,13 +79,6 @@ def _build_processor(
             bundle_builder=IndexingBundleBuilder(embedding_batcher=embedding_batcher),
             operation_store=operation_store,
             artifacts=IngestionArtifacts(settings.artifacts_dir),
-            settings=settings,
-            book_preparer=BookPreparation(
-                settings=settings,
-                client=JsonLLMClient(settings.json_llm_config(ApplicationSettings())),
-                artifacts=IngestionArtifacts(settings.artifacts_dir),
-                token_counter=token_counter,
-            ),
         ),
         dense_encoder,
         graph_writer,
@@ -130,7 +120,6 @@ async def _run_task_lifecycle(
     """Keep every async adapter operation for one Celery task on one event loop."""
     settings = get_settings()
     dense_encoder: ModelDenseEncoder | None = None
-    processor: IngestionJobProcessor | None = None
     graph_writer: Neo4jGraphAdapter | None = None
     vector_writer: QdrantVectorAdapter | None = None
     operation_store = RedisIndexingOperationStore.from_settings(settings)
@@ -168,11 +157,6 @@ async def _run_task_lifecycle(
         )
         return _TaskLifecycleOutcome(error=exc, operation=operation)
     finally:
-        if processor is not None and getattr(processor, "close", None) is not None:
-            try:
-                await processor.close()
-            except Exception as close_error:
-                logger.warning("ingestion.semantic_client_close.failed", error_type=type(close_error).__name__)
         _close_adapter(dense_encoder, "dense_encoder")
         _close_adapter(graph_writer, "graph_writer")
         await _close_operation_store(operation_store, command.ingestion_job_id)

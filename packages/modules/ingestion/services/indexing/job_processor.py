@@ -9,7 +9,6 @@ from typing import Protocol
 
 from packages.logging import get_logger
 from packages.modules.ingestion.api.schemas import NormalizedDocumentRequest
-from packages.modules.ingestion.core.config import Settings, get_settings
 from packages.modules.ingestion.core.ingestion_logging import (
     IngestionLogContext,
     IngestionStageLogger,
@@ -20,11 +19,7 @@ from packages.modules.ingestion.domain.indexing_operations import (
     IndexingStageState,
     StepRecord,
 )
-from packages.modules.ingestion.integrations.storage import resolve_source_path
-from packages.modules.ingestion.services.chunking.book_source import (
-    BOOK_PROFILE,
-    resolve_processing_profile,
-)
+from packages.modules.ingestion.services.chunking.prepared import load_prepared_chunks
 from packages.modules.ingestion.services.chunking.router import ChunkingRouter
 from packages.modules.ingestion.services.encoding.dense import DenseEncoder
 from packages.modules.ingestion.services.indexing.bundle_builder import IndexingBundleBuilder
@@ -62,7 +57,6 @@ class IngestionJobCommand:
     ingestion_job_id: str
     source_uri: str
     attempt: int = 0
-    processing_profile: str = "auto"
 
     @classmethod
     def from_payload(cls, payload: dict[str, object]) -> IngestionJobCommand:
@@ -74,14 +68,10 @@ class IngestionJobCommand:
         attempt = payload.get("attempt", 0)
         if type(attempt) is not int or attempt < 0:
             raise ValueError("ingestion attempt must be a non-negative integer")
-        profile = payload.get("processing_profile", "auto")
-        if not isinstance(profile, str) or profile not in {"auto", "default", BOOK_PROFILE}:
-            raise ValueError("Invalid processing profile")
         return cls(
             ingestion_job_id=payload["ingestion_job_id"],
             source_uri=payload["source_uri"],
             attempt=attempt,
-            processing_profile=profile,
         )
 
     def as_payload(self) -> dict[str, object]:
@@ -89,7 +79,6 @@ class IngestionJobCommand:
             "ingestion_job_id": self.ingestion_job_id,
             "source_uri": self.source_uri,
             "attempt": self.attempt,
-            **({"processing_profile": self.processing_profile} if self.processing_profile != "auto" else {}),
         }
 
 
@@ -128,13 +117,9 @@ class IngestionJobProcessor:
         operation_store: IndexingOperationStore,
         stage_logger: IngestionStageLogger | None = None,
         artifacts=None,
-        book_preparer=None,
-        settings: Settings | None = None,
     ) -> None:
         self._reader = reader
         self._artifacts = artifacts
-        self._book_preparer = book_preparer
-        self._settings = settings or get_settings()
         self._dense_encoder = dense_encoder
         self._vector_writer = vector_writer
         self._graph_writer = graph_writer
@@ -186,11 +171,19 @@ class IngestionJobProcessor:
         mutating = False
         try:
             saved = self._artifacts.snapshot(command.ingestion_job_id) if self._artifacts else None
-            if saved is None:
+            frozen = self._artifacts.input_document(command.ingestion_job_id) if self._artifacts else None
+            if frozen is not None:
+                document = NormalizedDocumentRequest.model_validate(frozen)
+                if saved is None:
+                    self._artifacts.snapshot(command.ingestion_job_id, document.text)
+            elif saved is None:
                 document = await self._reader.read(command.source_uri)
                 if self._artifacts:
+                    self._artifacts.input_document(command.ingestion_job_id, document.model_dump(mode="json"))
                     self._artifacts.snapshot(command.ingestion_job_id, document.text)
             else:
+                if command.source_uri.lower().endswith(".chunks.json"):
+                    raise ValueError("Frozen prepared input is missing; submit a new ingestion job")
                 document = NormalizedDocumentRequest(text=saved)
             await self._stage_logger.stage_completed(
                 stage,
@@ -201,26 +194,19 @@ class IngestionJobProcessor:
             stage = "chunking"
             stage_started_at = await self._stage_logger.stage_started(stage, context)
             normalized_text = self._normalized_text(document, command)
-            profile = resolve_processing_profile(
-                resolve_source_path(command.source_uri, self._settings.data_dir),
-                command.processing_profile, data_root=self._settings.data_dir,
-            )
             preparation_metadata = {
-                "processing_profile": profile,
+                "processing_profile": "prepared_chunks" if document.prepared_chunks else "default",
                 "source_hash": sha256(document.text.encode()).hexdigest(),
-                "enrichment_enabled": profile == BOOK_PROFILE and self._settings.book_enrichment_enabled,
+                "enrichment_enabled": bool(document.prepared_chunks),
+                "original_source_uri": document.original_source_uri,
+                "preparation": document.preparation,
             }
             normalized_text = replace(normalized_text, metadata={
-                **normalized_text.metadata, **preparation_metadata,
+                **normalized_text.metadata,
+                **{key: value for key, value in preparation_metadata.items() if key != "preparation"},
             })
-            prepared = None
-            if profile == BOOK_PROFILE:
-                if self._book_preparer is None:
-                    raise ValueError("Book LLM preparation must be configured for this processing profile")
-                prepared = await self._book_preparer.prepare(normalized_text)
-                chunking_result = prepared.chunking
-            else:
-                chunking_result = self._chunking_router.chunk(normalized_text)
+            chunking_result = (load_prepared_chunks(document, normalized_text)
+                               if document.prepared_chunks else self._chunking_router.chunk(normalized_text))
             analysis = chunking_result.analysis
             markdown_total_tokens = analysis.profile.total_tokens if analysis else None
             await self._stage_logger.stage_completed(
@@ -255,7 +241,7 @@ class IngestionJobProcessor:
 
             stage = "search_enrichment"
             stage_started_at = await self._stage_logger.stage_started(stage, context)
-            search_documents = prepared.search_documents if prepared else self._search_enricher.enrich(
+            search_documents = self._search_enricher.enrich(
                 section_tree, source_snapshot=document.text
             )
             if self._artifacts:
@@ -420,10 +406,6 @@ class IngestionJobProcessor:
             graph_relationship_count=len(projection.relationships),
         )
 
-    async def close(self):
-        if self._book_preparer is not None:
-            await self._book_preparer.close()
-
     @staticmethod
     def _normalized_text(
         document: NormalizedDocumentRequest, command: IngestionJobCommand
@@ -431,7 +413,7 @@ class IngestionJobProcessor:
         return NormalizedText(
             text=document.text,
             metadata={
-                "source_uri": command.source_uri,
+                "source_uri": document.original_source_uri or command.source_uri,
                 "ingestion_job_id": command.ingestion_job_id,
             },
         )

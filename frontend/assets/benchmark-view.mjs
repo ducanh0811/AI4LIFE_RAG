@@ -42,6 +42,10 @@ export function compareRuns(left,right){
   const selected=r=>JSON.stringify([...(r.selected_case_ids||[])].sort());
   const reasons=['dataset_hash','source_hash','metric_version'].filter(k=>left[k]!==right[k]);
   if(selected(left)!==selected(right))reasons.push('selected_case_ids');
+  const complete=r=>r.state==='completed'&&r.progress?.done===r.selected_case_ids?.length&&r.progress?.total===r.selected_case_ids?.length&&!r.progress?.failed;
+  if(!complete(left)||!complete(right))reasons.push('incomplete_or_invalidated_run');
+  const scored=r=>r.summary?.scored_case_ids;
+  if(!scored(left)||!scored(right)||JSON.stringify(scored(left))!==JSON.stringify(scored(right)))reasons.push('scored_case_ids');
   const flatten=(v,path='',result={})=>{for(const [k,x]of Object.entries(v||{})){const p=path?`${path}.${k}`:k;if(x&&typeof x==='object'&&!Array.isArray(x))flatten(x,p,result);else result[p]=x;}return result;};
   const a=flatten({config:left.config,profile:left.processing_profile,enrichment:left.enrichment_enabled,answer_model:left.answer_model,judge_model:left.judge_model}),b=flatten({config:right.config,profile:right.processing_profile,enrichment:right.enrichment_enabled,answer_model:right.answer_model,judge_model:right.judge_model});
   const differences=[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k])).map(key=>({key,left:a[key],right:b[key]}));

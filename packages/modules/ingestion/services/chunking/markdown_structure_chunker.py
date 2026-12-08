@@ -53,6 +53,7 @@ class _Piece:
     start_offset: int
     end_offset: int
     provenance: dict[str, object]
+    cell_source_starts: tuple[int, ...] | None = None
 
 
 class _SpecializedSplitFallback(Exception):
@@ -137,6 +138,8 @@ class _TableRowFragmenter:
             search_from = cell_start + len(cell)
         if cell_start < 0:
             raise _SpecializedSplitFallback("table_schema_unrepresentable")
+        if row.cell_source_starts is not None:
+            cell_start = row.cell_source_starts[column_index] - row.start_offset
         values: list[tuple[str, int, int]] = []
         current: list[str] = []
         current_start: int | None = None
@@ -725,6 +728,14 @@ class MarkdownStructureChunker:
                 # schema.  Keep the row-major traversal and reuse the existing
                 # non-truncating row fallback for that projection.
                 row = layout.rows[cursor]
+                original_starts = []
+                search_from = 0
+                for cell in row.cells:
+                    cell_start = row.piece.text.find(cell, search_from)
+                    if cell_start < 0:
+                        raise _SpecializedSplitFallback("table_schema_unrepresentable")
+                    original_starts.append(row.piece.start_offset + cell_start)
+                    search_from = cell_start + len(cell)
                 for partition_index, data_columns in enumerate(column_groups):
                     columns = (*trace_columns, *data_columns)
                     header = self._render_projection(layout, columns=columns, rows=()).strip()
@@ -732,6 +743,7 @@ class MarkdownStructureChunker:
                         text=self._render_table_line(tuple(row.cells[index] for index in columns)),
                         start_offset=row.piece.start_offset,
                         end_offset=row.piece.end_offset,
+                        cell_source_starts=tuple(original_starts[index] for index in columns),
                         provenance=self._horizontal_provenance(
                             layout,
                             rows=(row,),

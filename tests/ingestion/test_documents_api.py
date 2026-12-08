@@ -76,33 +76,6 @@ def test_one_markdown_source_is_accepted_with_202():
     assert response.json()["ingestion_job_id"]
 
 
-def test_explicit_default_processing_profile_is_persisted_in_task_payload():
-    dispatcher = _dispatcher()
-    _override(dispatcher)
-    try:
-        response = TestClient(app).post(ENDPOINT, json={
-            "source_uri": "local://book.md", "processing_profile": "default",
-        })
-        assert response.status_code == 202
-        task = dispatcher._task_queue.enqueued[0]
-        assert task["payload"]["processing_profile"] == "default"
-    finally:
-        app.dependency_overrides.clear()
-
-
-def test_book_profile_rejects_different_source_before_enqueue():
-    dispatcher = _dispatcher()
-    _override(dispatcher)
-    try:
-        response = TestClient(app).post(ENDPOINT, json={
-            "source_uri": "local://different.md", "processing_profile": "industrial_networks_llm_v1",
-        })
-        assert response.status_code == 422
-        assert dispatcher._task_queue.enqueued == []
-    finally:
-        app.dependency_overrides.clear()
-
-
 def test_the_removed_restore_contract_is_rejected():
     _override(_dispatcher())
     try:
@@ -179,7 +152,6 @@ def test_a_known_job_reports_its_durable_progress(monkeypatch):
         "graph_node_count": None,
         "graph_relationship_count": None,
         "steps": [],
-        "semantic_progress": None,
     }
 
 
