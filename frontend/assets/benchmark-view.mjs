@@ -27,11 +27,12 @@ export function buildRunConfig(f){
     ...(f.expected_source_uri?{expected_source_uri:f.expected_source_uri}:{})};
 }
 export function renderBenchmarkSummary(summary={},progress={}){
-  const cards=Object.entries(metricLabels).map(([key,label])=>{const m=summary.metrics?.[key];return `<div class="bm-metric"><span>${e(label)}</span><strong>${pct(m?.mean)}</strong><small>${m?.scored??0} câu đã chấm</small></div>`;}).join('');
+  const primary=new Set(['evidence_recall_at_k','mrr_at_k','correctness','faithfulness']);
+  const cards=advanced=>Object.entries(metricLabels).filter(([key])=>primary.has(key)!==advanced).map(([key,label])=>{const m=summary.metrics?.[key];return `<div class="bm-metric"><span>${e(label)}</span><strong>${pct(m?.mean)}</strong><small>${m?.scored??0} câu đã chấm</small></div>`;}).join('');
   const p=progress.total?Math.min(100,(progress.done||0)/progress.total*100):0;
-  return `<p><b>${progress.done||0}/${progress.total||0}</b> câu đã lưu · ${progress.failed||0} lỗi</p><progress value="${p}" max="100" aria-label="Benchmark progress"></progress><div class="bm-metrics">${cards}</div>
+  return `<p><b>${progress.done||0}/${progress.total||0}</b> câu đã lưu · ${progress.failed||0} lỗi</p><progress value="${p}" max="100" aria-label="Benchmark progress"></progress><div class="bm-metrics">${cards(false)}</div><details><summary>Chỉ số bổ sung và cách tính</summary><div class="bm-metrics">${cards(true)}</div>
     <p class="muted fine">Recall chỉ tính trích dẫn ánh xạ được vào nguồn. Page hit là proxy; câu cần hình hoặc chưa ánh xạ không tự nhận điểm 0. Điểm QA ngữ nghĩa cần bật judge.</p>
-    <p class="muted">Latency p50 ${duration(summary.latency_ms?.p50)} · p95 ${duration(summary.latency_ms?.p95)} (${summary.latency_ms?.sample_count??0} mẫu) · LLM tokens ${summary.usage?.total_tokens??'Chưa có usage đầy đủ'}</p>`;
+    </details><p class="muted">Latency p50 ${duration(summary.latency_ms?.p50)} · p95 ${duration(summary.latency_ms?.p95)} (${summary.latency_ms?.sample_count??0} mẫu) · LLM tokens ${summary.usage?.total_tokens??'Chưa có usage đầy đủ'}</p>`;
 }
 export function renderCaseRows(cases){return cases.map(c=>`<tr><td><button class="text-button" data-case="${e(c.case_key||c.case_id)}">${e(c.case_id)}</button></td><td class="bm-question">${e(c.question)}</td><td>${e(c.state)}</td><td>${e(c.difficulty)} · ${e(c.type)}${c.needs_image?' · hình':''} · ${e(c.hops)} hops</td><td>${pct(c.metrics?.retrieval?.evidence_recall_at_k)}</td><td>${pct(c.metrics?.qa?.correctness)}</td><td>${e(c.error?.stage||'')}</td></tr>`).join('');}
 export function renderCaseDetail(c){return `<h3>${e(c.case_id)} · ${e(c.state)}</h3>${dump(c.question)}<div class="two-column"><section><h4>Đáp án chuẩn / gold</h4>${dump(c.gold)}</section><section><h4>Câu trả lời thực tế</h4>${dump(c.answer)}</section></div>

@@ -7,7 +7,6 @@ from bisect import bisect_right
 from collections.abc import Sequence
 from dataclasses import dataclass
 from hashlib import sha256
-from pathlib import Path
 
 from packages.modules.ingestion.domain.chunking import NormalizedText
 from packages.modules.ingestion.domain.semantic import BookSourceMap, SourceHeading, SourceUnit
@@ -44,18 +43,6 @@ def validate_short_summary(value: str) -> str:
     if not 1 <= len(parsed.units) <= 2 or any(unit.kind != "prose" for unit in parsed.units):
         raise ValueError("summary must be 1-2 plain sentences")
     return value.strip()
-
-
-def resolve_processing_profile(
-    source_path: Path, requested: str, *, data_root: Path | None = None
-) -> str:
-    if requested not in {"auto", "default", BOOK_PROFILE}:
-        raise ValueError("Unknown processing profile")
-    root = data_root if data_root is not None else Path(__file__).resolve().parents[5] / "data"
-    is_book = source_path.resolve() == (root / BOOK_NAME).resolve()
-    if requested == BOOK_PROFILE and not is_book:
-        raise ValueError(f"{BOOK_PROFILE} is only available for {BOOK_NAME} in data root")
-    return BOOK_PROFILE if is_book and requested != "default" else "default"
 
 
 def book_heading_levels(

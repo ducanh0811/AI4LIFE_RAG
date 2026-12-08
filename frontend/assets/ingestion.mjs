@@ -15,11 +15,11 @@ export function initIngestion({api, post, notice}) {
     try {
       const data = await api(`/v1/documents/source?source_uri=${encodeURIComponent(uri)}`, {signal:AbortSignal.timeout(15000)});
       if (ticket !== selection) return;
-      $('#source-preview').textContent = data.text;
+      $('#source-preview').textContent = data.text.length>3000 ? data.text.slice(0,3000)+'\n\n… Xem trước 3.000 ký tự đầu.' : data.text;
       $('#source-name').textContent = data.format === 'prepared-chunks-v1'
         ? `${data.name} · ${data.chunk_count} chunks đã chuẩn bị · giữ nguyên ranh giới khi index`
-        : data.name;
-      $('#start-ingestion').textContent = data.format === 'prepared-chunks-v1' ? 'Embedding & index chunks' : 'Run ingestion';
+        : `${data.name} · Markdown gốc · dùng chunking hiện có`;
+      $('#start-ingestion').textContent = data.format === 'prepared-chunks-v1' ? 'Embedding & index chunks' : 'Chia chunks & index Markdown';
       if(data.chunks_preview) $('#source-preview').textContent=data.chunks_preview.map((c,i)=>
         `Chunk ${i+1}: ${c.title}\nSummary: ${c.summary}\nKeywords: ${c.keywords.join(', ')}\n\n${c.text}`
       ).join('\n\n────────────────\n\n');
@@ -50,11 +50,11 @@ export function initIngestion({api, post, notice}) {
       if (data.sources.some(item => item.source_uri === previous)) select.value = previous;
       $('#start-ingestion').disabled = data.sources.length === 0;
       if (data.sources.length) await preview();
-      else $('#source-preview').textContent = 'Chưa có Markdown trong data/. Thêm file .md rồi bấm Làm mới danh sách.';
+      else $('#source-preview').textContent = 'Chưa có dữ liệu. Thêm file .md hoặc .chunks.json vào data/ rồi làm mới danh sách.';
     } catch (error) {
       select.replaceChildren();
       $('#source-name').textContent = 'File list unavailable';
-      $('#source-preview').textContent = `Không thể tải danh sách Markdown. ${error.message}\nBấm Refresh files để thử lại.`;
+      $('#source-preview').textContent = `Không thể tải danh sách file. ${error.message}\nBấm Refresh files để thử lại.`;
       notice(error.message);
     } finally {
       catalogLoading = false;
@@ -71,7 +71,7 @@ export function initIngestion({api, post, notice}) {
       const button = document.createElement('button');
       button.className = 'chunk-card';
       button.type = 'button';
-      button.innerHTML = `<span class="eyebrow">#${e(chunk.ordinal)} · ${e(chunk.metadata.content_type || 'prose')} · ${n(chunk.token_count)} tokens</span><b>${e((chunk.heading_path || []).join(' › ') || 'Không có heading')}</b><small>${e(chunk.metadata.chunking_strategy || '—')}</small><span class="chunk-excerpt"></span>`;
+      button.innerHTML = `<span class="eyebrow">#${e(chunk.ordinal+1)} · ${e(chunk.metadata.content_type || 'prose')}${chunk.metadata.pages?.length?` · Trang ${e(chunk.metadata.pages.join(', '))}`:''}</span><b>${e(chunk.metadata.title || (chunk.heading_path || []).join(' › ') || 'Nội dung')}</b><span class="chunk-excerpt"></span>`;
       button.querySelector('.chunk-excerpt').textContent = chunk.text.slice(0,240);
       button.addEventListener('click', () => choose(chunk));
       return button;
@@ -83,7 +83,7 @@ export function initIngestion({api, post, notice}) {
 
   function choose(chunk) {
     activeChunk = chunk;
-    $('#chunk-title').textContent = `Chunk #${chunk.ordinal} · ${chunk.chunk_id.slice(0,12)}`;
+    $('#chunk-title').textContent = `Chunk ${chunk.ordinal+1} · ${chunk.metadata.title || 'Chi tiết'}`;
     const original = chunk.metadata.source_span_text ?? chunk.text;
     $('#chunk-source-text').textContent = original;
     $('#chunk-indexed-text').textContent = chunk.text;
@@ -192,7 +192,7 @@ export function initIngestion({api, post, notice}) {
   $('#source-uri').addEventListener('change', preview);
   sources();
   api('/v1/documents/current').then(current => {
-    if (current.state === 'ready') load(current.ingestion_job_id);
+    if (current.state === 'ready') document.dispatchEvent(new CustomEvent('ingestion:select-job', {detail:current.ingestion_job_id}));
     else notice('Index đang xử lý hoặc cần retry để khôi phục.');
   }).catch(() => {});
   return {load};

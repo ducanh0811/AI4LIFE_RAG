@@ -8,6 +8,8 @@
   --red:#ad4540;
   --sans:Inter,"Segoe UI",Arial,sans-serif
 }
+.document-status{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#eef3e4;border:1px solid #dae4cf;padding:14px 18px;border-radius:12px;margin-bottom:22px;font-size:13px;overflow-wrap:anywhere}
+.document-status span{color:#5f6e58}.technical>summary{padding:18px;font-weight:600}.technical>.panel{border:0;box-shadow:none}
 *{
   box-sizing:border-box
 }
@@ -1166,3 +1168,7 @@ select{width:100%;padding:10px;border:1px solid #d8ddcf;border-radius:8px;backgr
 .graph-key.document{--node-color:#59b8ee}.graph-key.prose{--node-color:#ff7770}.graph-key.table{--node-color:#ffda62}.graph-key.list{--node-color:#69cfa3}.graph-key.code{--node-color:#b59bea}.graph-key.other{--node-color:#a5b5c6}
 @media(max-width:600px){.graph-viewport svg{height:460px}.graph-toolbar{align-items:flex-start;flex-direction:column}.graph-legend{gap:12px}}
 @media(max-width:650px){.sidebar{flex-wrap:wrap}.sidebar nav{flex:1 1 100%;justify-content:space-between}.nav{padding:10px}.nav[data-view=graph]::after{content:'Graph'}}
+.chat-layout,.showcase-grid{grid-template-columns:minmax(0,1fr)}
+.chat-layout .inspector{display:block}.technical{margin:0}.showcase-source{max-height:360px}.chunk-list{max-height:430px}
+.document-status strong{min-width:0}.bm-metrics{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+@media(max-width:650px){.document-status{display:grid;gap:6px}.page-heading{margin-bottom:18px}.nav[data-view=benchmark]::after{content:'Test'}}

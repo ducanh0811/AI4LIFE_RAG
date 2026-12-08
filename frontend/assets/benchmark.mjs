@@ -32,7 +32,7 @@ export function initBenchmark({api,notice,root,apiBase=''}){
   const listen=(id,event,fn)=>$(id).addEventListener(event,fn);
   const safe=fn=>async event=>{try{$('#bm-error').textContent='';await fn(event);}catch(error){fail(error);}};
   const session=new BenchmarkSession({api,remember:id=>storage.set(id),onError:fail,
-    onState:run=>{selected=run;$('#bm-run-status').textContent=`${run.state} · ${run.run_id}`;
+    onState:run=>{selected=run;$('#bm-run-status').textContent=`${run.state} · ${run.config.mode==='qa'?'QA + retrieval':'Retrieval'}`;
       $('#bm-run-summary').innerHTML=renderBenchmarkSummary(run.summary,run.progress);
       $('#bm-cancel').disabled=terminal(run.state);$('#bm-resume').hidden=!run.recoverable;
       $('#bm-rerun').disabled=!terminal(run.state)||!run.progress.failed;
@@ -47,7 +47,7 @@ export function initBenchmark({api,notice,root,apiBase=''}){
     $('#bm-rows').innerHTML=renderCaseRows(filtered)||'<tr><td colspan="7">Không có câu phù hợp trong trang này.</td></tr>';
   }
   async function loadDataset(){const id=$('#bm-dataset').value;if(!id){dataset=null;return;}const data=await api(`${base}/datasets/${id}`);if($('#bm-dataset').value!==id)return;dataset=data;
-    $('#bm-dataset-info').textContent=`${data.cases.length} câu · ${data.cases.filter(c=>c.needs_image).length} cần hình · ${data.cases.filter(c=>c.type==='unanswerable').length} unanswerable · SHA ${data.sha256.slice(0,12)}`;
+    $('#bm-dataset-info').textContent=`${data.cases.length} câu · ${data.cases.filter(c=>c.needs_image).length} cần hình · ${data.cases.filter(c=>c.type==='unanswerable').length} không có đáp án trong nguồn`;
     for(const [selector,key]of [['#bm-difficulty','difficulty'],['#bm-type','type']]){const values=[...new Set(data.cases.map(c=>c[key]))].sort();$(selector).innerHTML='<option value="">Tất cả</option>'+values.map(v=>`<option value="${e(v)}">${e(v)}</option>`).join('');}
     $('#bm-dataset-preview').textContent=JSON.stringify(data.cases.slice(0,3),null,2);
   }

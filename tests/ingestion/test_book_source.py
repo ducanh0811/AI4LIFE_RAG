@@ -5,7 +5,6 @@ import pytest
 from packages.modules.ingestion.domain.chunking import NormalizedText
 from packages.modules.ingestion.services.chunking.book_source import (
     BookSourceParser,
-    resolve_processing_profile,
 )
 
 
@@ -108,20 +107,6 @@ Câu cuối.
     assert "Hình 1.1" in result.units[-2].text
     for unit in result.units:
         assert source[unit.start_offset:unit.end_offset] == unit.text
-
-
-def test_profile_requires_exact_resolved_source(tmp_path):
-    root = tmp_path / "data"
-    root.mkdir()
-    book = root / "Mang-truyen-thong-cong-nghiep.md"
-    other = tmp_path / "elsewhere" / book.name
-    assert resolve_processing_profile(book, "auto", data_root=root) == "industrial_networks_llm_v1"
-    assert resolve_processing_profile(book, "default", data_root=root) == "default"
-    assert resolve_processing_profile(other, "auto", data_root=root) == "default"
-    with pytest.raises(ValueError, match="only.*Mang-truyen"):
-        resolve_processing_profile(other, "industrial_networks_llm_v1", data_root=root)
-    with pytest.raises(ValueError, match="profile"):
-        resolve_processing_profile(book, "unknown", data_root=root)
 
 
 def test_preface_remains_searchable():

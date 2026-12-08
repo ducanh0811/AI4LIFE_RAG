@@ -14,8 +14,10 @@ remains supported. PDF extraction remains outside this workflow.
 ## Local setup
 
 Copy `.env.example` to `.env` and set the model endpoint URLs, model IDs, and
-Neo4j password. Compose starts a CPU Harrier embedding server with TEI; the LLM
-uses Mistral's hosted API (`mistral-large-latest`). Optional
+Neo4j password. Configure `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY` for chat,
+and `EMBEDDING_URL`, `EMBEDDING_MODEL`, `EMBEDDING_API_KEY` for both ingestion and
+retrieval. An external OpenAI-compatible endpoint can serve both models. Compose
+also includes a local CPU Harrier server as the default embedding endpoint. Optional
 `EMBEDDING_API_KEY` and `LLM_API_KEY` are sent only to the
 corresponding providers.
 
@@ -297,7 +299,7 @@ inspection. Leave Job ID blank to follow the current indexed file.
 The book is prepared outside the application. The ingestion worker does not call
 an LLM to split or enrich it.
 
-1. Run python -m scripts.prepare_book --env-file .env.runtime from the repo root
+1. Run python -m scripts.prepare_book --env-file .env from the repo root
    (or use .env with working LLM_* settings). This numbers source sentences,
    uses LLM semantic sectioning and creates final chunks with title, a short
    summary and 3–7 keywords. Validated calls are cached under

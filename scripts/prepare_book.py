@@ -1,6 +1,6 @@
 """Prepare a portable chunk file; ingestion later owns embeddings and indexing.
 
-Run: python -m scripts.prepare_book --env-file .env.runtime
+Run: python -m scripts.prepare_book --env-file .env
 No Redis, Celery, Qdrant or Neo4j connection is made by this script.
 """
 
