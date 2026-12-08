@@ -25,6 +25,7 @@ class JsonLLMConfig:
     model: str
     timeout_seconds: float = 90
     max_tokens: int = 4096
+    enable_thinking: bool | None = None
 
 
 @dataclass(frozen=True)
@@ -96,6 +97,8 @@ class JsonLLMClient:
                         "temperature": 0,
                         "max_tokens": self.config.max_tokens,
                         "response_format": {"type": "json_object"},
+                        **({"chat_template_kwargs": {"enable_thinking": self.config.enable_thinking}}
+                           if self.config.enable_thinking is not None else {}),
                     },
                 )
                 try:

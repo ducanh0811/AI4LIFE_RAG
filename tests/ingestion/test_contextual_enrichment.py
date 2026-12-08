@@ -66,6 +66,25 @@ async def test_each_final_chunk_has_own_grounded_metadata_and_immutable_source()
         assert item.metadata["search_token_count"] <= 1200
 
 
+async def test_exact_prose_section_reuses_its_grounded_metadata_without_a_duplicate_llm_call():
+    document, source, chunks, settings = await prepared_input(sentences=1)
+    client = MetadataClient()
+    result = await ContextualEnricher(client=client, settings=settings, reuse_section_metadata=True).enrich(
+        document=document, source=source, chunking=chunks)
+    assert not client.messages
+    assert result.chunking.chunks[0].text == chunks.chunks[0].text
+    assert result.search_documents[0].metadata['summary'] == 'Giới thiệu truyền dữ liệu.'
+
+
+def test_generated_title_is_shortened_without_rejecting_other_grounded_metadata():
+    from packages.modules.ingestion.services.search_enrichment.contextual import ChunkMetadata
+
+    title = ' '.join(f'word{i}' for i in range(15))
+    value = ChunkMetadata(title=title, summary='A short summary.', keywords=['a','b','c'], evidence_unit_ids=[1])
+    assert len(value.title.split()) == 12
+    assert value.summary == 'A short summary.'
+
+
 async def test_enrichment_metadata_reaches_dense_sparse_qdrant_and_graph():
     document, source, chunks, settings = await prepared_input()
     result = await ContextualEnricher(client=MetadataClient(), settings=settings).enrich(

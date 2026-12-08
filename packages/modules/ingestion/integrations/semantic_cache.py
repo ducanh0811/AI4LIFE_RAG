@@ -62,6 +62,8 @@ class CachedJsonLLMClient:
             "source_hash": self.source_hash, "profile": self.profile,
             "model": self.config.model, "endpoint": self.config.base_url,
             "max_tokens": self.config.max_tokens, "messages": messages,
+            **({"enable_thinking": self.config.enable_thinking}
+               if self.config.enable_thinking is not None else {}),
             "schema": schema.model_json_schema(),
         }, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
         cached = self.cache.get(key)

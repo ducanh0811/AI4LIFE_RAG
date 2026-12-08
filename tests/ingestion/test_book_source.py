@@ -12,6 +12,15 @@ def parse(text):
     return BookSourceParser().parse(NormalizedText(text=text))
 
 
+def test_plain_summary_can_begin_with_a_figure_reference():
+    from packages.modules.ingestion.services.chunking.book_source import validate_short_summary
+
+    summary = "Hình 2.5 minh họa phương pháp truyền nối tiếp. Các bit đi theo thứ tự."
+    assert validate_short_summary(summary) == summary
+    with pytest.raises(ValueError):
+        validate_short_summary(summary + " Một câu thứ ba.")
+
+
 def test_book_numeric_heading_hierarchy():
     source = """# Chương 2: Cơ sở kỹ thuật
 ## 2.1 Các khái niệm

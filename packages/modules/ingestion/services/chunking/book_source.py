@@ -39,8 +39,9 @@ _SENTENCE_END = re.compile(r'[.!?]+["”’\)\]]*(?=\s|$)|\n[ \t]*\n')
 def validate_short_summary(value: str) -> str:
     if not value.strip():
         raise ValueError("summary is blank")
-    parsed = BookSourceParser().parse(NormalizedText(text=value))
-    if not 1 <= len(parsed.units) <= 2 or any(unit.kind != "prose" for unit in parsed.units):
+    sentences = tuple(BookSourceParser._sentence_spans(value, 0, len(value)))
+    block_markup = re.search(r"(?m)^\s*(?:#{1,6}\s|```|\||[-*+]\s|\d+[.)]\s|!\[|\$\$)", value)
+    if not 1 <= len(sentences) <= 2 or block_markup:
         raise ValueError("summary must be 1-2 plain sentences")
     return value.strip()
 

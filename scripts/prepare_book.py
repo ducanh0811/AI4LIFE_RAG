@@ -38,7 +38,8 @@ from packages.modules.ingestion.services.search_enrichment.contextual import (
 )
 
 
-async def prepare_book_text(*, text, source_uri, settings, client, token_counter, cache_dir, progress=None):
+async def prepare_book_text(*, text, source_uri, settings, client, token_counter, cache_dir,
+                           progress=None, concurrency=1):
     digest = sha256(text.encode("utf-8")).hexdigest()
     document = NormalizedText(text=text, metadata={"source_uri": source_uri, "source_hash": digest})
     source = BookSourceParser().parse(document)
@@ -53,10 +54,12 @@ async def prepare_book_text(*, text, source_uri, settings, client, token_counter
     cached = CachedJsonLLMClient(client, cache=SemanticCache(Path(cache_dir)),
                                  source_hash=digest, profile=f"{BOOK_PROFILE}:{fingerprint}")
     sectioner = LLMSectioner(client=cached, token_counter=token_counter,
+        concurrency=concurrency, adaptive_windows=True,
         progress=(lambda stats: progress("sectioning", stats)) if progress else None)
     chunks = await BookSemanticChunker(sectioner=sectioner, settings=settings,
                                       token_counter=token_counter).chunk(document)
     prepared = await ContextualEnricher(client=cached, settings=settings, token_counter=token_counter,
+        concurrency=concurrency, reuse_section_metadata=True,
         max_search_tokens=settings.indexing_embedding_max_input_tokens,
         progress=(lambda stats: progress("enrichment", stats)) if progress else None,
     ).enrich(document=document, source=source, chunking=chunks)
@@ -104,11 +107,13 @@ async def main_async(args):
     settings = Settings(_env_file=args.env_file)
     models = ModelSettings(_env_file=args.env_file)
     client = JsonLLMClient(JsonLLMConfig(models.llm_base_url, models.llm_api_key, models.llm_model,
-                                       models.llm_timeout_seconds, args.max_tokens))
+                                       models.llm_timeout_seconds, args.max_tokens,
+                                       enable_thinking=False if args.disable_thinking else None))
     try:
         counter = QwenTokenizerCounter.from_settings(settings)
         document = await prepare_book_text(text=text, source_uri="local://" + BOOK_NAME,
             settings=settings, client=client, token_counter=counter, cache_dir=args.cache_dir,
+            concurrency=args.concurrency,
             progress=lambda phase, stats: print(json.dumps({"phase": phase, **stats}, ensure_ascii=False), flush=True))
         write_prepared(args.output, document)
         print(json.dumps({"output": str(args.output), "chunks": len(document.prepared_chunks),
@@ -124,6 +129,9 @@ def main():
     parser.add_argument("--env-file", default=".env")
     parser.add_argument("--cache-dir", type=Path, default=Path("artifacts/book-preparation/cache"))
     parser.add_argument("--max-tokens", type=int, default=8192)
+    parser.add_argument("--disable-thinking", action="store_true",
+                        help="Disable reasoning on compatible providers for metadata generation")
+    parser.add_argument("--concurrency", type=int, choices=range(1, 9), default=1)
     asyncio.run(main_async(parser.parse_args()))
 
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from collections import defaultdict
 from dataclasses import dataclass, replace
@@ -40,9 +41,9 @@ class ChunkMetadata(BaseModel):
     @field_validator("title")
     @classmethod
     def title_words(cls, value):
-        if not value.strip() or len(value.split()) > 12:
-            raise ValueError("title must have at most 12 words")
-        return value.strip()
+        if not value.strip():
+            raise ValueError("title must not be blank")
+        return " ".join(value.split()[:12])
 
     @field_validator("summary")
     @classmethod
@@ -87,7 +88,8 @@ class ContextualEnricher:
     def __init__(
         self, *, client: JsonLLMClient, settings: Settings | None = None,
         token_counter: TokenCounter | None = None, max_search_tokens: int = 1200,
-        max_input_tokens: int = 6000, progress=None,
+        max_input_tokens: int = 6000, progress=None, concurrency: int = 1,
+        reuse_section_metadata: bool = False,
     ):
         self.client = client
         self.settings = settings or get_settings()
@@ -95,7 +97,12 @@ class ContextualEnricher:
         self.max_search_tokens = max_search_tokens
         self.max_input_tokens = max_input_tokens
         self.progress = progress
+        if not 1 <= concurrency <= 8:
+            raise ValueError("metadata concurrency must be 1..8")
+        self.concurrency = concurrency
+        self.reuse_section_metadata = reuse_section_metadata
         self.stats = {"calls": 0, "cache_hits": 0, "chunks_done": 0, "resplit_rounds": 0,
+                      "section_metadata_reused": 0,
                       "usage": None, "usage_complete": True}
         self._memory = {}
 
@@ -140,9 +147,9 @@ class ContextualEnricher:
             self.stats["cache_hits"] += 1
         self.stats["usage_complete"] = self.stats["usage_complete"] and result.usage is not None
         if self.stats["usage_complete"]:
-            usage = self.stats["usage"] or {}
-            self.stats["usage"] = {key: usage.get(key, 0) + result.usage.get(key, 0)
-                                   for key in usage.keys() | result.usage.keys()}
+            usage = self.stats["usage"]
+            self.stats["usage"] = dict(result.usage) if usage is None else {
+                key: usage[key] + result.usage[key] for key in usage.keys() & result.usage.keys()}
         else:
             self.stats["usage"] = None
         return value
@@ -259,11 +266,37 @@ class ContextualEnricher:
         for round_number in range(3):
             self.stats["resplit_rounds"] = round_number
             generated = {}
-            for chunk in current.chunks:
-                generated[chunk.id] = await self._generate(self._chunk_payload(chunk, source))
-                self.stats["chunks_done"] = len(generated)
-                if self.progress:
-                    self.progress({**self.stats, "chunks_total": len(current.chunks)})
+            semaphore = asyncio.Semaphore(self.concurrency)
+
+            async def generate(chunk):
+                async with semaphore:
+                    section = chunk.metadata["semantic_section"]
+                    ids = chunk.metadata["unit_ids"]
+                    exact_section = (self.reuse_section_metadata and chunk.content_type == "prose"
+                        and section.get("metadata_status") == "generated"
+                        and ids == list(range(section["start_unit"], section["end_unit"] + 1))
+                        and chunk.start_offset == source.units[ids[0]-1].start_offset
+                        and chunk.end_offset == source.units[ids[-1]-1].end_offset
+                        and chunk.text == document.text[chunk.start_offset:chunk.end_offset])
+                    if exact_section:
+                        generated[chunk.id] = ChunkEnrichment(**{
+                            key: section[key] for key in ("title", "summary", "keywords", "evidence_unit_ids")},
+                            model=section.get("model") or getattr(getattr(self.client, "config", None), "model", "section-model"))
+                        self.stats["section_metadata_reused"] += 1
+                    else:
+                        generated[chunk.id] = await self._generate(self._chunk_payload(chunk, source))
+                    self.stats["chunks_done"] = len(generated)
+                    if self.progress:
+                        self.progress({**self.stats, "chunks_total": len(current.chunks)})
+
+            tasks = [asyncio.create_task(generate(chunk)) for chunk in current.chunks]
+            try:
+                await asyncio.gather(*tasks)
+            except BaseException:
+                for task in tasks:
+                    task.cancel()
+                await asyncio.gather(*tasks, return_exceptions=True)
+                raise
             sections = await self._section_metadata(current.chunks, generated)
             enriched = []
             for chunk in current.chunks:

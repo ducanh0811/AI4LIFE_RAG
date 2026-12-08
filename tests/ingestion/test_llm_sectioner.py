@@ -65,6 +65,59 @@ async def test_heading_break_and_source_instruction_isolation():
         await client.close()
 
 
+async def test_repair_explains_global_unit_ids_instead_of_local_sentence_numbers():
+    calls = []
+    client = client_for([{"sections": [section(1, 2)]}, {"sections": [section(1, 1)]},
+                         {"sections": [section(3, 3)]}], calls)
+    source = BookSourceParser().parse(NormalizedText(text="# A\nOne. Two.\n# B\nThree."))
+    try:
+        result = await LLMSectioner(client=client).section(source)
+        assert result[-1].start_unit == 3
+        assert 'start_unit=3' in calls[-1]['messages'][-1]['content']
+    finally:
+        await client.close()
+
+
+async def test_adaptive_windows_keep_full_coverage_when_provider_cannot_handle_large_ranges():
+    calls = []
+
+    def reply(request):
+        data = json.loads(request['messages'][1]['content'])
+        ids = [u['unit_id'] for u in data['units']]
+        return {'sections': [section(ids[0], ids[-1], evidence=[999] if len(ids)>1 else ids)]}
+
+    client = client_for([reply], calls)
+    source = BookSourceParser().parse(NormalizedText(text='# A\nOne. Two. Three. Four.'))
+    try:
+        result = await LLMSectioner(client=client, adaptive_windows=True).section(source)
+        assert [i for s in result for i in range(s.start_unit,s.end_unit+1)] == [1,2,3,4]
+        assert any(s.boundary_kind == 'window_budget' for s in result)
+        assert len(calls) == 10
+    finally:
+        await client.close()
+
+
+@pytest.mark.parametrize('concurrency', [1, 2])
+async def test_usage_never_treats_missing_provider_fields_as_zero(concurrency):
+    calls = []
+
+    def handle(request):
+        calls.append(request)
+        data = json.loads(json.loads(request.content)['messages'][1]['content'])
+        ids = [u['unit_id'] for u in data['units']]
+        usage = {'total_tokens': 100} if len(calls)==1 else {'total_tokens':100,'prompt_tokens':70}
+        return httpx.Response(200,json={'choices':[{'finish_reason':'stop','message':{
+            'content':json.dumps({'sections':[section(ids[0],ids[-1])]})}}], 'usage':usage})
+
+    client = JsonLLMClient(JsonLLMConfig('https://fixture/v1','','fixture'),transport=httpx.MockTransport(handle))
+    worker = LLMSectioner(client=client,concurrency=concurrency)
+    try:
+        await worker.section(BookSourceParser().parse(NormalizedText(text='# A\nOne.\n# B\nTwo.')))
+        assert worker.stats['usage'] == {'total_tokens':200}
+    finally:
+        await client.close()
+
+
 async def test_window_carryover_is_exhaustive_and_makes_progress():
     calls = []
 

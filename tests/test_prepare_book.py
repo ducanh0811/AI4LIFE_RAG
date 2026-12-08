@@ -55,3 +55,57 @@ def test_output_never_overwrites_the_source_markdown(tmp_path):
 
     with pytest.raises(ValueError, match="chunks.json"):
         write_prepared(tmp_path / "book.md", NormalizedDocumentRequest.model_validate(prepared_payload()))
+
+
+async def test_parallel_preparation_preserves_source_order_and_bounds_provider_requests(tmp_path):
+    import asyncio
+    from collections import defaultdict
+
+    class DelayedClient(Client):
+        def __init__(self):
+            self.active = defaultdict(int)
+            self.peak = defaultdict(int)
+
+        async def complete_json(self, **kwargs):
+            name = kwargs['schema'].__name__
+            self.active[name] += 1
+            self.peak[name] = max(self.peak[name], self.active[name])
+            await asyncio.sleep(0.02)
+            try:
+                return await super().complete_json(**kwargs)
+            finally:
+                self.active[name] -= 1
+
+    client = DelayedClient()
+    text = '# A\nBus one.\n# B\nBus two.\n# C\nBus three.'
+    result = await prepare_book_text(text=text, source_uri='local://book.md',
+        settings=Settings(_env_file=None), client=client, token_counter=RegexTokenCounter(),
+        cache_dir=tmp_path, concurrency=2)
+    assert [chunk.text for chunk in result.prepared_chunks] == ['Bus one.', 'Bus two.', 'Bus three.']
+    assert client.peak['SectionResponse'] == 2
+    assert client.peak['ChunkMetadata'] == 0  # exact sections already have chunk-grounded metadata
+
+
+async def test_failed_preparation_stops_queued_provider_requests(tmp_path):
+    import asyncio
+
+    class FailingClient(Client):
+        started = 0
+
+        async def complete_json(self, **kwargs):
+            self.started += 1
+            first = self.started == 1
+            await asyncio.sleep(0.01 if first else 0.2)
+            if first:
+                raise ValueError('provider failed')
+            return await super().complete_json(**kwargs)
+
+    client = FailingClient()
+    with pytest.raises(ValueError, match='provider failed'):
+        await prepare_book_text(text='\n'.join(f'# H{i}\nSentence {i}.' for i in range(8)),
+            source_uri='local://book.md', settings=Settings(_env_file=None), client=client,
+            token_counter=RegexTokenCounter(), cache_dir=tmp_path, concurrency=2)
+    started_at_failure = client.started
+    await asyncio.sleep(0.5)
+    assert client.started == started_at_failure
+    assert client.started < 8

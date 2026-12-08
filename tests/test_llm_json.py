@@ -12,6 +12,23 @@ class Answer(BaseModel):
     value: int
 
 
+async def test_json_metadata_can_disable_reasoning_to_keep_output_budget_for_json():
+    def handle(request):
+        body = json.loads(request.content)
+        if body.get("chat_template_kwargs", {}).get("enable_thinking") is not False:
+            return response(content="", finish="length")
+        return response()
+
+    client = JsonLLMClient(JsonLLMConfig("https://model.test/v1", "", "qwen", enable_thinking=False),
+                           transport=httpx.MockTransport(handle), retry_delay=0)
+    try:
+        result = await client.complete_json(messages=[], schema=Answer)
+        assert result.value.value == 7
+        assert result.attempts == 1
+    finally:
+        await client.close()
+
+
 def response(content='{"value": 7}', *, finish="stop", usage=None):
     payload = {"choices": [{"message": {"content": content}, "finish_reason": finish}]}
     if usage is not None:
