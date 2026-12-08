@@ -12,6 +12,11 @@ from neo4j.exceptions import Neo4jError, ServiceUnavailable, SessionExpired
 
 from packages.config import Settings
 from packages.logging import configure_logging
+from packages.modules.benchmark.api import router as benchmark_router
+from packages.modules.benchmark.config import BenchmarkSettings
+from packages.modules.benchmark.service import BenchmarkService
+from packages.modules.benchmark.store import BenchmarkStore
+from packages.modules.benchmark.tasks import BenchmarkTaskQueue
 from packages.modules.chat.api import router as chat_router
 from packages.modules.chat.model import ChatOutputLimitError, HttpChatModel
 from packages.modules.chat.service import ChatService
@@ -41,12 +46,16 @@ class FrontendAssets(StaticFiles):
 
 def create_app(settings=None, *, retriever=None, model=None):
     settings = settings or Settings()
-    container = Container(ingestion_settings())
+    ingestion_config = ingestion_settings()
+    container = Container(ingestion_config)
+    benchmark_settings = BenchmarkSettings(data_dir=ingestion_config.data_dir,
+                                           artifacts_dir=ingestion_config.artifacts_dir)
+    benchmark_store = BenchmarkStore.from_settings(benchmark_settings)
 
     @asynccontextmanager
     async def lifespan(app):
         configure_logging(settings)
-        resources = []
+        resources = [benchmark_store]
         try:
             app.state.graph_reader = Neo4jSubgraphReader.from_settings(settings)
             resources.append(app.state.graph_reader)
@@ -107,6 +116,10 @@ def create_app(settings=None, *, retriever=None, model=None):
     app.state.container = container
     app.state.settings = settings
     app.state.telemetry = TelemetryStore()
+    app.state.benchmarks = BenchmarkService(
+        settings=benchmark_settings, app_settings=settings, store=benchmark_store,
+        artifacts=IngestionArtifacts(ingestion_config.artifacts_dir), queue=BenchmarkTaskQueue(),
+    )
     register_exception_handlers(app)
 
     async def upstream_error(request, exc):
@@ -146,6 +159,7 @@ def create_app(settings=None, *, retriever=None, model=None):
         retrieval_router,
         chat_router,
         monitoring_router,
+        benchmark_router,
     ):
         app.include_router(router, prefix="/v1")
     frontend = Path(__file__).resolve().parent.parent / "frontend"

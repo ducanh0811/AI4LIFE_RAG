@@ -1,4 +1,3 @@
-import hashlib
 import json
 
 import pytest
@@ -51,7 +50,7 @@ async def test_reader_validates_a_local_normalized_document(tmp_path):
     (folder / "doc.json").write_text(json.dumps(_normalized_payload()), encoding="utf-8")
     document = await LocalNormalizedDocumentReader(tmp_path).read("local://normalized/doc.json")
     assert document.text == TEXT
-    assert document.model_dump() == {"text": TEXT}
+    assert document.model_dump(exclude_unset=True) == {"text": TEXT}
 
 
 @pytest.mark.parametrize("payload", [{"text": " "}, {"text": 123}, {"text": TEXT, "unexpected": 1}])

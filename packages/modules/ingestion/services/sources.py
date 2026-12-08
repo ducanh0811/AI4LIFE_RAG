@@ -18,7 +18,8 @@ class MarkdownSources:
     def list(self):
         sources = []
         for path in sorted(self.root.rglob("*")):
-            if not path.is_file() or path.suffix.lower() not in {".md", ".markdown"}:
+            if not path.is_file() or not (path.suffix.lower() in {".md", ".markdown"}
+                                          or path.name.lower().endswith(".chunks.json")):
                 continue
             if not path.resolve().is_relative_to(self.root):
                 continue
@@ -35,8 +36,8 @@ class MarkdownSources:
     async def preview(self, source_uri: str):
         try:
             path = resolve_source_path(source_uri, self.root)
-            if path.suffix.lower() not in {".md", ".markdown"}:
-                raise ValidationError("Select a Markdown file")
+            if path.suffix.lower() not in {".md", ".markdown"} and not path.name.lower().endswith(".chunks.json"):
+                raise ValidationError("Select Markdown or a prepared .chunks.json file")
             if not path.is_file():
                 raise NotFoundError("Source file not found")
             if path.stat().st_size > 10 * 1024 * 1024:
@@ -48,5 +49,10 @@ class MarkdownSources:
             "source_uri": source_uri,
             "name": path.relative_to(self.root).as_posix(),
             "text": document.text,
-            "format": "markdown",
+            "format": document.format or "markdown",
+            **({"chunk_count": len(document.prepared_chunks),
+                "original_source_uri": document.original_source_uri,
+                "chunks_preview": [chunk.model_dump(include={"text", "title", "summary", "keywords"})
+                                   for chunk in document.prepared_chunks[:3]],
+                "preparation": document.preparation} if document.prepared_chunks else {}),
         }

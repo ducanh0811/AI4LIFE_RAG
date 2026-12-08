@@ -470,3 +470,24 @@ Các phần còn thiếu là khoảng cách thiết kế, không phải chức n
 | Frontend/runtime | frontend/; compose.yaml |
 
 Business logic nằm trong services; truy cập datastore/model nằm trong integrations/adapters. API validate và mapping response; các module dùng public interface, main.py ghép dependency.
+
+## 10. Prepared chunks → existing ingestion
+
+Book preparation is a standalone CLI: python -m scripts.prepare_book. It reuses
+sentence mapping, LLM semantic sectioning and metadata helpers to export a
+prepared-chunks-v1 JSON file. Each chunk has immutable source text/spans,
+summary, keywords and optional section context. Validated LLM calls are cached on
+disk. This step has no Redis/Celery/Qdrant/Neo4j dependency.
+
+The existing reader accepts plain Markdown/text JSON or the prepared format.
+load_prepared_chunks constructs the existing chunk contract without splitting.
+SearchEnricher deterministically includes supplied summaries and keywords;
+existing encoding, bundle, dense/BM25 indexing and graph projection then run as
+before. The complete input is frozen for retries. Original text stays separate
+from enriched search text, and the source URI still points to the original book.
+
+There is no book-specific LLM profile in ingestion requests, no LLM client in the
+ingestion worker and no runtime sectioning/enrichment progress. Ingestion UI lists
+prepared JSON and displays its metadata before/after index. Benchmark stays in the
+same modular application. The earlier isolated evaluation deployment is stopped;
+its volumes/caches were preserved, not added to the product architecture.

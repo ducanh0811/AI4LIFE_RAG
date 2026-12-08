@@ -8,6 +8,8 @@
   --red:#ad4540;
   --sans:Inter,"Segoe UI",Arial,sans-serif
 }
+.document-status{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#eef3e4;border:1px solid #dae4cf;padding:14px 18px;border-radius:12px;margin-bottom:22px;font-size:13px;overflow-wrap:anywhere}
+.document-status span{color:#5f6e58}.technical>summary{padding:18px;font-weight:600}.technical>.panel{border:0;box-shadow:none}
 *{
   box-sizing:border-box
 }
@@ -1114,6 +1116,27 @@ footer>span{
   }
 }
 
+/* Benchmark and semantic inspection share the existing workspace panels. */
+#view-benchmark .panel,#view-benchmark section{min-width:0}
+#view-benchmark .two-column{align-items:start}
+.bm-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0}
+.bm-fields label{display:grid;gap:6px;min-width:0}
+.bm-fields input{width:100%;min-width:0}
+.bm-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
+.bm-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.bm-metric{display:grid;gap:6px;padding:12px;border:1px solid #e1e5d8;border-radius:10px;background:#f7f8f2}
+.bm-metric span,.bm-metric small{font-size:11px;color:#61705d}.bm-metric strong{font-size:21px}
+#view-benchmark pre,#semantic-numbered,.semantic-progress{white-space:pre-wrap;overflow-wrap:anywhere;max-height:380px;overflow:auto;font:12px/1.65 monospace;background:#f7f8f2;padding:12px;border-radius:8px}
+#view-benchmark progress{width:100%;height:8px;accent-color:#5e843d}
+.bm-wrap{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.7}
+.bm-results{margin:24px 0}.bm-question{min-width:200px;max-width:380px;white-space:normal}
+.bm-history{display:grid;gap:10px;max-height:520px;overflow:auto}.bm-history .chunk-card{width:100%}
+#bm-case-detail{border-top:1px solid #e1e5d8}#bm-case-detail h4{margin:18px 0 8px}
+#bm-case-detail details{border:1px solid #e1e5d8;border-radius:8px;padding:12px}
+#bm-case-detail summary{overflow-wrap:anywhere;font-size:13px}
+#bm-dataset-info,#bm-error,#bm-page{font-size:12px;overflow-wrap:anywhere}
+@media(max-width:600px){.bm-fields,.bm-metrics{grid-template-columns:1fr}.bm-actions .button{flex:1}#view-benchmark .panel-body{padding:16px}}
+
 /* Inspect actual ingestion output without changing source content. */
 select{width:100%;padding:10px;border:1px solid #d8ddcf;border-radius:8px;background:white;color:inherit}
 .source-preview{max-height:320px;overflow:auto;white-space:pre-wrap;font:13px/1.6 monospace;background:#f5f7ef;padding:16px;border-radius:10px}
@@ -1145,3 +1168,40 @@ select{width:100%;padding:10px;border:1px solid #d8ddcf;border-radius:8px;backgr
 .graph-key.document{--node-color:#59b8ee}.graph-key.prose{--node-color:#ff7770}.graph-key.table{--node-color:#ffda62}.graph-key.list{--node-color:#69cfa3}.graph-key.code{--node-color:#b59bea}.graph-key.other{--node-color:#a5b5c6}
 @media(max-width:600px){.graph-viewport svg{height:460px}.graph-toolbar{align-items:flex-start;flex-direction:column}.graph-legend{gap:12px}}
 @media(max-width:650px){.sidebar{flex-wrap:wrap}.sidebar nav{flex:1 1 100%;justify-content:space-between}.nav{padding:10px}.nav[data-view=graph]::after{content:'Graph'}}
+.chat-layout{grid-template-columns:minmax(0,1fr)}
+.chat-layout .inspector{display:block}.technical{margin:0}.showcase-source{max-height:360px}.chunk-list{max-height:430px}
+.document-status strong{min-width:0}.bm-metrics{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+@media(max-width:650px){.document-status{display:grid;gap:6px}.page-heading{margin-bottom:18px}.nav[data-view=benchmark]::after{content:'Test'}}
+
+/* Keep the selected chunk next to its list; allow long book titles to wrap. */
+.ingestion-setup{border:1px solid var(--line);border-radius:12px;background:#fff;padding:16px 20px}
+.ingestion-setup>summary{font-weight:600}.ingestion-setup .two-column{margin-top:16px}
+#view-ingestion .showcase{margin-top:18px}
+#view-ingestion .panel-heading{gap:12px;flex-wrap:wrap}
+#view-ingestion .showcase-grid{grid-template-columns:minmax(260px,.8fr) minmax(0,1.5fr);align-items:start;gap:24px}
+#view-ingestion .chunk-filters{margin:0 0 20px;flex-wrap:wrap}
+#view-ingestion .chunk-filters label{min-width:140px}
+#view-ingestion .chunk-browser h3{margin-top:0}
+#view-ingestion .chunk-list{max-height:720px;overflow:auto;padding:3px;scrollbar-gutter:stable}
+#view-ingestion .chunk-card{flex-shrink:0;width:100%;padding:14px;gap:7px}
+#view-ingestion .chunk-card.active{border-color:#698e45;background:#eef5df;box-shadow:inset 3px 0 #698e45}
+#view-ingestion .chunk-card b{font-size:13px;line-height:1.5}
+#view-ingestion .chunk-excerpt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:#68766b;font-size:12px}
+#load-more-chunks{width:100%;margin-top:12px}
+#chunk-count{white-space:normal}
+#chunk-list-status{margin:8px 0 14px}
+#view-ingestion .chunk-inspector{min-width:0;margin:0;padding:20px;border:1px solid var(--line);border-radius:12px;background:#fff;scroll-margin-top:20px;position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto}
+#chunk-title{font-size:17px;line-height:1.55;margin:0;overflow-wrap:anywhere}
+#chunk-heading{overflow-wrap:anywhere;line-height:1.7}
+.chunk-meta{display:flex;flex-wrap:wrap;gap:6px;font-size:11px;color:#576b52;margin:14px 0}
+.chunk-meta span{background:#f0f3eb;padding:5px 8px;border-radius:5px}
+.chunk-summary{background:#f3f7e9;border-radius:8px;padding:14px 16px;margin:14px 0}
+.chunk-summary h4{margin:0 0 7px;font-size:12px;color:#567043}
+.chunk-summary p{margin:0;line-height:1.75;font-size:14px}
+.chunk-keywords{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px}
+.chunk-keywords span{border:1px solid #d9e3cb;border-radius:20px;padding:5px 10px;font-size:11px;overflow-wrap:anywhere;max-width:100%}
+#view-ingestion .chunk-content{font:14px/1.8 var(--sans);max-height:none;overflow:visible;margin:8px 0;white-space:pre-wrap}
+#view-ingestion pre{overflow-wrap:anywhere;white-space:pre-wrap}
+#view-ingestion details pre{max-height:360px;overflow:auto}
+@media(max-width:1100px){#view-ingestion .showcase-grid{grid-template-columns:minmax(0,1fr)}#view-ingestion .chunk-list{max-height:340px}#view-ingestion .chunk-inspector{position:static;max-height:none;overflow:visible}}
+@media(max-width:650px){.ingestion-setup{padding:14px}#view-ingestion .chunk-inspector{padding:14px}#view-ingestion .showcase>.panel-body{padding:16px}#view-ingestion .chunk-filters label{min-width:0;flex-basis:100%}}

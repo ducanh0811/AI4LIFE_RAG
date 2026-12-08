@@ -59,6 +59,26 @@ class IndexPointBuilder:
                     "source_span_text",
                 )
             },
+            **{
+                key: chunk.metadata[key]
+                for key in (
+                    "source_hash",
+                    "processing_profile",
+                    "semantic_section_id",
+                    "semantic_section",
+                    "unit_ids",
+                    "sentence_ids",
+                    "pages",
+                    "enrichment",
+                    "title",
+                    "summary",
+                    "keywords",
+                    "source_token_count",
+                    "search_token_count",
+                    "enrichment_strategy",
+                )
+                if key in chunk.metadata
+            },
             "previous_chunk_id": chunk.previous_chunk_id,
             "next_chunk_id": chunk.next_chunk_id,
         }

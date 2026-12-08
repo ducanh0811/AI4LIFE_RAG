@@ -42,6 +42,13 @@ x-app: &app
     LLM_MODEL: ${LLM_MODEL:?Set LLM_MODEL}
     LLM_API_KEY: ${LLM_API_KEY:-}
     LLM_MAX_TOKENS: ${LLM_MAX_TOKENS:-4096}
+    BENCHMARK_CONCURRENCY: ${BENCHMARK_CONCURRENCY:-1}
+    BENCHMARK_LEASE_SECONDS: ${BENCHMARK_LEASE_SECONDS:-600}
+    BENCHMARK_HEARTBEAT_SECONDS: ${BENCHMARK_HEARTBEAT_SECONDS:-30}
+    BENCHMARK_CASE_TIMEOUT_SECONDS: ${BENCHMARK_CASE_TIMEOUT_SECONDS:-300}
+    BENCHMARK_JUDGE_BASE_URL: ${BENCHMARK_JUDGE_BASE_URL:-}
+    BENCHMARK_JUDGE_MODEL: ${BENCHMARK_JUDGE_MODEL:-}
+    BENCHMARK_JUDGE_API_KEY: ${BENCHMARK_JUDGE_API_KEY:-}
   depends_on:
     embedding:
       condition: service_healthy
@@ -88,9 +95,9 @@ services:
   worker:
     <<: *app
     cpus: 1.0
-    mem_limit: 640m
+    mem_limit: 1536m
     mem_reservation: 256m
-    memswap_limit: 640m
+    memswap_limit: 1536m
     command: ["celery", "-A", "packages.modules.ingestion.core.celery_app:celery_app", "worker", "--loglevel=INFO", "--concurrency=4"]
     healthcheck:
       test: ["CMD", "celery", "-A", "packages.modules.ingestion.core.celery_app:celery_app", "inspect", "ping", "--timeout=5"]

@@ -1,0 +1,121 @@
+"""One benchmark case: use the application path once, then score its captured run."""
+
+import re
+from dataclasses import asdict
+from time import perf_counter
+
+from packages.modules.benchmark.domain import CaseResult
+from packages.modules.benchmark.evidence import EvidenceResolver, normalize_text
+from packages.modules.benchmark.grading import GradeResult
+from packages.modules.benchmark.metrics import RetrievalScorer
+from packages.modules.chat.context import NO_INFORMATION, ChatRunCapture
+from packages.observability import TelemetryStore
+
+
+def _usage_sum(left, right):
+    if left is None or right is None:
+        return None
+    keys = set(left) & set(right)
+    return {key: left[key] + right[key] for key in keys} or None
+
+
+class BenchmarkCaseRunner:
+    def __init__(self, *, retriever, chat, source_text: str, grader=None, telemetry=None):
+        self.retriever = retriever
+        self.chat = chat
+        self.source_text = source_text
+        self.grader = grader
+        self.telemetry = telemetry or TelemetryStore(capacity=1000)
+        self.resolver = EvidenceResolver()
+        self.scorer = RetrievalScorer()
+
+    async def run(self, case, config) -> CaseResult:
+        started = perf_counter()
+        capture = ChatRunCapture()
+        result = CaseResult(
+            case_id=case.id, state="running", question=case.question, difficulty=case.difficulty,
+            type=case.type, needs_image=case.needs_image, hops=case.hops,
+            gold=case.model_dump(include={"answer", "key_facts", "evidence", "pages", "section"}),
+        )
+        trace = None
+        try:
+            with self.telemetry.trace("benchmark_" + config.mode) as trace:
+                if config.mode == "qa":
+                    response = await self.chat.answer(
+                        message=case.question, top_k=config.retrieval.top_k,
+                        top_n=config.retrieval.top_n, mode=config.retrieval.mode, capture=capture,
+                    )
+                    result.answer = response["answer"]
+                    result.citations = response["citations"]
+                    if capture.retrieval_error:
+                        result.error = {"stage": "retrieval", "type": capture.retrieval_error,
+                                        "detail": "retrieval_unavailable"}
+                else:
+                    capture.retrieved_passages = await self.retriever.retrieve(
+                        message=case.question, top_k=config.retrieval.top_k,
+                        top_n=config.retrieval.top_n, mode=config.retrieval.mode,
+                    )
+                    capture.retrieval_completed = True
+        except Exception as error:
+            result.error = {"stage": "generation" if capture.generation_called else "retrieval",
+                            "type": type(error).__name__, "detail": str(error)[:800]}
+        result.passages = [asdict(passage) for passage in capture.retrieved_passages]
+        result.supplied_context = capture.supplied_context
+        if trace is not None:
+            exported = trace.export()
+            result.timings = {"answer_ms": exported["total_ms"], "steps": exported["steps"],
+                              "trace_id": exported["trace_id"]}
+            result.usage = exported["usage"] if capture.generation_called else (
+                {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
+                if config.mode == "qa" else None
+            )
+        if capture.retrieval_completed:
+            mapping = self.resolver.resolve(case, self.source_text)
+            score = self.scorer.score(case, mapping, capture.retrieved_passages,
+                                      top_k=config.retrieval.top_k)
+            result.metrics["retrieval"] = score.as_dict()
+            result.metrics["mapping"] = {"status": mapping.status,
+                                         "unmapped_reasons": list(mapping.unmapped_reasons)}
+        if config.mode == "qa" and result.answer and not result.error:
+            exact_abstention = result.answer.strip() == NO_INFORMATION
+            expected_unanswerable = case.type == "unanswerable"
+            actual = normalize_text(result.answer).casefold()
+            references = [int(index) for index in re.findall(r"\[(\d+)\]", result.answer)]
+            supplied_ids = {item["index"] for item in capture.supplied_context}
+            qa = {
+                "lexical_key_fact_coverage": sum(normalize_text(fact).casefold() in actual
+                    for fact in case.key_facts) / len(case.key_facts) if case.key_facts else None,
+                "citation_reference_validity": (sum(index in supplied_ids for index in references)
+                    / len(references)) if references else (None if exact_abstention else 0.0),
+                "correctness": None, "faithfulness": None,
+                "canonical_abstention": exact_abstention,
+                "correct_abstention": True if exact_abstention and expected_unanswerable else None,
+                "false_abstention": True if exact_abstention and not expected_unanswerable else None,
+                "abstention_method": "canonical_exact",
+                "abstention_review_required": not exact_abstention,
+            }
+            if config.judge_enabled:
+                if self.grader is None:
+                    result.error = {"stage": "grading", "type": "JudgeNotConfigured",
+                                    "detail": "Semantic grading is enabled but no judge is configured"}
+                else:
+                    grade_started = perf_counter()
+                    try:
+                        grade = await self.grader.grade(case, answer=result.answer,
+                                                       supplied_context=capture.supplied_context)
+                    except Exception as error:
+                        grade = GradeResult(error={"type": type(error).__name__, "detail": str(error)[:800]})
+                    result.timings["grading_ms"] = round((perf_counter() - grade_started) * 1000, 3)
+                    result.grading = asdict(grade)
+                    result.usage = _usage_sum(result.usage, grade.usage)
+                    if grade.error:
+                        result.error = {"stage": "grading", **grade.error}
+                    else:
+                        qa.update(correctness=grade.correctness, faithfulness=grade.faithfulness,
+                                  correct_abstention=grade.abstention if expected_unanswerable else None,
+                                  false_abstention=grade.abstention if not expected_unanswerable else None,
+                                  abstention_method="semantic_judge", abstention_review_required=False)
+            result.metrics["qa"] = qa
+        result.state = "failed" if result.error else "completed"
+        result.timings["total_ms"] = round((perf_counter() - started) * 1000, 3)
+        return result

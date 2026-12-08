@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+from hashlib import sha256
 from time import perf_counter
 from typing import Protocol
 
@@ -18,6 +19,7 @@ from packages.modules.ingestion.domain.indexing_operations import (
     IndexingStageState,
     StepRecord,
 )
+from packages.modules.ingestion.services.chunking.prepared import load_prepared_chunks
 from packages.modules.ingestion.services.chunking.router import ChunkingRouter
 from packages.modules.ingestion.services.encoding.dense import DenseEncoder
 from packages.modules.ingestion.services.indexing.bundle_builder import IndexingBundleBuilder
@@ -169,11 +171,19 @@ class IngestionJobProcessor:
         mutating = False
         try:
             saved = self._artifacts.snapshot(command.ingestion_job_id) if self._artifacts else None
-            if saved is None:
+            frozen = self._artifacts.input_document(command.ingestion_job_id) if self._artifacts else None
+            if frozen is not None:
+                document = NormalizedDocumentRequest.model_validate(frozen)
+                if saved is None:
+                    self._artifacts.snapshot(command.ingestion_job_id, document.text)
+            elif saved is None:
                 document = await self._reader.read(command.source_uri)
                 if self._artifacts:
+                    self._artifacts.input_document(command.ingestion_job_id, document.model_dump(mode="json"))
                     self._artifacts.snapshot(command.ingestion_job_id, document.text)
             else:
+                if command.source_uri.lower().endswith(".chunks.json"):
+                    raise ValueError("Frozen prepared input is missing; submit a new ingestion job")
                 document = NormalizedDocumentRequest(text=saved)
             await self._stage_logger.stage_completed(
                 stage,
@@ -184,7 +194,19 @@ class IngestionJobProcessor:
             stage = "chunking"
             stage_started_at = await self._stage_logger.stage_started(stage, context)
             normalized_text = self._normalized_text(document, command)
-            chunking_result = self._chunking_router.chunk(normalized_text)
+            preparation_metadata = {
+                "processing_profile": "prepared_chunks" if document.prepared_chunks else "default",
+                "source_hash": sha256(document.text.encode()).hexdigest(),
+                "enrichment_enabled": bool(document.prepared_chunks),
+                "original_source_uri": document.original_source_uri,
+                "preparation": document.preparation,
+            }
+            normalized_text = replace(normalized_text, metadata={
+                **normalized_text.metadata,
+                **{key: value for key, value in preparation_metadata.items() if key != "preparation"},
+            })
+            chunking_result = (load_prepared_chunks(document, normalized_text)
+                               if document.prepared_chunks else self._chunking_router.chunk(normalized_text))
             analysis = chunking_result.analysis
             markdown_total_tokens = analysis.profile.total_tokens if analysis else None
             await self._stage_logger.stage_completed(
@@ -226,6 +248,7 @@ class IngestionJobProcessor:
                 self._artifacts.prepare(
                     command.ingestion_job_id,
                     {
+                        **preparation_metadata,
                         "source_uri": command.source_uri,
                         "text": document.text,
                         "chunk_count": len(search_documents),
@@ -324,6 +347,7 @@ class IngestionJobProcessor:
                 self._artifacts.complete(
                     command.ingestion_job_id,
                     {
+                        **preparation_metadata,
                         "source_uri": command.source_uri,
                         "text": document.text,
                         "chunks": [dict(point.payload, point_id=point.id) for point in points],
@@ -359,6 +383,7 @@ class IngestionJobProcessor:
                             graph_relationship_count=len(projection.relationships),
                         )
                 self._artifacts.begin(command.ingestion_job_id)
+            stage = getattr(exc, "ingestion_stage", stage)
             await self._stage_logger.stage_failed(stage, context, stage_started_at, exc)
             # The task lifecycle owns durable failure state. Preserve the exact
             # pipeline stage on the original exception so it can be persisted
@@ -388,7 +413,7 @@ class IngestionJobProcessor:
         return NormalizedText(
             text=document.text,
             metadata={
-                "source_uri": command.source_uri,
+                "source_uri": document.original_source_uri or command.source_uri,
                 "ingestion_job_id": command.ingestion_job_id,
             },
         )

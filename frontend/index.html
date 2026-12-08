@@ -16,15 +16,16 @@
       <button class="nav active" data-view="chat" aria-current="page"><span>↗</span> Playground <small>Chat</small></button>
       <button class="nav" data-view="ingestion"><span>▤</span> Ingestion <small>Jobs</small></button>
       <button class="nav" data-view="graph"><span>&#9673;</span> Neo4j Graph <small>Relations</small></button>
+      <button class="nav" data-view="benchmark"><span>✓</span> Benchmark <small>Evaluate</small></button>
       <button class="nav" data-view="metrics"><span>▥</span> Performance <small>Metrics</small></button>
     </nav>
-    <div class="side-note"><span class="eyebrow">THE WORKFLOW</span><ol><li>Markdown source <em>data/</em></li><li>Ingestion & indexing</li><li>Hybrid retrieval</li><li>Answer generation</li><li>Agentic RAG <em>Placeholder</em></li></ol></div>
-    <div class="side-bottom"><span class="status-dot"></span> Modular monolith <span class="version">v0.1</span><p>Mỗi câu hỏi là một lượt độc lập.</p></div>
+    <div class="side-bottom"><span class="status-dot"></span> RAG workspace</div>
   </aside>
   <main>
-    <header class="topbar"><span>Workspace <span class="slash">/</span> <b id="breadcrumb">Playground</b></span><div><span class="pill">Stateless RAG</span><a id="api-docs" href="/docs" target="_blank" rel="noopener">API docs ↗</a></div></header>
-    <section class="page-heading"><div><span class="eyebrow">BUILD KNOWLEDGE. FIND ANSWERS.</span><h1 id="page-title">Hỏi từ dữ liệu của bạn<span>.</span></h1><p id="page-subtitle">Một nơi để trò chuyện, kiểm tra nguồn và quan sát workflow RAG.</p></div><button class="button subtle" id="refresh">↻ Làm mới metrics</button></section>
+    <header class="topbar"><span>Workspace <span class="slash">/</span> <b id="breadcrumb">Playground</b></span><div><a id="api-docs" href="/docs" target="_blank" rel="noopener">API docs ↗</a></div></header>
+    <section class="page-heading"><div><h1 id="page-title">Hỏi từ dữ liệu của bạn<span>.</span></h1><p id="page-subtitle">Một nơi để trò chuyện, kiểm tra nguồn và quan sát workflow RAG.</p></div><button class="button subtle" id="refresh" hidden>↻ Làm mới metrics</button></section>
 
+    <div id="current-document" class="document-status" role="status">Đang đọc tài liệu hiện tại…</div>
     <section id="view-chat" class="view">
       <div class="chat-layout">
         <article class="panel chat-panel"><div class="panel-heading"><h2><span class="status-dot"></span> Chat playground</h2><button class="text-button" id="clear-chat">Xóa màn hình</button></div>
@@ -32,32 +33,71 @@
           <form id="chat-form" class="composer"><label class="sr-only" for="question">Câu hỏi</label><textarea id="question" rows="2" placeholder="Nhập câu hỏi của bạn…" maxlength="16000" required></textarea><div class="composer-bottom"><span><kbd>Enter</kbd> gửi · <kbd>Shift ↵</kbd> xuống dòng</span><button class="button primary" id="send" type="submit">Gửi câu hỏi <span>↗</span></button></div></form>
           <p class="privacy-note">Chỉ gửi câu hỏi hiện tại. Nội dung trên màn hình mất khi tải lại trang.</p>
         </article>
-        <aside class="inspector"><div class="panel"><div class="panel-heading"><h2>Run inspector</h2><span class="mini-label">LIVE DATA</span></div><div class="panel-body"><div class="settings-grid"><label>Top K<input id="top-k" type="number" min="1" max="50" value="8"></label></div><div id="model-info" class="model-info">Đang đọc cấu hình…</div><div class="divider"></div><div id="run-detail"><div class="empty small"><span>◎</span><h3>Chưa có lượt chạy</h3><p>Gửi câu hỏi để xem latency, tokens và thời gian từng bước.</p></div></div></div></div><div class="inspector-note"><b>Đo trực tiếp từ backend</b><p>Retrieval bao gồm các bước con. Các thời gian này có thể chồng lấp; không cộng tất cả thành tổng.</p></div></aside>
+        <aside class="inspector"><details class="panel technical"><summary>Model và chi tiết lượt chat</summary><div class="panel"><div class="panel-heading"><h2>Run inspector</h2><span class="mini-label">LIVE DATA</span></div><div class="panel-body"><div class="settings-grid"><label>Top K<input id="top-k" type="number" min="1" max="50" value="8"></label></div><div id="model-info" class="model-info">Đang đọc cấu hình…</div><div class="divider"></div><div id="run-detail"><div class="empty small"><span>◎</span><h3>Chưa có lượt chạy</h3><p>Gửi câu hỏi để xem latency, tokens và thời gian từng bước.</p></div></div></div></div></details></aside>
       </div>
     </section>
 
     <section id="view-ingestion" class="view" hidden>
+      <details class="ingestion-setup"><summary>Nạp dữ liệu và theo dõi xử lý</summary>
       <div class="two-column">
-        <article class="panel"><div class="panel-heading"><h2>Markdown sources</h2><button id="refresh-sources" class="text-button">Refresh files</button></div>
-          <div class="panel-body"><form id="ingest-form" class="stack"><label>File in data/<select id="source-uri" required></select></label><button id="start-ingestion" class="button primary" disabled>Run ingestion</button></form><p id="ingest-result" role="status"></p><b id="source-name"></b><pre id="source-preview" class="source-preview">Reading files...</pre></div>
+        <article class="panel"><div class="panel-heading"><h2>Source → embedding → index</h2><button id="refresh-sources" class="text-button">Refresh files</button></div>
+          <div class="panel-body"><p class="muted fine">Chọn file <b>.chunks.json</b> đã có summary và keywords để tạo embedding. Chunks được giữ nguyên khi index.</p><details><summary>Lệnh chuẩn bị chunks cho sách</summary><pre class="source-preview">python -m scripts.prepare_book --env-file .env</pre><p class="muted fine">Kết quả: data/Mang-truyen-thong-cong-nghiep.chunks.json. Script chạy ngoài ứng dụng; không tạo embedding. Markdown thông thường vẫn dùng ingestion cũ.</p></details><form id="ingest-form" class="stack"><label>File in data/ · Markdown hoặc .chunks.json<select id="source-uri" required></select></label><button id="start-ingestion" class="button primary" disabled>Run ingestion</button></form><p id="ingest-result" role="status"></p><details><summary>Xem trước file đã chọn</summary><b id="source-name"></b><pre id="source-preview" class="source-preview">Reading files...</pre></details></div>
         </article>
-        <article class="panel"><div class="panel-heading"><h2>Ingestion timeline</h2><button id="retry-ingestion" class="text-button" hidden>Retry job</button></div><div class="panel-body"><form id="job-form" class="inline-form"><label class="sr-only" for="job-id">Job ID</label><input id="job-id" placeholder="Ingestion job ID" required><button class="button primary">Inspect</button></form><label class="checkbox"><input type="checkbox" id="job-auto" checked>Auto refresh every 5 seconds</label><div id="job-detail" aria-live="polite"></div></div></article>
+        <article class="panel"><div class="panel-heading"><h2>Trạng thái xử lý</h2><button id="retry-ingestion" class="text-button" hidden>Retry job</button></div><div class="panel-body"><details><summary>Xem job khác</summary><form id="job-form" class="inline-form"><label class="sr-only" for="job-id">Job ID</label><input id="job-id" placeholder="Ingestion job ID" required><button class="button primary">Inspect</button></form></details><label class="checkbox"><input type="checkbox" id="job-auto" checked>Auto refresh every 5 seconds</label><div id="job-detail" aria-live="polite"></div></div></article>
       </div>
+      </details>
       <article id="showcase" class="panel showcase" hidden>
-        <div class="panel-heading"><h2>Before / after chunking</h2><span id="chunk-count" class="mini-label"></span></div>
-        <div class="panel-body"><p id="showcase-job" class="trace-id"></p><p id="chunk-stats"></p><p id="fallback-count" class="muted fine"></p>
-          <div class="chunk-filters"><label>Strategy<select id="strategy-filter"><option value="">All</option></select></label><label>Content type<select id="type-filter"><option value="">All</option></select></label></div>
-          <div class="showcase-grid"><section><h3>Before: immutable source</h3><pre id="showcase-source" class="showcase-source"></pre></section><section><h3>After: actual chunks</h3><div id="chunk-list" class="chunk-list"></div><button id="load-more-chunks" class="button subtle" hidden>Load more chunks</button></section></div>
-          <div class="chunk-inspector"><h3 id="chunk-title">Select a chunk to inspect</h3><h4>Source text</h4><pre id="chunk-source-text"></pre><p id="synthetic-note" class="muted fine"></p><details><summary>Indexed chunk text</summary><pre id="chunk-indexed-text"></pre></details><details><summary>Enriched search text</summary><pre id="chunk-search-text"></pre></details><details><summary>Chunk provenance</summary><pre id="chunk-provenance"></pre></details>
-            <div class="chunk-filters"><label>NEXT limit<input id="expand-limit" type="number" min="1" max="10" value="1"></label><button id="next-context" class="button primary" disabled>Expand NEXT context</button></div><pre id="expanded-context"></pre>
-          </div><details><summary>Neo4j NEXT relationships</summary><pre id="next-chain"></pre></details>
+        <div class="panel-heading"><h2>Chunks đã index</h2><span id="chunk-count" class="mini-label"></span></div>
+        <div class="panel-body">
+          <div class="chunk-filters"><label>Loại nội dung<select id="type-filter"><option value="">Tất cả</option></select></label><label>Cách chia chunk<select id="strategy-filter"><option value="">Tất cả</option></select></label></div>
+          <div class="showcase-grid">
+            <section class="chunk-browser" aria-label="Danh sách chunks"><h3>Danh sách chunks</h3><p id="chunk-list-status" class="muted fine" role="status"></p><div id="chunk-list" class="chunk-list"></div><button id="load-more-chunks" class="button subtle" hidden>Tải thêm 100 chunks</button></section>
+            <section class="chunk-inspector" aria-label="Chi tiết chunk" tabindex="-1"><h3 id="chunk-title">Chọn chunk để xem chi tiết</h3><p id="chunk-heading" class="muted fine"></p><div id="chunk-enrichment"></div><h4>Nội dung chunk</h4><pre id="chunk-indexed-text" class="chunk-content"></pre><p id="synthetic-note" class="muted fine"></p><details><summary>Đoạn văn bản gốc</summary><pre id="chunk-source-text"></pre></details><details><summary>Nội dung dùng để tìm kiếm · kèm summary & keywords</summary><pre id="chunk-search-text"></pre></details><details><summary>Vị trí và thông tin nguồn</summary><pre id="chunk-provenance"></pre></details>
+              <details><summary>Xem chunks kế tiếp</summary><div class="chunk-filters"><label>Số chunks<input id="expand-limit" type="number" min="1" max="10" value="1"></label><button id="next-context" class="button primary" disabled>Xem chunks kế tiếp</button></div><pre id="expanded-context"></pre></details>
+            </section>
+          </div>
+          <details id="source-comparison"><summary>Toàn bộ văn bản gốc · tô sáng chunk đang chọn</summary><pre id="showcase-source" class="showcase-source"></pre></details>
+          <details><summary>Thông tin kỹ thuật</summary><p id="chunk-stats"></p><p id="showcase-job" class="trace-id"></p><p id="fallback-count" class="muted fine"></p>
+          <details id="semantic-source-panel" hidden><summary>Semantic source · numbered sentences</summary><pre id="semantic-numbered"></pre></details>
+          <details><summary>Neo4j NEXT relationships</summary><pre id="next-chain"></pre></details></details>
         </div>
       </article>
     </section>
 
+    <section id="view-benchmark" class="view" hidden>
+      <div class="two-column bm-setup">
+        <article class="panel"><div class="panel-heading"><h2>Benchmark dataset</h2><button class="text-button" id="bm-refresh">Làm mới</button></div><div class="panel-body">
+          <details><summary>Models và cấu hình</summary><p id="bm-index" class="muted bm-wrap">Đang đọc index…</p></details><p id="bm-error" class="error" role="alert"></p>
+          <form id="bm-form" class="stack">
+            <label>Dataset<select id="bm-dataset" name="dataset_id" required></select></label><p id="bm-dataset-info" class="muted fine"></p>
+            <div class="bm-fields"><label>Chế độ<select id="bm-mode" name="mode"><option value="retrieval">Retrieval</option><option value="qa">QA + retrieval</option></select></label><label>Top K<input name="top_k" type="number" value="8" min="1" max="50" required></label></div>
+            <label class="checkbox"><input id="bm-judge" name="judge_enabled" type="checkbox" disabled>LLM judge · chấm correctness / faithfulness (có gọi model)</label>
+            <details><summary>Lọc câu hỏi và cấu hình</summary><div class="bm-fields"><label>Retrieval<select name="retrieval_mode"><option value="hybrid">Hybrid</option><option value="dense">Dense</option><option value="sparse">Sparse</option></select></label><label>Top N<input name="top_n" type="number" value="50" min="1" max="500" required></label><label>Case IDs · để trống để chạy toàn bộ theo bộ lọc<input name="case_ids" placeholder="A001 hoặc A001, A002"></label>
+              <label>Difficulty<select name="difficulty" id="bm-difficulty"><option value="">Tất cả</option></select></label><label>Loại câu<select name="types" id="bm-type"><option value="">Tất cả</option></select></label>
+              <label>Cần hình<select name="needs_image"><option value="">Tất cả</option><option value="true">Có</option><option value="false">Không</option></select></label><label>Tập câu hỏi<select name="partition"><option value="full">Full</option><option value="development">Development · 40 câu</option><option value="holdout">Holdout · còn lại</option></select></label>
+              <label>Hops tối thiểu<input name="min_hops" type="number" min="1"></label><label>Hops tối đa<input name="max_hops" type="number" min="1"></label><label>Giới hạn câu<input name="limit" type="number" min="1" max="1000" placeholder="Toàn bộ"></label><label>Concurrency<input name="concurrency" type="number" min="1" max="4" value="1" required></label>
+            </div></details>
+
+            <button class="button primary" id="bm-start">Chạy benchmark ↗</button>
+          </form>
+          <details><summary>Upload JSON / xem dữ liệu</summary><label>Import bộ câu hỏi (.json, tối đa 10 MiB)<input id="bm-upload" type="file" accept=".json,application/json"></label><p id="bm-dataset-errors" class="error fine"></p><pre id="bm-dataset-preview"></pre></details>
+        </div></article>
+        <article class="panel"><div class="panel-heading"><h2>Run đang xem</h2><button class="text-button" id="bm-cancel" disabled>Hủy run</button></div><div class="panel-body">
+          <p id="bm-run-status" class="trace-id" role="status">Chưa chọn run.</p><pre id="bm-run-error" class="error"></pre><div id="bm-run-summary"><div class="empty small">Chọn dataset và chạy một câu hoặc cả bộ benchmark.</div></div>
+          <div class="bm-actions"><button id="bm-resume" class="button subtle" hidden>Phục hồi run</button><button id="bm-rerun" class="button subtle" disabled>Chạy lại câu lỗi</button><a id="bm-export-json" class="button subtle" hidden>Export JSON</a><a id="bm-export-csv" class="button subtle" hidden>Export CSV</a></div>
+          <details><summary>Run manifest / cấu hình đã cố định</summary><pre id="bm-manifest"></pre></details>
+        </div></article>
+      </div>
+      <article class="panel bm-results"><div class="panel-heading"><h2>Kết quả từng câu</h2><span class="mini-label">SAVED BY BACKEND</span></div><div class="panel-body"><div class="bm-fields"><label>Tìm trong trang<input id="bm-search" placeholder="Case ID hoặc câu hỏi"></label><label>Lọc kết quả trong trang<select id="bm-result-filter"><option value="">Tất cả</option><option value="failed">Lỗi</option><option value="unmapped">Evidence chưa ánh xạ đầy đủ</option><option value="image">Cần hình</option></select></label></div></div>
+        <div class="table-scroll"><table><thead><tr><th>Case</th><th>Câu hỏi</th><th>Trạng thái</th><th>Nhóm</th><th>Recall@K</th><th>Correctness</th><th>Lỗi</th></tr></thead><tbody id="bm-rows"><tr><td colspan="7">Chưa có kết quả.</td></tr></tbody></table></div>
+        <div class="panel-body bm-actions"><button id="bm-prev" class="button subtle" disabled>Trước</button><span id="bm-page"></span><button id="bm-next" class="button subtle" disabled>Sau</button></div><div id="bm-case-detail" class="panel-body">Chọn câu để xem chi tiết.</div>
+      </article>
+      <div class="two-column"><article class="panel"><div class="panel-heading"><h2>Lịch sử benchmark</h2></div><div id="bm-history" class="panel-body bm-history"></div></article><article class="panel"><div class="panel-heading"><h2>So sánh với run đang xem</h2></div><div class="panel-body"><label>Run đối chiếu<select id="bm-compare-run"><option value="">Chọn run</option></select></label><button id="bm-compare" class="button subtle">So sánh</button><div id="bm-comparison"></div></div></article></div>
+    </section>
+
     <section id="view-graph" class="view" hidden>
       <article class="panel"><div class="panel-heading"><h2>Neo4j relationships</h2><span class="mini-label">LIVE DATABASE</span></div><div class="panel-body">
-        <form id="graph-form" class="inline-form"><label class="sr-only" for="graph-job-id">Graph job ID</label><input id="graph-job-id" placeholder="Job ID (blank = current indexed file)"><button id="graph-refresh" class="button primary">Refresh graph</button></form>
+        <details><summary>Chọn job khác</summary><form id="graph-form" class="inline-form"><label class="sr-only" for="graph-job-id">Graph job ID</label><input id="graph-job-id" placeholder="Job ID (blank = current indexed file)"><button id="graph-refresh" class="button primary">Refresh graph</button></form></details>
         <p id="graph-status" class="muted" role="status"></p><div id="graph-empty" class="empty small">Graph appears after Neo4j indexing completes.</div>
         <div id="graph-content" hidden><p id="graph-counts" class="graph-counts"></p>
           <div class="chunk-filters"><label>Relationship<select id="graph-relation"><option value="NEXT">NEXT: chunk sequence</option><option value="CONTAINS">CONTAINS: document ownership</option><option value="" selected>All relationships</option></select></label><label>Find chunk<input id="graph-search" placeholder="Chunk ID, ordinal or source"></label></div>
@@ -65,7 +105,7 @@
           <div class="graph-toolbar"><span>Drag nodes to arrange &middot; Drag background to pan &middot; Scroll to zoom</span><div role="group" aria-label="Graph zoom"><button id="graph-zoom-out" class="button subtle" aria-label="Zoom out">&minus;</button><button id="graph-fit" class="button subtle">Reset view</button><button id="graph-zoom-in" class="button subtle" aria-label="Zoom in">+</button></div></div>
           <div class="graph-layout"><div><div class="graph-viewport"><svg id="neo4j-canvas" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Neo4j nodes and stored relationships"></svg></div><div class="graph-pagination"><button id="graph-prev" class="button subtle">Previous</button><span id="graph-page"></span><button id="graph-next" class="button subtle">Next</button></div></div><aside class="graph-properties"><h3 id="graph-detail-title">Select a node or relationship</h3><pre id="graph-properties"></pre></aside></div>
           <details><summary>Relationships in this window</summary><div id="graph-edge-list" class="graph-edge-list"></div></details>
-          <p class="muted fine">40 chunks per window. Counts refer to the full graph; only actual relationships whose endpoints are visible are drawn. Click a node or relationship to inspect its properties.</p>
+          <p class="muted fine" hidden>40 chunks per window. Counts refer to the full graph; only actual relationships whose endpoints are visible are drawn. Click a node or relationship to inspect its properties.</p>
         </div>
       </div></article>
     </section>

@@ -148,7 +148,7 @@ class MarkdownBlockParser:
 
     @staticmethod
     def _is_valid_table_header(header: str, delimiter: str) -> bool:
-        return MarkdownBlockParser._is_table_delimiter(
+        return "|" in header and MarkdownBlockParser._is_table_delimiter(
             delimiter
         ) and MarkdownBlockParser._table_cell_count(
             header

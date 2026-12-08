@@ -1,0 +1,5 @@
+[
+  {"id":"Q1","difficulty":"easy","type":"fact","needs_image":false,"hops":1,"question":"Mạng truyền gì?","answer":"Mạng truyền dữ liệu.","key_facts":["Mạng truyền dữ liệu"],"evidence":[{"page":1,"quote":"Mạng truyền dữ liệu."}],"pages":[1],"section":"1.1"},
+  {"id":"Q2","difficulty":"medium","type":"figure","needs_image":true,"hops":2,"question":"Hình có bao nhiêu trạm?","answer":"Có hai trạm.","key_facts":["Hai trạm"],"evidence":[{"page":2,"figure_id":"F005","note":"Hình 1.1 có hai trạm"}],"pages":[2],"section":"1.2"},
+  {"id":"Q3","difficulty":"hard","type":"unanswerable","needs_image":false,"hops":1,"question":"Cổng TCP là số nào?","answer":"Tài liệu không nêu cổng TCP.","key_facts":["Không nêu cổng TCP"],"evidence":[{"page":1,"quote":"Mạng truyền dữ liệu."}],"pages":[1],"section":"1.1"}
+]
