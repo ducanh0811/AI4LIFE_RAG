@@ -2,10 +2,11 @@ import {escapeHTML as e} from './format.mjs';
 
 export function renderChunkEnrichment(chunk) {
   const m=chunk.metadata||{},enrichment=m.enrichment,section=m.semantic_section;
-  if(!enrichment&&!section)return '<p class="muted fine">Chunk này chưa có summary và keywords.</p>';
-  return `<p class="muted">Source ${e(m.source_token_count??chunk.token_count??'—')} tokens → Search ${e(m.search_token_count??'—')} tokens · Câu ${e((m.sentence_ids||[]).join(', '))}</p>
-    <h4>${e(enrichment?.title||'Enrichment')}</h4><p>${e(enrichment?.summary||enrichment?.status||'Chưa có')}</p><p class="muted">${e((enrichment?.keywords||[]).join(' · '))}</p>
-    <details><summary>Semantic section · ${e(section?.title||m.semantic_section_id||'')}</summary><pre>${e(JSON.stringify({section,context_prefix:chunk.context_prefix??m.context_prefix},null,2))}</pre></details>`;
+  const summary=enrichment?.summary||m.summary, keywords=enrichment?.keywords||m.keywords||[];
+  return `<div class="chunk-meta"><span>${e(m.content_type||'prose')}</span>${m.pages?.length?`<span>Trang ${e(m.pages.join(', '))}</span>`:''}<span>${e(m.source_token_count??chunk.token_count??'—')} tokens nội dung</span>${m.search_token_count!=null?`<span>${e(m.search_token_count)} tokens tìm kiếm</span>`:''}</div>
+    ${summary?`<div class="chunk-summary"><h4>Tóm tắt</h4><p>${e(summary)}</p></div>`:'<p class="muted fine">Chunk này chưa có tóm tắt.</p>'}
+    ${keywords.length?`<div class="chunk-keywords" aria-label="Keywords">${keywords.map(keyword=>`<span>${e(keyword)}</span>`).join('')}</div>`:''}
+    <details><summary>Metadata của chunk</summary><p>${e(enrichment?.title||m.title||'')} · Câu ${e((m.sentence_ids||[]).join(', ')||'—')}</p><pre>${e(JSON.stringify({section,context_prefix:chunk.context_prefix??m.context_prefix},null,2))}</pre></details>`;
 }
 
 export function sourceSpan(text, start, end) {
@@ -28,5 +29,8 @@ export function highlightSource(target, text, chunk) {
   const mark = document.createElement('mark');
   mark.textContent = parts.selected;
   target.replaceChildren(document.createTextNode(parts.before), mark, document.createTextNode(parts.after));
-  mark.scrollIntoView({block:'center', behavior:'smooth'});
+  // Scroll only the source pane. Selecting a chunk must not move the entire page.
+  if (target.getClientRects().length) {
+    target.scrollTop += mark.getBoundingClientRect().top - target.getBoundingClientRect().top - target.clientHeight / 2;
+  }
 }

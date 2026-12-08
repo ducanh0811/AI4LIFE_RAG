@@ -38,21 +38,28 @@
     </section>
 
     <section id="view-ingestion" class="view" hidden>
+      <details class="ingestion-setup"><summary>Nạp dữ liệu và theo dõi xử lý</summary>
       <div class="two-column">
         <article class="panel"><div class="panel-heading"><h2>Source → embedding → index</h2><button id="refresh-sources" class="text-button">Refresh files</button></div>
-          <div class="panel-body"><p class="muted fine">Chọn file <b>.chunks.json</b> đã có summary và keywords để tạo embedding. Chunks được giữ nguyên khi index.</p><details><summary>Lệnh chuẩn bị chunks cho sách</summary><pre class="source-preview">python -m scripts.prepare_book --env-file .env</pre><p class="muted fine">Kết quả: data/Mang-truyen-thong-cong-nghiep.chunks.json. Script chạy ngoài ứng dụng; không tạo embedding. Markdown thông thường vẫn dùng ingestion cũ.</p></details><form id="ingest-form" class="stack"><label>File in data/ · Markdown hoặc .chunks.json<select id="source-uri" required></select></label><button id="start-ingestion" class="button primary" disabled>Run ingestion</button></form><p id="ingest-result" role="status"></p><b id="source-name"></b><pre id="source-preview" class="source-preview">Reading files...</pre></div>
+          <div class="panel-body"><p class="muted fine">Chọn file <b>.chunks.json</b> đã có summary và keywords để tạo embedding. Chunks được giữ nguyên khi index.</p><details><summary>Lệnh chuẩn bị chunks cho sách</summary><pre class="source-preview">python -m scripts.prepare_book --env-file .env</pre><p class="muted fine">Kết quả: data/Mang-truyen-thong-cong-nghiep.chunks.json. Script chạy ngoài ứng dụng; không tạo embedding. Markdown thông thường vẫn dùng ingestion cũ.</p></details><form id="ingest-form" class="stack"><label>File in data/ · Markdown hoặc .chunks.json<select id="source-uri" required></select></label><button id="start-ingestion" class="button primary" disabled>Run ingestion</button></form><p id="ingest-result" role="status"></p><details><summary>Xem trước file đã chọn</summary><b id="source-name"></b><pre id="source-preview" class="source-preview">Reading files...</pre></details></div>
         </article>
         <article class="panel"><div class="panel-heading"><h2>Trạng thái xử lý</h2><button id="retry-ingestion" class="text-button" hidden>Retry job</button></div><div class="panel-body"><details><summary>Xem job khác</summary><form id="job-form" class="inline-form"><label class="sr-only" for="job-id">Job ID</label><input id="job-id" placeholder="Ingestion job ID" required><button class="button primary">Inspect</button></form></details><label class="checkbox"><input type="checkbox" id="job-auto" checked>Auto refresh every 5 seconds</label><div id="job-detail" aria-live="polite"></div></div></article>
       </div>
+      </details>
       <article id="showcase" class="panel showcase" hidden>
         <div class="panel-heading"><h2>Chunks đã index</h2><span id="chunk-count" class="mini-label"></span></div>
-        <div class="panel-body"><p id="chunk-stats"></p><details><summary>Thông tin kỹ thuật</summary><p id="showcase-job" class="trace-id"></p><p id="fallback-count" class="muted fine"></p>
+        <div class="panel-body">
+          <div class="chunk-filters"><label>Loại nội dung<select id="type-filter"><option value="">Tất cả</option></select></label><label>Cách chia chunk<select id="strategy-filter"><option value="">Tất cả</option></select></label></div>
+          <div class="showcase-grid">
+            <section class="chunk-browser" aria-label="Danh sách chunks"><h3>Danh sách chunks</h3><p id="chunk-list-status" class="muted fine" role="status"></p><div id="chunk-list" class="chunk-list"></div><button id="load-more-chunks" class="button subtle" hidden>Tải thêm 100 chunks</button></section>
+            <section class="chunk-inspector" aria-label="Chi tiết chunk" tabindex="-1"><h3 id="chunk-title">Chọn chunk để xem chi tiết</h3><p id="chunk-heading" class="muted fine"></p><div id="chunk-enrichment"></div><h4>Nội dung chunk</h4><pre id="chunk-indexed-text" class="chunk-content"></pre><p id="synthetic-note" class="muted fine"></p><details><summary>Đoạn văn bản gốc</summary><pre id="chunk-source-text"></pre></details><details><summary>Nội dung dùng để tìm kiếm · kèm summary & keywords</summary><pre id="chunk-search-text"></pre></details><details><summary>Vị trí và thông tin nguồn</summary><pre id="chunk-provenance"></pre></details>
+              <details><summary>Xem chunks kế tiếp</summary><div class="chunk-filters"><label>Số chunks<input id="expand-limit" type="number" min="1" max="10" value="1"></label><button id="next-context" class="button primary" disabled>Xem chunks kế tiếp</button></div><pre id="expanded-context"></pre></details>
+            </section>
+          </div>
+          <details id="source-comparison"><summary>Toàn bộ văn bản gốc · tô sáng chunk đang chọn</summary><pre id="showcase-source" class="showcase-source"></pre></details>
+          <details><summary>Thông tin kỹ thuật</summary><p id="chunk-stats"></p><p id="showcase-job" class="trace-id"></p><p id="fallback-count" class="muted fine"></p>
           <details id="semantic-source-panel" hidden><summary>Semantic source · numbered sentences</summary><pre id="semantic-numbered"></pre></details>
-          <div class="chunk-filters"><label>Strategy<select id="strategy-filter"><option value="">All</option></select></label><label>Content type<select id="type-filter"><option value="">All</option></select></label></div>
-          </details><details><summary>Văn bản gốc</summary><pre id="showcase-source" class="showcase-source"></pre></details><div class="showcase-grid"><section><h3>Danh sách chunks</h3><div id="chunk-list" class="chunk-list"></div><button id="load-more-chunks" class="button subtle" hidden>Load more chunks</button></section></div>
-          <div class="chunk-inspector"><h3 id="chunk-title">Select a chunk to inspect</h3><div id="chunk-enrichment"></div><h4>Source text</h4><pre id="chunk-source-text"></pre><p id="synthetic-note" class="muted fine"></p><details><summary>Indexed chunk text</summary><pre id="chunk-indexed-text"></pre></details><details><summary>Enriched search text</summary><pre id="chunk-search-text"></pre></details><details><summary>Chunk provenance</summary><pre id="chunk-provenance"></pre></details>
-            <details><summary>Mở rộng context từ chunks kế tiếp</summary><div class="chunk-filters"><label>NEXT limit<input id="expand-limit" type="number" min="1" max="10" value="1"></label><button id="next-context" class="button primary" disabled>Expand NEXT context</button></div><pre id="expanded-context"></pre></details>
-          </div><details><summary>Neo4j NEXT relationships</summary><pre id="next-chain"></pre></details>
+          <details><summary>Neo4j NEXT relationships</summary><pre id="next-chain"></pre></details></details>
         </div>
       </article>
     </section>
