@@ -52,6 +52,13 @@ class BenchmarkCaseRunner:
                     )
                     result.answer = response["answer"]
                     result.citations = response["citations"]
+                    if "llm_calls" in response or "agentic_branch" in response or "followups" in response:
+                        result.agentic = {
+                            "branch": response.get("agentic_branch"),
+                            "llm_calls": response.get("llm_calls", 0),
+                            "followup_status": response.get("followup_status"),
+                            "followups": response.get("followups", []),
+                        }
                     if capture.retrieval_error:
                         result.error = {
                             "stage": "retrieval",

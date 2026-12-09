@@ -97,3 +97,43 @@ class QdrantChunkReader:
             for point in points
             if point.payload and point.payload.get("chunk_id")
         }
+
+    async def by_ordinal_range(
+        self,
+        *,
+        ingestion_job_id: str,
+        min_ordinal: int,
+        max_ordinal: int,
+    ) -> list[dict]:
+        """Fetch raw chunk payloads in [min_ordinal, max_ordinal] in one Qdrant query."""
+        if min_ordinal > max_ordinal:
+            return []
+        models = self._models
+        query_filter = models.Filter(
+            must=[
+                models.FieldCondition(
+                    key="ingestion_job_id",
+                    match=models.MatchValue(value=ingestion_job_id),
+                ),
+                models.FieldCondition(
+                    key="ordinal",
+                    range=models.Range(gte=min_ordinal, lte=max_ordinal),
+                ),
+            ]
+        )
+        limit = max(1, (max_ordinal - min_ordinal + 1) * 2)
+        points, _ = await self._client.scroll(
+            collection_name=self.collection_name,
+            scroll_filter=query_filter,
+            limit=limit,
+            with_payload=True,
+            with_vectors=False,
+        )
+        payloads = [dict(point.payload) for point in points if point.payload]
+        payloads.sort(
+            key=lambda item: (
+                item.get("ordinal") if isinstance(item.get("ordinal"), int) else float("inf"),
+                str(item.get("chunk_id") or ""),
+            )
+        )
+        return payloads

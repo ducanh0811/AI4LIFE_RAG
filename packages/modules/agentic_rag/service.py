@@ -1,0 +1,432 @@
+"""Core Agentic RAG orchestration and drop-in chat/benchmark service adapter."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Awaitable, Callable, Sequence
+from typing import Any
+
+import httpx
+from pydantic import ValidationError
+from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
+
+from packages.modules.chat.context import NO_INFORMATION, RETRIEVAL_UNAVAILABLE, ChatRunCapture
+from packages.modules.chat.model import ChatOutputLimitError
+from packages.modules.retrieval.domain.models import RetrievedPassage
+from packages.observability import note, stage
+
+from .calculator import MAX_EXPRESSION_LENGTH, CalculationError, needs_calculation, safe_calculate
+from .context import Context, pack_context
+from .prompts import build_decision_messages, build_final_messages
+from .schemas import Decision, FinalAnswer, Question
+
+Search = Callable[[str], Awaitable[Sequence[RetrievedPassage]]]
+Expand = Callable[[RetrievedPassage], Awaitable[Sequence[RetrievedPassage]]]
+Complete = Callable[[list[dict[str, str]]], Awaitable[str]]
+
+
+class AgenticRAG:
+    """Bounded multi-step Agentic RAG (max_steps=2 Decision turns + FinalAnswer)."""
+
+    def __init__(
+        self,
+        *,
+        search: Search,
+        expand: Expand,
+        complete: Complete,
+        context_chars: int = 24000,
+        agent_enabled: bool = True,
+        max_steps: int = 2,
+        final_answer_retries: int = 1,
+        enforce_calculation_gate: bool = True,
+    ):
+        if context_chars < 100:
+            raise ValueError("context_chars must be at least 100")
+        if max_steps < 0:
+            raise ValueError("max_steps must not be negative")
+        if final_answer_retries < 0:
+            raise ValueError("final_answer_retries must not be negative")
+        self.search = search
+        self.expand = expand
+        self.complete = complete
+        self.context_chars = context_chars
+        self.agent_enabled = agent_enabled
+        self.max_steps = max_steps
+        self.final_answer_retries = final_answer_retries
+        self.enforce_calculation_gate = enforce_calculation_gate
+
+    async def answer(
+        self,
+        question: Question,
+        *,
+        capture: ChatRunCapture | None = None,
+    ) -> dict[str, Any]:
+        with stage("retrieval"):
+            initial = list(await self.search(question.question))
+        if capture is not None:
+            capture.retrieval_completed = True
+            capture.retrieved_passages = list(initial)
+
+        all_passages = list(initial)
+        with stage("context"):
+            context = pack_context(all_passages, self.context_chars)
+        followup = None
+        followup_status = None
+        followups: list[dict[str, Any]] = []
+        prompt_actions: list[dict[str, Any]] = []
+        calculations: list[dict[str, Any]] = []
+        answer: FinalAnswer | None = None
+        llm_calls = 0
+        seen_queries = {tuple(question.question.casefold().split())}
+        seen_expressions: set[str] = set()
+        expanded_chunks: set[str] = set()
+        requires_calc = self.enforce_calculation_gate and needs_calculation(question.question)
+        wants_hex = bool(re.search(r"\b(hex|thập lục phân|hệ\s*16)\b", question.question, re.IGNORECASE))
+        calc_gate_prompted = False
+        gate_fallback_answer: FinalAnswer | None = None
+
+        if self.agent_enabled:
+            for _ in range(self.max_steps):
+                messages = build_decision_messages(
+                    question.question,
+                    context,
+                    previous_actions=prompt_actions or None,
+                    calculations=calculations or None,
+                )
+                if capture is not None:
+                    capture.generation_called = True
+                    capture.messages = [dict(item) for item in messages]
+                with stage("llm"):
+                    llm_calls += 1
+                    try:
+                        raw = await self.complete(messages)
+                    except ChatOutputLimitError:
+                        if gate_fallback_answer is not None:
+                            answer = gate_fallback_answer
+                            followup_status = "gate_fallback"
+                            break
+                        followup_status = "output_limit"
+                        break
+
+                step_followup: dict[str, Any] | None = None
+                anchor: RetrievedPassage | None = None
+                gate_intercepted = False
+                try:
+                    decision = Decision.model_validate_json(raw)
+                    if decision.action == "answer":
+                        candidate = self._validate_answer(
+                            FinalAnswer(answer=decision.answer, evidence_ids=decision.evidence_ids),
+                            context,
+                        )
+                        if requires_calc and not calculations and not calc_gate_prompted:
+                            calc_gate_prompted = True
+                            gate_intercepted = True
+                            gate_fallback_answer = candidate
+                        else:
+                            answer = candidate
+                            break
+                    elif decision.action == "search_again":
+                        query = decision.query or ""
+                        normalized_query = tuple(query.casefold().split())
+                        if query and len(query) <= 512 and normalized_query not in seen_queries:
+                            seen_queries.add(normalized_query)
+                            step_followup = {"action": "search_again", "query": query}
+                    elif decision.action == "calculate":
+                        expr = (decision.expression or "").strip()
+                        expr_key = " ".join(expr.split())
+                        if expr and len(expr) <= MAX_EXPRESSION_LENGTH and expr_key not in seen_expressions:
+                            seen_expressions.add(expr_key)
+                            step_followup = {"action": "calculate", "expression": expr}
+                    elif decision.chunk_id in context.passages:
+                        anchor = context.passages[decision.chunk_id]
+                        if anchor.chunk_id not in expanded_chunks:
+                            expanded_chunks.add(anchor.chunk_id)
+                            step_followup = {"action": "expand", "chunk_id": anchor.chunk_id}
+                except (ValidationError, ValueError):
+                    decision = None
+
+                if gate_intercepted:
+                    prompt_actions.append(
+                        {
+                            "action": "calculate_gate",
+                            "status": "required",
+                            "note": "Chưa gọi `calculate`. Hãy trả JSON `{\"reason\":\"...\",\"action\":\"calculate\",\"expression\":\"...\"}` bằng biểu thức toán học Python ngắn gọn.",
+                        }
+                    )
+                    continue
+
+                if step_followup is None:
+                    followup_status = "invalid_decision"
+                    break
+
+                followup = step_followup
+                if step_followup["action"] == "calculate":
+                    with stage("calculate"):
+                        try:
+                            calc_value = safe_calculate(step_followup["expression"])
+                            if wants_hex and re.fullmatch(r"\d+", calc_value):
+                                calc_value = f"{calc_value} (hex: 0x{format(int(calc_value), 'X')})"
+                            step_status = "ok"
+                            calc_entry = {
+                                "expression": step_followup["expression"],
+                                "result": calc_value,
+                            }
+                            calculations.append(calc_entry)
+                            record = {**step_followup, "result": calc_value, "status": step_status}
+                        except CalculationError as exc:
+                            step_status = "error"
+                            record = {**step_followup, "error": str(exc), "status": step_status}
+                    followup_status = step_status
+                    followups.append(record)
+                    prompt_actions.append(record)
+                    continue
+
+                if step_followup["action"] == "expand":
+                    assert anchor is not None
+                    with stage("expand"):
+                        extra = list(await self.expand(anchor))
+                else:
+                    with stage("retrieval"):
+                        extra = list(await self.search(step_followup["query"]))
+
+                step_status = "ok" if extra else "empty"
+                followup_status = step_status
+                followups.append({**step_followup, "status": step_status})
+                if step_followup["action"] == "expand" and anchor is not None:
+                    action_summary: dict[str, Any] = {"action": "expand", "status": step_status}
+                    if title := anchor.metadata.get("title"):
+                        action_summary["title"] = title
+                    if anchor.heading_path:
+                        action_summary["heading"] = anchor.heading_path
+                    prompt_actions.append(action_summary)
+                else:
+                    prompt_actions.append({**step_followup, "status": step_status})
+
+                if not extra:
+                    break
+
+                if step_followup["action"] == "expand" and anchor is not None:
+                    cluster = self._ordered_cluster(anchor, extra)
+                    all_passages = cluster + all_passages
+                else:
+                    first = next(iter(context.passages.values()), None)
+                    all_passages = ([first] if first is not None else []) + extra + all_passages
+                context = pack_context(all_passages, self.context_chars)
+
+        if answer is None:
+            answer, final_calls = await self._complete_final(
+                question.question,
+                context,
+                calculations=calculations or None,
+                capture=capture,
+            )
+            llm_calls += final_calls
+
+        # Normalize empty evidence to canonical NO_INFORMATION.
+        if not answer.evidence_ids:
+            answer = FinalAnswer(answer=NO_INFORMATION, evidence_ids=[])
+
+        if capture is not None:
+            # Reflect final context passages (including chunks added by expand / search_again).
+            capture.retrieved_passages = list(context.passages.values())
+            capture.supplied_context = [
+                {
+                    "index": idx,
+                    "chunk_id": passage.chunk_id,
+                    "source_uri": passage.source_uri,
+                    "text": item["text"],
+                }
+                for idx, (item, passage) in enumerate(
+                    zip(context.prompt_items, context.passages.values(), strict=True), start=1
+                )
+            ]
+
+        evidence = [self._source(context.passages[key]) for key in answer.evidence_ids]
+        citations = [
+            {
+                "index": idx,
+                "chunk_id": item["chunk_id"],
+                "source_uri": item["source_uri"],
+                "pages": item["pages"],
+            }
+            for idx, item in enumerate(evidence, start=1)
+        ]
+        branch = self._branch_name(followups, followup_status, agent_enabled=self.agent_enabled)
+        note("returned_chunks", len(citations))
+        note("llm_calls", llm_calls)
+        note(
+            "context_chars",
+            sum(len(str(item.get("text", ""))) for item in context.prompt_items),
+        )
+        return {
+            "question_id": question.question_id,
+            "answer": answer.answer,
+            "citations": citations,
+            "used_retrieval": bool(citations),
+            "followup": followup,
+            "followup_status": followup_status,
+            "followups": followups,
+            "llm_calls": llm_calls,
+            "agentic_branch": branch,
+            "evidence": evidence,
+            "context": [self._source(passage) for passage in context.passages.values()],
+        }
+
+    @staticmethod
+    def _branch_name(
+        followups: Sequence[dict[str, Any]],
+        followup_status: str | None,
+        *,
+        agent_enabled: bool,
+    ) -> str:
+        if not agent_enabled:
+            return "single_pass"
+        if followups:
+            return "+".join(str(item.get("action", "unknown")) for item in followups)
+        if followup_status == "invalid_decision":
+            return "fallback"
+        return "direct_answer"
+
+    async def _complete_final(
+        self,
+        question_text: str,
+        context: Context,
+        *,
+        calculations: Sequence[dict[str, Any]] | None = None,
+        capture: ChatRunCapture | None = None,
+    ) -> tuple[FinalAnswer, int]:
+        messages = build_final_messages(question_text, context, calculations=calculations)
+        max_attempts = 1 + self.final_answer_retries
+        last_error: Exception | None = None
+        for attempt in range(1, max_attempts + 1):
+            if capture is not None:
+                capture.generation_called = True
+                capture.messages = [dict(item) for item in messages]
+            with stage("llm"):
+                raw = await self.complete(messages)
+            try:
+                return (
+                    self._validate_answer(FinalAnswer.model_validate_json(raw), context),
+                    attempt,
+                )
+            except (ValidationError, ValueError) as exc:
+                last_error = exc
+                if attempt == max_attempts:
+                    raise ValueError("Agentic RAG returned an invalid final answer") from exc
+                allowed_ids = list(context.passages.keys())
+                messages = [
+                    *messages,
+                    {
+                        "role": "user",
+                        "content": (
+                            f"Đầu ra trước bị lỗi ({exc}). Hãy trả về DUY NHẤT JSON hợp lệ "
+                            f'dạng {{"answer":"...","evidence_ids":[...]}} với evidence_ids chỉ chọn từ {allowed_ids}.'
+                        ),
+                    },
+                ]
+        raise ValueError("Agentic RAG returned an invalid final answer") from last_error
+
+    @staticmethod
+    def _ordered_cluster(
+        anchor: RetrievedPassage, extra: Sequence[RetrievedPassage]
+    ) -> list[RetrievedPassage]:
+        if isinstance(anchor.ordinal, int) and all(isinstance(p.ordinal, int) for p in extra):
+            return sorted([anchor, *extra], key=lambda p: p.ordinal)
+        return [anchor, *extra]
+
+    @staticmethod
+    def _validate_answer(answer: FinalAnswer, context: Context) -> FinalAnswer:
+        if any(key not in context.passages for key in answer.evidence_ids):
+            raise ValueError("evidence ID was not supplied to the model")
+        return answer.model_copy(update={"evidence_ids": list(dict.fromkeys(answer.evidence_ids))})
+
+    @staticmethod
+    def _source(passage: RetrievedPassage) -> dict[str, Any]:
+        pages = passage.metadata.get("pages") or []
+        pdf_page = passage.metadata.get("pdf_page")
+        if pdf_page is None and pages:
+            pdf_page = pages[0]
+        return {
+            "chunk_id": passage.chunk_id,
+            "source_uri": passage.source_uri,
+            "heading_path": passage.heading_path,
+            "pages": pages,
+            "pdf_page": pdf_page,
+        }
+
+
+class AgenticChatService:
+    """Drop-in replacement for single-pass ChatService used by /v1/chat, /v1/chat/agentic and Benchmark."""
+
+    def __init__(
+        self,
+        *,
+        retriever,
+        expand: Expand,
+        complete: Complete,
+        context_chars: int = 24000,
+        max_steps: int = 2,
+        agent_enabled: bool = True,
+        final_answer_retries: int = 1,
+    ):
+        self.retriever = retriever
+        self.expand = expand
+        self.complete = complete
+        self.context_chars = context_chars
+        self.max_steps = max_steps
+        self.agent_enabled = agent_enabled
+        self.final_answer_retries = final_answer_retries
+
+    async def answer(
+        self,
+        *,
+        message: str,
+        top_k: int = 8,
+        top_n: int = 30,
+        mode: str = "hybrid",
+        capture: ChatRunCapture | None = None,
+        question_id: str | None = None,
+    ) -> dict[str, Any]:
+        resolved_top_n = max(top_n, top_k * 3) if top_n == 30 else max(top_n, top_k)
+        initial_retrieval_done = False
+
+        async def search(query: str) -> list[RetrievedPassage]:
+            nonlocal initial_retrieval_done
+            options: dict[str, Any] = {"top_n": resolved_top_n, "mode": mode}
+            result = list(await self.retriever.retrieve(message=query, top_k=top_k, **options))
+            initial_retrieval_done = True
+            return result
+
+        agent = AgenticRAG(
+            search=search,
+            expand=self.expand,
+            complete=self.complete,
+            context_chars=self.context_chars,
+            agent_enabled=self.agent_enabled,
+            max_steps=self.max_steps,
+            final_answer_retries=self.final_answer_retries,
+        )
+        try:
+            return await agent.answer(
+                Question(question=message, question_id=question_id, top_k=top_k),
+                capture=capture,
+            )
+        except (httpx.HTTPError, ResponseHandlingException, UnexpectedResponse, RuntimeError) as exc:
+            if not initial_retrieval_done:
+                if capture is not None:
+                    capture.retrieval_error = type(exc).__name__
+                return {
+                    "question_id": question_id,
+                    "answer": RETRIEVAL_UNAVAILABLE,
+                    "citations": [],
+                    "used_retrieval": False,
+                    "fallback_reason": "retrieval_unavailable",
+                    "followup": None,
+                    "followup_status": None,
+                    "followups": [],
+                    "llm_calls": 0,
+                    "agentic_branch": "retrieval_unavailable",
+                    "evidence": [],
+                    "context": [],
+                }
+            raise

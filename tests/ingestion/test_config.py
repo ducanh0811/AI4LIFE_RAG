@@ -113,6 +113,8 @@ def test_embedding_batch_limits_must_be_positive():
         {"indexing_embedding_batch_size": 0},
         {"indexing_embedding_max_payload_tokens": 0},
         {"indexing_embedding_max_input_tokens": 0},
+        {"indexing_embedding_max_retries": -1},
+        {"indexing_embedding_retry_backoff_seconds": -0.1},
     ):
         with pytest.raises(ValidationError):
             Settings(**kwargs)

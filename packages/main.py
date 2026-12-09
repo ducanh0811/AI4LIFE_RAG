@@ -1,6 +1,7 @@
 """Composition root for the modular monolith; one public FastAPI application."""
 
 from contextlib import asynccontextmanager
+from functools import partial
 from pathlib import Path
 
 import httpx
@@ -12,14 +13,15 @@ from neo4j.exceptions import Neo4jError, ServiceUnavailable, SessionExpired
 
 from packages.config import Settings
 from packages.logging import configure_logging
+from packages.modules.agentic_rag.api import router as agentic_router
+from packages.modules.agentic_rag.expand import expand_by_ordinal
+from packages.modules.agentic_rag.service import AgenticChatService
 from packages.modules.benchmark.api import router as benchmark_router
 from packages.modules.benchmark.config import BenchmarkSettings
 from packages.modules.benchmark.service import BenchmarkService
 from packages.modules.benchmark.store import BenchmarkStore
 from packages.modules.benchmark.tasks import BenchmarkTaskQueue
-from packages.modules.chat.api import router as chat_router
 from packages.modules.chat.model import ChatOutputLimitError, HttpChatModel
-from packages.modules.chat.service import ChatService
 from packages.modules.documents.api import router as documents_router
 from packages.modules.ingestion.api.router import api_router as ingestion_router
 from packages.modules.ingestion.core.config import get_settings as ingestion_settings
@@ -91,10 +93,18 @@ def create_app(settings=None, *, retriever=None, model=None):
             chat_model = model or HttpChatModel(settings)
             if model is None:
                 resources.append(chat_model)
-            app.state.chat = ChatService(
+
+            async def complete_json(messages):
+                if isinstance(chat_model, HttpChatModel):
+                    return await chat_model.complete(messages=messages, json_mode=True)
+                return await chat_model.complete(messages=messages)
+
+            app.state.chat = AgenticChatService(
                 retriever=app.state.retriever,
-                model=chat_model,
+                expand=partial(expand_by_ordinal, chunk_reader),
+                complete=complete_json,
                 context_chars=settings.chat_context_chars,
+                max_steps=2,
             )
             yield
         finally:
@@ -157,7 +167,7 @@ def create_app(settings=None, *, retriever=None, model=None):
         documents_router,
         ingestion_router,
         retrieval_router,
-        chat_router,
+        agentic_router,
         monitoring_router,
         benchmark_router,
     ):

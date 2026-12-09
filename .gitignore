@@ -1,4 +1,7 @@
-/docs/
+/docs/*
+!/docs/change bench and optimize embedding.md
+!/docs/benchmark-stage2-round3-team-report.md
+!/docs/core-rag-design.md
 .venv/
 .uv-cache/
 __pycache__/
@@ -11,7 +14,6 @@ __pycache__/
 *.log
 /artifacts/
 .docker-local/
-docs/
 
 .worktrees/
 

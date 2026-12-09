@@ -7,11 +7,11 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 from uuid import uuid4
 
+from packages.modules.agentic_rag.prompts import AGENTIC_PROMPT_VERSION
 from packages.modules.benchmark.dataset import DatasetRepository, development_split, select_cases
 from packages.modules.benchmark.grading import GRADER_PROMPT_VERSION
 from packages.modules.benchmark.metrics import METRIC_VERSION
 from packages.modules.benchmark.store import TERMINAL
-from packages.modules.chat.context import CHAT_PROMPT_VERSION
 from packages.modules.ingestion.services.chunking.book_source import BOOK_NAME
 
 
@@ -114,7 +114,7 @@ class BenchmarkService:
             "answer_model": self.app_settings.llm_model,
             "judge_model": judge_model if config.judge_enabled else None,
             "chat_context_chars": self.app_settings.chat_context_chars,
-            "chat_prompt_version": CHAT_PROMPT_VERSION,
+            "chat_prompt_version": AGENTIC_PROMPT_VERSION,
             "judge_prompt_version": GRADER_PROMPT_VERSION if config.judge_enabled else None,
             "metric_version": METRIC_VERSION, "code_revision": code_revision(),
             "code_fingerprint": code_fingerprint(), "config": config.model_dump(mode="json"),

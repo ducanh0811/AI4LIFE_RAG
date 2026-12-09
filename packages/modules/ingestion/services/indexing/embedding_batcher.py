@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from time import perf_counter
+from time import perf_counter, sleep as _default_sleep
+
+import httpx
 
 from packages.logging import get_logger
 from packages.modules.ingestion.core.config import Settings
@@ -12,6 +14,19 @@ from packages.modules.ingestion.services.chunking.token_counter import TokenCoun
 from packages.modules.ingestion.services.encoding import DenseEncoder
 
 logger = get_logger(__name__)
+
+_RETRYABLE_STATUS_CODES = frozenset({408, 429})
+_MAX_RETRY_BACKOFF_SECONDS = 10.0
+
+
+def _is_transient_embedding_error(exc: Exception) -> bool:
+    """Retry only transient network/upstream faults, never deterministic validation errors."""
+    if isinstance(exc, (httpx.RequestError, ConnectionError, TimeoutError)):
+        return True
+    if isinstance(exc, httpx.HTTPStatusError):
+        status = exc.response.status_code
+        return status in _RETRYABLE_STATUS_CODES or status >= 500
+    return False
 
 
 @dataclass(frozen=True)
@@ -54,6 +69,9 @@ class IndexingEmbeddingBatcher:
         batch_size: int,
         max_payload_tokens: int,
         max_input_tokens: int,
+        max_retries: int = 3,
+        retry_backoff_seconds: float = 1.0,
+        sleep: Callable[[float], None] = _default_sleep,
     ) -> None:
         if batch_size < 1:
             raise ValueError("batch_size must be positive")
@@ -63,10 +81,17 @@ class IndexingEmbeddingBatcher:
             raise ValueError("max_input_tokens must be positive")
         if max_input_tokens > max_payload_tokens:
             raise ValueError("max_input_tokens must not exceed max_payload_tokens")
+        if max_retries < 0:
+            raise ValueError("max_retries must not be negative")
+        if retry_backoff_seconds < 0:
+            raise ValueError("retry_backoff_seconds must not be negative")
         self._token_counter = token_counter
         self._batch_size = batch_size
         self._max_payload_tokens = max_payload_tokens
         self._max_input_tokens = max_input_tokens
+        self._max_retries = max_retries
+        self._retry_backoff_seconds = retry_backoff_seconds
+        self._sleep = sleep
 
     @classmethod
     def from_settings(
@@ -77,6 +102,8 @@ class IndexingEmbeddingBatcher:
             batch_size=settings.indexing_embedding_batch_size,
             max_payload_tokens=settings.indexing_embedding_max_payload_tokens,
             max_input_tokens=settings.indexing_embedding_max_input_tokens,
+            max_retries=settings.indexing_embedding_max_retries,
+            retry_backoff_seconds=settings.indexing_embedding_retry_backoff_seconds,
         )
 
     def encode_many(
@@ -100,17 +127,20 @@ class IndexingEmbeddingBatcher:
 
         vectors: list[tuple[float, ...]] = []
         total_tokens = sum(batch.token_count for batch in batches)
+        retry_count = 0
         failure_batch_index: int | None = None
         failure_batch: _EmbeddingBatch | None = None
         try:
             for batch_index, batch in enumerate(batches):
                 failure_batch_index = batch_index
                 failure_batch = batch
-                batch_vectors = dense_encoder.encode_many(batch.texts)
-                if len(batch_vectors) != len(batch.texts):
-                    raise EmbeddingResponseCardinalityError(
-                        "embedding encoder must return one vector per batch input"
-                    )
+                batch_vectors, batch_retries = self._encode_batch_with_retry(
+                    batch=batch,
+                    batch_index=batch_index,
+                    batch_count=len(batches),
+                    dense_encoder=dense_encoder,
+                )
+                retry_count += batch_retries
                 vectors.extend(batch_vectors)
         except Exception as exc:
             self._log_failure(
@@ -121,6 +151,7 @@ class IndexingEmbeddingBatcher:
                 failure_batch_tokens=failure_batch.token_count if failure_batch else 0,
                 input_count=len(texts),
                 total_tokens=total_tokens,
+                retry_count=retry_count,
                 elapsed_ms=self._elapsed_ms(started_at),
                 failure_phase="encoding",
             )
@@ -132,10 +163,54 @@ class IndexingEmbeddingBatcher:
             total_tokens=total_tokens,
             max_batch_inputs=max((len(batch.texts) for batch in batches), default=0),
             max_batch_tokens=max((batch.token_count for batch in batches), default=0),
+            retry_count=retry_count,
             vector_count=len(vectors),
             elapsed_ms=self._elapsed_ms(started_at),
         )
         return tuple(vectors)
+
+    def _encode_batch_with_retry(
+        self,
+        *,
+        batch: _EmbeddingBatch,
+        batch_index: int,
+        batch_count: int,
+        dense_encoder: DenseEncoder,
+    ) -> tuple[tuple[tuple[float, ...], ...], int]:
+        max_attempts = self._max_retries + 1
+        retries_used = 0
+        for attempt in range(1, max_attempts + 1):
+            try:
+                batch_vectors = dense_encoder.encode_many(batch.texts)
+                if len(batch_vectors) != len(batch.texts):
+                    raise EmbeddingResponseCardinalityError(
+                        "embedding encoder must return one vector per batch input"
+                    )
+                return batch_vectors, retries_used
+            except Exception as exc:
+                if not _is_transient_embedding_error(exc) or attempt == max_attempts:
+                    raise
+                retries_used += 1
+                delay = min(
+                    self._retry_backoff_seconds * (2 ** (attempt - 1)),
+                    _MAX_RETRY_BACKOFF_SECONDS,
+                )
+                status_code = (
+                    exc.response.status_code if isinstance(exc, httpx.HTTPStatusError) else None
+                )
+                logger.warning(
+                    "indexing.embedding.batch_retrying",
+                    batch_index=batch_index,
+                    batch_count=batch_count,
+                    attempt=attempt,
+                    max_attempts=max_attempts,
+                    delay_seconds=delay,
+                    error_type=type(exc).__name__,
+                    status_code=status_code,
+                )
+                if delay > 0:
+                    self._sleep(delay)
+        raise AssertionError("unreachable embedding batch retry state")
 
     def _batches(self, texts: Sequence[str]) -> tuple[_EmbeddingBatch, ...]:
         batches: list[_EmbeddingBatch] = []

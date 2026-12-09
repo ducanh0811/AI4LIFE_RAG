@@ -1,0 +1,48 @@
+"""HTTP entry points for Agentic RAG (/v1/chat, /v1/chat/agentic, /v1/agentic/chat)."""
+
+from fastapi import APIRouter, HTTPException, Request
+from qdrant_client.http.exceptions import ApiException
+
+from .schemas import ChatRequest, Question
+
+router = APIRouter(tags=["chat", "agentic-rag"])
+
+
+async def _run_chat(request: Request, *, message: str, top_k: int, question_id: str | None = None):
+    state = request.app.state
+    try:
+        with state.telemetry.trace("chat") as trace:
+            result = await state.chat.answer(
+                message=message,
+                top_k=top_k,
+                top_n=max(30, top_k * 3),
+                question_id=question_id,
+            )
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="Agentic RAG returned an invalid answer",
+        ) from exc
+    except ApiException as exc:
+        raise HTTPException(status_code=502, detail="Qdrant retrieval unavailable") from exc
+    return {**result, "performance": trace.export()}
+
+
+@router.post("/chat")
+async def chat(body: ChatRequest, request: Request):
+    return await _run_chat(request, message=body.message, top_k=body.top_k)
+
+
+@router.post("/chat/agentic")
+async def agentic_chat(body: ChatRequest, request: Request):
+    return await _run_chat(request, message=body.message, top_k=body.top_k)
+
+
+@router.post("/agentic/chat")
+async def agentic_question(body: Question, request: Request):
+    return await _run_chat(
+        request,
+        message=body.question,
+        top_k=body.top_k,
+        question_id=body.question_id,
+    )

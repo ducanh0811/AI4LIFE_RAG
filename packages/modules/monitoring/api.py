@@ -19,8 +19,8 @@ async def configuration(request: Request):
         "llm_model": settings.llm_model or None,
         "embedding_model": settings.embedding_model,
         "rerank_enabled": False,
-        "chat_pipeline": "single_pass_rag",
-        "agentic_rag": "placeholder",
+        "chat_pipeline": "agentic_rag",
+        "agentic_rag": "enabled",
         "pdf_processing": "placeholder",
         "conversation_memory": False,
     }

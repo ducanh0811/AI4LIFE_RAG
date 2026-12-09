@@ -68,6 +68,8 @@ class Settings(BaseSettings):
     indexing_embedding_batch_size: int = 10
     indexing_embedding_max_payload_tokens: int = 4000
     indexing_embedding_max_input_tokens: int = 1200
+    indexing_embedding_max_retries: int = 3
+    indexing_embedding_retry_backoff_seconds: float = 1.0
 
     # Markdown chunking. These limits deliberately live at one configuration
     # boundary so routing policies can be tuned without changing code.
@@ -125,6 +127,10 @@ class Settings(BaseSettings):
                 "INDEXING_EMBEDDING_MAX_INPUT_TOKENS must not exceed "
                 "INDEXING_EMBEDDING_MAX_PAYLOAD_TOKENS"
             )
+        if self.indexing_embedding_max_retries < 0:
+            raise ValueError("INDEXING_EMBEDDING_MAX_RETRIES must not be negative")
+        if self.indexing_embedding_retry_backoff_seconds < 0:
+            raise ValueError("INDEXING_EMBEDDING_RETRY_BACKOFF_SECONDS must not be negative")
         return self
 
     # Neo4j (company-forwarded over Bolt during local development).

@@ -34,6 +34,15 @@ class BenchmarkSettings(BaseSettings):
     def mistral_judge_model(self) -> str:
         return (self.benchmark_judge_model or "").strip() or "mistral-small-latest"
 
-    @property
-    def mistral_judge_api_key(self) -> str:
-        return (self.deepseek_api_key or self.benchmark_judge_api_key or "").strip()
+        using_default_model = not self.benchmark_judge_model and not self.benchmark_judge_base_url
+        enable_thinking = (
+            False if using_default_model and getattr(defaults, "llm_disable_thinking", False) else None
+        )
+        return JsonLLMConfig(
+            self.benchmark_judge_base_url or defaults.llm_base_url,
+            self.benchmark_judge_api_key or defaults.llm_api_key,
+            self.benchmark_judge_model or defaults.llm_model,
+            defaults.llm_timeout_seconds,
+            defaults.llm_max_tokens,
+            enable_thinking=enable_thinking,
+        )
