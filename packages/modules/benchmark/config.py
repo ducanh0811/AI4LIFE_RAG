@@ -20,6 +20,7 @@ class BenchmarkSettings(BaseSettings):
     benchmark_judge_base_url: str | None = None
     benchmark_judge_model: str | None = None
     benchmark_judge_api_key: str | None = None
+    deepseek_api_key: str | None = None
 
     @property
     def root(self):
@@ -29,8 +30,9 @@ class BenchmarkSettings(BaseSettings):
     def redis_url(self):
         return self.benchmark_redis_url or self.celery_broker_url
 
-    def json_judge_config(self, defaults):
-        from packages.llm_json import JsonLLMConfig
+    @property
+    def mistral_judge_model(self) -> str:
+        return (self.benchmark_judge_model or "").strip() or "mistral-small-latest"
 
         using_default_model = not self.benchmark_judge_model and not self.benchmark_judge_base_url
         enable_thinking = (

@@ -13,11 +13,14 @@ class BenchmarkTaskQueue:
 
 
 async def _execute_async(run_id):
-    from packages.llm_json import JsonLLMClient
     from packages.main import create_app
     from packages.modules.agentic_rag.prompts import AGENTIC_PROMPT_VERSION
     from packages.modules.benchmark.case_runner import BenchmarkCaseRunner
-    from packages.modules.benchmark.grading import GRADER_PROMPT_VERSION, SemanticGrader
+    from packages.modules.benchmark.grading import (
+        GRADER_PROMPT_VERSION,
+        MistralJudgeClient,
+        SemanticGrader,
+    )
     from packages.modules.benchmark.metrics import METRIC_VERSION
     from packages.modules.benchmark.runner import BenchmarkRunner
     from packages.modules.benchmark.service import code_fingerprint
@@ -26,8 +29,17 @@ async def _execute_async(run_id):
     async with app.router.lifespan_context(app):
         service = app.state.benchmarks
         manifest = service.store.manifest(run_id)
-        judge = service.settings.json_judge_config(service.app_settings)
-        client = JsonLLMClient(judge) if manifest["config"]["judge_enabled"] else None
+        judge_enabled = manifest["config"]["judge_enabled"]
+        judge_model = service.settings.mistral_judge_model
+        client = (
+            MistralJudgeClient(
+                api_key=service.settings.mistral_judge_api_key,
+                model=judge_model,
+                timeout_seconds=service.app_settings.llm_timeout_seconds,
+            )
+            if judge_enabled
+            else None
+        )
         try:
             cases = BenchmarkCaseRunner(
                 retriever=app.state.retriever, chat=app.state.chat,
@@ -39,7 +51,7 @@ async def _execute_async(run_id):
                 "collection": service.app_settings.qdrant_collection_name,
                 "embedding_model": service.app_settings.embedding_model,
                 "answer_model": service.app_settings.llm_model,
-                "judge_model": judge.model if client else None,
+                "judge_model": judge_model if client else None,
                 "chat_context_chars": service.app_settings.chat_context_chars,
                 "chat_prompt_version": AGENTIC_PROMPT_VERSION,
                 "judge_prompt_version": GRADER_PROMPT_VERSION if client else None,
