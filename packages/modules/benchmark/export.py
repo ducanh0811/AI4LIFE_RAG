@@ -27,7 +27,7 @@ def csv_chunks(cases):
     columns = ["case_id", "state", "question", "expected_answer", "actual_answer", "difficulty",
                "type", "hops", "needs_image", "evidence_recall_at_k", "mrr_at_k", "page_hit_at_k",
                "correctness", "faithfulness", "lexical_key_fact_coverage", "citation_reference_validity",
-               "total_ms", "error"]
+               "answer_ms", "total_ms", "llm_calls", "agentic_branch", "error"]
     buffer = io.StringIO(newline="")
     writer = csv.writer(buffer)
     yield "\ufeff"
@@ -37,8 +37,13 @@ def csv_chunks(cases):
         buffer.seek(0)
         buffer.truncate(0)
         metrics = {**case.get("metrics", {}).get("retrieval", {}), **case.get("metrics", {}).get("qa", {})}
+        agentic = case.get("agentic") or {}
         values = {**case, **metrics, "expected_answer": case.get("gold", {}).get("answer"),
-                  "actual_answer": case.get("answer"), "total_ms": case.get("timings", {}).get("total_ms"),
+                  "actual_answer": case.get("answer"),
+                  "answer_ms": case.get("timings", {}).get("answer_ms"),
+                  "total_ms": case.get("timings", {}).get("total_ms"),
+                  "llm_calls": agentic.get("llm_calls"),
+                  "agentic_branch": agentic.get("branch"),
                   "error": json.dumps(case["error"], ensure_ascii=False) if case.get("error") else ""}
         writer.writerow(csv_cell(values.get(column)) for column in columns)
         yield buffer.getvalue()

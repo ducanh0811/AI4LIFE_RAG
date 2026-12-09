@@ -127,5 +127,6 @@ class CaseResult(StrictModel):
     metrics: dict[str, Any] = Field(default_factory=dict)
     timings: dict[str, Any] = Field(default_factory=dict)
     usage: dict[str, int] | None = None
+    agentic: dict[str, Any] = Field(default_factory=dict)
     grading: dict[str, Any] | None = None
     error: dict[str, Any] | None = None

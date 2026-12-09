@@ -32,9 +32,15 @@ class BenchmarkSettings(BaseSettings):
     def json_judge_config(self, defaults):
         from packages.llm_json import JsonLLMConfig
 
+        using_default_model = not self.benchmark_judge_model and not self.benchmark_judge_base_url
+        enable_thinking = (
+            False if using_default_model and getattr(defaults, "llm_disable_thinking", False) else None
+        )
         return JsonLLMConfig(
             self.benchmark_judge_base_url or defaults.llm_base_url,
             self.benchmark_judge_api_key or defaults.llm_api_key,
             self.benchmark_judge_model or defaults.llm_model,
-            defaults.llm_timeout_seconds, defaults.llm_max_tokens,
+            defaults.llm_timeout_seconds,
+            defaults.llm_max_tokens,
+            enable_thinking=enable_thinking,
         )

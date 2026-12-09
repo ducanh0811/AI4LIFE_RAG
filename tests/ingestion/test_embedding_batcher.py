@@ -1,3 +1,4 @@
+import httpx
 import pytest
 
 from packages.modules.ingestion.core.config import Settings
@@ -28,13 +29,25 @@ class RecordingEncoder:
 
 
 def _batcher(
-    *, batch_size: int = 10, max_payload_tokens: int = 4000, max_input_tokens: int = 1200
+    *,
+    batch_size: int = 10,
+    max_payload_tokens: int = 4000,
+    max_input_tokens: int = 1200,
+    max_retries: int = 3,
+    retry_backoff_seconds: float = 0.0,
+    sleep=None,
 ) -> IndexingEmbeddingBatcher:
+    kwargs = {}
+    if sleep is not None:
+        kwargs["sleep"] = sleep
     return IndexingEmbeddingBatcher(
         token_counter=WordCounter(),
         batch_size=batch_size,
         max_payload_tokens=max_payload_tokens,
         max_input_tokens=max_input_tokens,
+        max_retries=max_retries,
+        retry_backoff_seconds=retry_backoff_seconds,
+        **kwargs,
     )
 
 
@@ -147,3 +160,104 @@ def test_from_settings_reads_the_indexing_embedding_limits():
     batcher.encode_many(texts=["a", "b", "c", "d", "e"], dense_encoder=encoder)
 
     assert [len(batch) for batch in encoder.batches] == [4, 1]
+
+
+def _http_status_error(status_code: int) -> httpx.HTTPStatusError:
+    request = httpx.Request("POST", "http://embed/v1/embeddings")
+    response = httpx.Response(status_code, request=request)
+    return httpx.HTTPStatusError(f"HTTP {status_code}", request=request, response=response)
+
+
+def test_transient_error_retries_only_the_failed_batch_with_backoff():
+    calls: list[tuple[str, ...]] = []
+    sleeps: list[float] = []
+    failures_left = {"b2": 2}
+
+    class FlakyEncoder:
+        def encode_many(self, texts):
+            batch = tuple(texts)
+            calls.append(batch)
+            if batch == ("c", "d") and failures_left["b2"] > 0:
+                failures_left["b2"] -= 1
+                if failures_left["b2"] == 1:
+                    raise httpx.ReadTimeout("timeout")
+                raise _http_status_error(503)
+            return tuple((float(len(t)),) for t in texts)
+
+    vectors = _batcher(
+        batch_size=2,
+        max_retries=3,
+        retry_backoff_seconds=1.5,
+        sleep=sleeps.append,
+    ).encode_many(texts=["a", "b", "c", "d", "e"], dense_encoder=FlakyEncoder())
+
+    assert len(vectors) == 5
+    # Batch 1 ("a", "b") is never re-sent; only batch 2 retries twice, then batch 3 succeeds.
+    assert calls == [
+        ("a", "b"),
+        ("c", "d"),
+        ("c", "d"),
+        ("c", "d"),
+        ("e",),
+    ]
+    assert sleeps == [1.5, 3.0]
+
+
+def test_transient_429_is_retried_and_exhausting_retries_reraises():
+    attempts = 0
+    sleeps: list[float] = []
+
+    class RateLimitedEncoder:
+        def encode_many(self, texts):
+            nonlocal attempts
+            attempts += 1
+            raise _http_status_error(429)
+
+    with pytest.raises(httpx.HTTPStatusError):
+        _batcher(
+            batch_size=2,
+            max_retries=2,
+            retry_backoff_seconds=6.0,
+            sleep=sleeps.append,
+        ).encode_many(texts=["a", "b"], dense_encoder=RateLimitedEncoder())
+
+    assert attempts == 3
+    # Backoff is capped at 10s.
+    assert sleeps == [6.0, 10.0]
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        _http_status_error(400),
+        _http_status_error(401),
+        ValueError("Harrier 0.6B must return 1024-dimensional embeddings"),
+    ],
+)
+def test_permanent_errors_are_not_retried(error):
+    attempts = 0
+    sleeps: list[float] = []
+
+    class FailingEncoder:
+        def encode_many(self, texts):
+            nonlocal attempts
+            attempts += 1
+            raise error
+
+    with pytest.raises(type(error)):
+        _batcher(
+            batch_size=2,
+            max_retries=3,
+            retry_backoff_seconds=1.0,
+            sleep=sleeps.append,
+        ).encode_many(texts=["a"], dense_encoder=FailingEncoder())
+
+    assert attempts == 1
+    assert sleeps == []
+
+
+def test_constructor_rejects_negative_retry_settings():
+    with pytest.raises(ValueError, match="max_retries"):
+        _batcher(max_retries=-1)
+    with pytest.raises(ValueError, match="retry_backoff_seconds"):
+        _batcher(retry_backoff_seconds=-0.5)

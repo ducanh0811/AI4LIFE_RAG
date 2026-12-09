@@ -148,7 +148,7 @@ class BenchmarkStore:
         path = self._run(run_id) / "cases" / filename
         digest = self._write(path, result)
         short = {field: result[field] for field in (
-            "case_id", "state", "difficulty", "type", "needs_image", "hops", "metrics", "usage",
+            "case_id", "state", "difficulty", "type", "needs_image", "hops", "metrics", "usage", "agentic",
         )}
         short["timings"] = {key: value for key, value in result["timings"].items() if key.endswith("_ms")}
         try:

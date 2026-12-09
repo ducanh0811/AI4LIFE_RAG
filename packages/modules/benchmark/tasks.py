@@ -15,12 +15,12 @@ class BenchmarkTaskQueue:
 async def _execute_async(run_id):
     from packages.llm_json import JsonLLMClient
     from packages.main import create_app
+    from packages.modules.agentic_rag.prompts import AGENTIC_PROMPT_VERSION
     from packages.modules.benchmark.case_runner import BenchmarkCaseRunner
     from packages.modules.benchmark.grading import GRADER_PROMPT_VERSION, SemanticGrader
     from packages.modules.benchmark.metrics import METRIC_VERSION
     from packages.modules.benchmark.runner import BenchmarkRunner
     from packages.modules.benchmark.service import code_fingerprint
-    from packages.modules.chat.context import CHAT_PROMPT_VERSION
 
     app = create_app()
     async with app.router.lifespan_context(app):
@@ -41,7 +41,7 @@ async def _execute_async(run_id):
                 "answer_model": service.app_settings.llm_model,
                 "judge_model": judge.model if client else None,
                 "chat_context_chars": service.app_settings.chat_context_chars,
-                "chat_prompt_version": CHAT_PROMPT_VERSION,
+                "chat_prompt_version": AGENTIC_PROMPT_VERSION,
                 "judge_prompt_version": GRADER_PROMPT_VERSION if client else None,
             }
             return await BenchmarkRunner(

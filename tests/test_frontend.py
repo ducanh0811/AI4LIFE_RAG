@@ -118,7 +118,13 @@ def test_monitoring_matches_real_chat_usage_and_excludes_content():
             lambda request: httpx.Response(
                 200,
                 json={
-                    "choices": [{"message": {"content": "private answer"}}],
+                    "choices": [
+                        {
+                            "message": {
+                                "content": '{"action":"answer","answer":"private answer","evidence_ids":["E1"]}'
+                            }
+                        }
+                    ],
                     "usage": {"prompt_tokens": 10, "completion_tokens": 4, "total_tokens": 14},
                 },
             )

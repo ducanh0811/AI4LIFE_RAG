@@ -21,7 +21,7 @@ class HttpChatModel:
             transport=transport,
         )
 
-    async def complete(self, *, messages):
+    async def complete(self, *, messages, json_mode: bool = False):
         if not self.settings.llm_model.strip():
             raise RuntimeError("LLM_MODEL must be configured")
         response = await self.client.post(
@@ -31,6 +31,12 @@ class HttpChatModel:
                 "messages": messages,
                 "max_tokens": self.settings.llm_max_tokens,
                 "temperature": 0.3,
+                **(
+                    {"chat_template_kwargs": {"enable_thinking": False}}
+                    if self.settings.llm_disable_thinking
+                    else {}
+                ),
+                **({"response_format": {"type": "json_object"}} if json_mode else {}),
             },
         )
         response.raise_for_status()
