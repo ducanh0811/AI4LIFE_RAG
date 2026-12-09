@@ -1,6 +1,6 @@
 import {escapeHTML as e,duration} from './format.mjs';
 
-const metricLabels={evidence_recall_at_k:'Evidence recall@K',evidence_hit_at_k:'Evidence hit@K',mrr_at_k:'MRR@K',page_hit_at_k:'Page hit@K · proxy',correctness:'Correctness · judge',faithfulness:'Faithfulness · judge',lexical_key_fact_coverage:'Key facts · lexical proxy',citation_reference_validity:'Citation references · proxy',correct_abstention:'Correct abstention',false_abstention:'False abstention'};
+const metricLabels={context_recall:'Context recall · LLM',context_precision:'Context precision · LLM',context_hit:'Context hit · LLM',mrr_at_k:'MRR@K · LLM',correctness:'Correctness · LLM',faithfulness:'Faithfulness · LLM',correct_abstention:'Correct abstention · LLM',false_abstention:'False abstention · LLM'};
 const pct=v=>v===null||v===undefined?'Chưa chấm':`${(v*100).toFixed(1)}%`;
 const dump=v=>`<pre>${e(typeof v==='string'?v:JSON.stringify(v??null,null,2))}</pre>`;
 export const terminal=state=>['completed','completed_with_errors','cancelled','failed','invalidated'].includes(state);
@@ -19,7 +19,7 @@ export function buildRunConfig(f){
   if(!Number.isInteger(concurrency)||concurrency<1||concurrency>4)throw new Error('Concurrency từ 1 đến 4.');
   if(!f.dataset_id)throw new Error('Chọn dataset trước khi chạy.');
   const split=v=>(v||'').split(',').map(s=>s.trim()).filter(Boolean);
-  return {dataset_id:f.dataset_id,mode:f.mode||'retrieval',judge_enabled:f.mode==='qa'&&!!f.judge_enabled,
+  return {dataset_id:f.dataset_id,mode:f.mode||'retrieval',judge_enabled:f.judge_enabled===undefined?true:!!f.judge_enabled,
     retrieval:{mode:f.retrieval_mode||'hybrid',top_k,top_n},concurrency,
     filters:{difficulty:split(f.difficulty),types:split(f.types),case_ids:split(f.case_ids),
       needs_image:f.needs_image==='true'?true:f.needs_image==='false'?false:null,
@@ -27,14 +27,14 @@ export function buildRunConfig(f){
     ...(f.expected_source_uri?{expected_source_uri:f.expected_source_uri}:{})};
 }
 export function renderBenchmarkSummary(summary={},progress={}){
-  const primary=new Set(['evidence_recall_at_k','mrr_at_k','correctness','faithfulness']);
+  const primary=new Set(['context_recall','mrr_at_k','correctness','faithfulness']);
   const cards=advanced=>Object.entries(metricLabels).filter(([key])=>primary.has(key)!==advanced).map(([key,label])=>{const m=summary.metrics?.[key];return `<div class="bm-metric"><span>${e(label)}</span><strong>${pct(m?.mean)}</strong><small>${m?.scored??0} câu đã chấm</small></div>`;}).join('');
   const p=progress.total?Math.min(100,(progress.done||0)/progress.total*100):0;
   return `<p><b>${progress.done||0}/${progress.total||0}</b> câu đã lưu · ${progress.failed||0} lỗi</p><progress value="${p}" max="100" aria-label="Benchmark progress"></progress><div class="bm-metrics">${cards(false)}</div><details><summary>Chỉ số bổ sung và cách tính</summary><div class="bm-metrics">${cards(true)}</div>
-    <p class="muted fine">Recall chỉ tính trích dẫn ánh xạ được vào nguồn. Page hit là proxy; câu cần hình hoặc chưa ánh xạ không tự nhận điểm 0. Điểm QA ngữ nghĩa cần bật judge.</p>
+    <p class="muted fine">Tất cả chỉ số retrieval và QA đều được chấm bằng Mistral LLM judge.</p>
     </details><p class="muted">Latency p50 ${duration(summary.latency_ms?.p50)} · p95 ${duration(summary.latency_ms?.p95)} (${summary.latency_ms?.sample_count??0} mẫu) · LLM tokens ${summary.usage?.total_tokens??'Chưa có usage đầy đủ'}</p>`;
 }
-export function renderCaseRows(cases){return cases.map(c=>`<tr><td><button class="text-button" data-case="${e(c.case_key||c.case_id)}">${e(c.case_id)}</button></td><td class="bm-question">${e(c.question)}</td><td>${e(c.state)}</td><td>${e(c.difficulty)} · ${e(c.type)}${c.needs_image?' · hình':''} · ${e(c.hops)} hops</td><td>${pct(c.metrics?.retrieval?.evidence_recall_at_k)}</td><td>${pct(c.metrics?.qa?.correctness)}</td><td>${e(c.error?.stage||'')}</td></tr>`).join('');}
+export function renderCaseRows(cases){return cases.map(c=>`<tr><td><button class="text-button" data-case="${e(c.case_key||c.case_id)}">${e(c.case_id)}</button></td><td class="bm-question">${e(c.question)}</td><td>${e(c.state)}</td><td>${e(c.difficulty)} · ${e(c.type)}${c.needs_image?' · hình':''} · ${e(c.hops)} hops</td><td>${pct(c.metrics?.retrieval?.context_recall??c.metrics?.retrieval?.evidence_recall_at_k)}</td><td>${pct(c.metrics?.qa?.correctness)}</td><td>${e(c.error?.stage||'')}</td></tr>`).join('');}
 export function renderCaseDetail(c){return `<h3>${e(c.case_id)} · ${e(c.state)}</h3>${dump(c.question)}<div class="two-column"><section><h4>Đáp án chuẩn / gold</h4>${dump(c.gold)}</section><section><h4>Câu trả lời thực tế</h4>${dump(c.answer)}</section></div>
   ${c.error?`<div class="error"><h4>Lỗi</h4>${dump(c.error)}</div>`:''}<h4>Metrics / timings / usage</h4>${dump({metrics:c.metrics,timings:c.timings,usage:c.usage})}
   <h4>Ranked retrieval chunks</h4>${(c.passages||[]).map((p,i)=>`<details><summary>Rank ${i+1} · ${e(p.chunk_id)} · score ${e(p.score)} · trang ${e((p.metadata?.pages||[]).join(', '))}</summary><h4>Source text</h4>${dump(p.text??p.source_text)}<h4>Enriched search text</h4>${dump(p.metadata?.search_text??p.search_text)}<h4>Metadata / provenance</h4>${dump(p.metadata)}</details>`).join('')||'<p>Chưa có nguồn truy xuất.</p>'}

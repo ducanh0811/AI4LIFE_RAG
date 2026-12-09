@@ -54,10 +54,10 @@ class BenchmarkService:
                        "processing_profile": record.get("processing_profile", "default"),
                        "enrichment_enabled": record.get("enrichment_enabled", False)}
         return {"current_index": current, "answer_model": self.app_settings.llm_model,
-                "judge_model": self.settings.json_judge_config(self.app_settings).model,
+                "judge_model": self.settings.mistral_judge_model,
                 "embedding_model": self.app_settings.embedding_model,
                 "defaults": {"mode": "retrieval", "top_k": 8, "top_n": 50,
-                             "concurrency": self.settings.benchmark_concurrency, "judge_enabled": False},
+                             "concurrency": self.settings.benchmark_concurrency, "judge_enabled": True},
                 "metric_version": METRIC_VERSION}
 
     def _preflight(self, config, dataset):
@@ -90,9 +90,9 @@ class BenchmarkService:
         job, record, source, source_hash = self._preflight(config, dataset)
         if config.mode == "qa" and not self.app_settings.llm_model.strip():
             raise ValueError("An answer model must be configured for QA")
-        judge = self.settings.json_judge_config(self.app_settings)
-        if config.judge_enabled and not judge.model.strip():
-            raise ValueError("A judge model must be configured")
+        judge_model = self.settings.mistral_judge_model
+        if config.judge_enabled and not self.settings.mistral_judge_api_key:
+            raise ValueError("DEEPSEEK_API_KEY (Mistral API key) must be configured for LLM judge")
         if config.parent_run_id:
             parent = await self.store.get(config.parent_run_id, include_summary=False)
             if parent["dataset_hash"] != dataset.sha256 or parent["source_hash"] != source_hash:
@@ -112,7 +112,7 @@ class BenchmarkService:
             "collection": self.app_settings.qdrant_collection_name,
             "embedding_model": self.app_settings.embedding_model,
             "answer_model": self.app_settings.llm_model,
-            "judge_model": judge.model if config.judge_enabled else None,
+            "judge_model": judge_model if config.judge_enabled else None,
             "chat_context_chars": self.app_settings.chat_context_chars,
             "chat_prompt_version": CHAT_PROMPT_VERSION,
             "judge_prompt_version": GRADER_PROMPT_VERSION if config.judge_enabled else None,

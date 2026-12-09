@@ -48,6 +48,7 @@ async def test_qa_uses_one_retrieval_and_captures_exact_generator_context_withou
                                  source_text=SOURCE)
     result = await runner.run(case, BenchmarkRunConfig(
         dataset_id="dataset", mode="qa", retrieval={"mode": "sparse", "top_k": 3, "top_n": 20},
+        judge_enabled=False,
     ))
     assert result.state == "completed"
     assert retriever.calls == [{"message": case.question, "top_k": 3, "top_n": 20, "mode": "sparse"}]
@@ -77,7 +78,7 @@ async def test_canonical_abstention_is_scored_separately_from_quote_recall(case_
     retriever, model = Retriever([]), Model()
     runner = BenchmarkCaseRunner(retriever=retriever, chat=ChatService(retriever=retriever, model=model),
                                  source_text=SOURCE)
-    result = await runner.run(make_case(type=case_type), BenchmarkRunConfig(dataset_id="d", mode="qa"))
+    result = await runner.run(make_case(type=case_type), BenchmarkRunConfig(dataset_id="d", mode="qa", judge_enabled=False))
     assert result.answer == NO_INFORMATION
     assert result.metrics["qa"][metric] is True
     assert model.messages == []
@@ -88,34 +89,32 @@ async def test_retrieval_unavailable_is_failure_not_correct_abstention():
     retriever, model = Retriever(error=RuntimeError("offline")), Model()
     result = await BenchmarkCaseRunner(
         retriever=retriever, chat=ChatService(retriever=retriever, model=model), source_text=SOURCE,
-    ).run(make_case(type="unanswerable"), BenchmarkRunConfig(dataset_id="d", mode="qa"))
+    ).run(make_case(type="unanswerable"), BenchmarkRunConfig(dataset_id="d", mode="qa", judge_enabled=False))
     assert result.state == "failed" and result.error["stage"] == "retrieval"
     assert result.metrics.get("qa", {}).get("correct_abstention") is None
 
 
 async def test_model_failure_preserves_retrieved_context_and_valid_retrieval_metrics():
+    class OkJudge:
+        async def grade_retrieval(self, *args, **kwargs):
+            from packages.modules.benchmark.grading import RetrievalGradeResult
+            return RetrievalGradeResult(context_recall=1.0, context_precision=1.0, context_hit=True, mrr_at_k=1.0, first_relevant_rank=1)
+
     retriever, model = Retriever(), Model(error=RuntimeError("model failed"))
     result = await BenchmarkCaseRunner(
-        retriever=retriever, chat=ChatService(retriever=retriever, model=model), source_text=SOURCE,
-    ).run(make_case(), BenchmarkRunConfig(dataset_id="d", mode="qa"))
+        retriever=retriever, chat=ChatService(retriever=retriever, model=model), source_text=SOURCE, grader=OkJudge(),
+    ).run(make_case(), BenchmarkRunConfig(dataset_id="d", mode="qa", judge_enabled=True))
     assert result.state == "failed" and result.error["stage"] == "generation"
     assert result.passages and result.supplied_context
-    assert result.metrics["retrieval"]["evidence_recall_at_k"] == 1
-
-
-async def test_lexical_and_citation_checks_are_explicit_proxies():
-    retriever, model = Retriever(), Model(answer="Thông tin có ý nghĩa. [99]")
-    result = await BenchmarkCaseRunner(
-        retriever=retriever, chat=ChatService(retriever=retriever, model=model), source_text=SOURCE,
-    ).run(make_case(key_facts=["Thông tin có ý nghĩa", "Một ý khác"]),
-          BenchmarkRunConfig(dataset_id="d", mode="qa"))
-    assert result.metrics["qa"]["lexical_key_fact_coverage"] == 0.5
-    assert result.metrics["qa"]["citation_reference_validity"] == 0
-    assert result.metrics["qa"]["faithfulness"] is None
+    assert result.metrics["retrieval"]["context_recall"] == 1.0
 
 
 async def test_judge_failure_does_not_discard_answer_or_valid_retrieval():
     class FailedJudge:
+        async def grade_retrieval(self, *args, **kwargs):
+            from packages.modules.benchmark.grading import RetrievalGradeResult
+            return RetrievalGradeResult(context_recall=1.0, context_precision=1.0, context_hit=True, mrr_at_k=1.0, first_relevant_rank=1)
+
         async def grade(self, *args, **kwargs):
             raise RuntimeError("judge offline")
 
@@ -126,5 +125,5 @@ async def test_judge_failure_does_not_discard_answer_or_valid_retrieval():
     ).run(make_case(), BenchmarkRunConfig(dataset_id="d", mode="qa", judge_enabled=True))
     assert result.state == "failed" and result.error["stage"] == "grading"
     assert result.answer and result.passages
-    assert result.metrics["retrieval"]["evidence_recall_at_k"] == 1
+    assert result.metrics["retrieval"]["context_recall"] == 1.0
     assert result.metrics["qa"]["correctness"] is None

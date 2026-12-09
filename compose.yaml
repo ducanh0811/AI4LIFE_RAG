@@ -28,7 +28,7 @@ x-app: &app
     QDRANT_HTTP_PORT: "6333"
     QDRANT_COLLECTION_NAME: ${QDRANT_COLLECTION_NAME:-document_chunks}
     QDRANT_URL: http://qdrant:6333
-    EMBEDDING_URL: ${EMBEDDING_URL:-http://embedding:80/v1/embeddings}
+    EMBEDDING_URL: ${EMBEDDING_URL:?Set EMBEDDING_URL}
     EMBEDDING_MODEL: ${EMBEDDING_MODEL:-microsoft/harrier-oss-v1-0.6b}
     EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
     TOKENIZER_MODEL: ${TOKENIZER_MODEL:-microsoft/harrier-oss-v1-0.6b}
@@ -42,6 +42,7 @@ x-app: &app
     LLM_MODEL: ${LLM_MODEL:?Set LLM_MODEL}
     LLM_API_KEY: ${LLM_API_KEY:-}
     LLM_MAX_TOKENS: ${LLM_MAX_TOKENS:-4096}
+    LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-180}
     BENCHMARK_CONCURRENCY: ${BENCHMARK_CONCURRENCY:-1}
     BENCHMARK_LEASE_SECONDS: ${BENCHMARK_LEASE_SECONDS:-600}
     BENCHMARK_HEARTBEAT_SECONDS: ${BENCHMARK_HEARTBEAT_SECONDS:-30}
@@ -49,9 +50,8 @@ x-app: &app
     BENCHMARK_JUDGE_BASE_URL: ${BENCHMARK_JUDGE_BASE_URL:-}
     BENCHMARK_JUDGE_MODEL: ${BENCHMARK_JUDGE_MODEL:-}
     BENCHMARK_JUDGE_API_KEY: ${BENCHMARK_JUDGE_API_KEY:-}
+    DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
   depends_on:
-    embedding:
-      condition: service_healthy
     redis:
       condition: service_healthy
     neo4j:
@@ -60,29 +60,6 @@ x-app: &app
       condition: service_started
 
 services:
-  embedding:
-    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.10
-    restart: unless-stopped
-    cpus: 1.5
-    mem_limit: 2g
-    mem_reservation: 1536m
-    memswap_limit: 2g
-    environment:
-      OMP_NUM_THREADS: "2"
-      MKL_NUM_THREADS: "2"
-      RAYON_NUM_THREADS: "2"
-    command: ["--model-id", "${EMBEDDING_MODEL:-microsoft/harrier-oss-v1-0.6b}", "--pooling", "last-token", "--dtype", "float16", "--tokenization-workers", "2", "--max-concurrent-requests", "8", "--max-client-batch-size", "8", "--max-batch-tokens", "2048", "--port", "80"]
-    ports:
-      - 127.0.0.1:18080:80
-    volumes:
-      - embedding-cache:/data
-    healthcheck:
-      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:80/health"]
-      interval: 10s
-      timeout: 5s
-      start_period: 300s
-      retries: 12
-
   api:
     <<: *app
     cpus: 0.5
@@ -158,7 +135,6 @@ services:
 
 volumes:
   ingestion-artifacts:
-  embedding-cache:
   redis-data:
   qdrant-data:
   neo4j-data:

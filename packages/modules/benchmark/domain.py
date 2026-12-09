@@ -99,16 +99,10 @@ class BenchmarkRunConfig(StrictModel):
     mode: Literal["retrieval", "qa"] = "retrieval"
     filters: CaseFilters = Field(default_factory=CaseFilters)
     retrieval: RetrievalConfig = Field(default_factory=RetrievalConfig)
-    judge_enabled: bool = False
+    judge_enabled: bool = True
     concurrency: int = Field(default=1, ge=1, le=4)
     parent_run_id: str | None = None
     expected_source_uri: str | None = None
-
-    @model_validator(mode="after")
-    def judge_requires_qa(self):
-        if self.judge_enabled and self.mode != "qa":
-            raise ValueError("Semantic judge is available only in QA mode")
-        return self
 
 
 class CaseResult(StrictModel):

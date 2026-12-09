@@ -18,13 +18,14 @@ def grade_output(**overrides):
             "reason": "Nguồn 1 hỗ trợ.", "evidence_indices": [1]}], **overrides}
 
 
-def test_judge_settings_can_use_independent_model_and_retrieval_only_cannot_enable_judge():
-    shared = SimpleNamespace(llm_base_url="https://shared.test/v1", llm_model="shared-model",
-                             llm_api_key="key", llm_timeout_seconds=90, llm_max_tokens=4096)
-    config = BenchmarkSettings(_env_file=None, benchmark_judge_model="independent-judge").json_judge_config(shared)
-    assert config.model == "independent-judge" and config.base_url == shared.llm_base_url
-    with pytest.raises(ValidationError, match="QA"):
-        BenchmarkRunConfig(dataset_id="dataset", mode="retrieval", judge_enabled=True)
+def test_judge_settings_use_deepseek_key_and_allow_judge_in_retrieval_mode():
+    settings = BenchmarkSettings(_env_file=None, deepseek_api_key="mstr-test", benchmark_judge_model="mistral-large-latest")
+    assert settings.mistral_judge_model == "mistral-large-latest"
+    assert settings.mistral_judge_api_key == "mstr-test"
+    default_settings = BenchmarkSettings(_env_file=None, deepseek_api_key="mstr-test")
+    assert default_settings.mistral_judge_model == "mistral-small-latest"
+    cfg = BenchmarkRunConfig(dataset_id="dataset", mode="retrieval", judge_enabled=True)
+    assert cfg.judge_enabled is True
 
 
 async def test_judge_sees_gold_after_answer_and_only_the_actual_supplied_context():

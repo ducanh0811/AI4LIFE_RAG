@@ -67,7 +67,7 @@ export function initBenchmark({api,notice,root,apiBase=''}){
   listen('#bm-form','submit',safe(async event=>{event.preventDefault();if(session.busy)return;const b=$('#bm-start');b.disabled=true;
     try{const fields=Object.fromEntries(new FormData(event.currentTarget));fields.judge_enabled=$('#bm-judge').checked;fields.expected_source_uri=configuration.current_index?.source_uri;
       await session.start(buildRunConfig(fields));await loadHistory();}finally{b.disabled=false;}}));
-  listen('#bm-mode','change',()=>{$('#bm-judge').disabled=$('#bm-mode').value!=='qa';if($('#bm-judge').disabled)$('#bm-judge').checked=false;});
+  listen('#bm-mode','change',()=>{$('#bm-judge').disabled=false;});
   listen('#bm-dataset','change',safe(loadDataset));listen('#bm-refresh','click',safe(refresh));
   listen('#bm-upload','change',safe(async event=>{const file=event.target.files?.[0];if(!file||uploading)return;uploading=true;event.target.disabled=true;
     try{if(file.size>10*1024*1024)throw new Error('File vượt quá 10 MiB.');const cases=parseDataset(await file.text(),file.size);

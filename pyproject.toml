@@ -22,6 +22,7 @@ dependencies = [
   "qdrant-client>=1.15,<1.17",
   "celery[redis]>=5.4,<6",
   "prometheus-client>=0.21,<1",
+  "mistralai>=1.0,<2",
 ]
 
 [dependency-groups]
