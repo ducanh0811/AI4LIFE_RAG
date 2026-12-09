@@ -103,6 +103,7 @@ def create_app(settings=None, *, retriever=None, model=None):
                 retriever=app.state.retriever,
                 expand=partial(expand_by_ordinal, chunk_reader),
                 complete=complete_json,
+                complete_thinking=None,
                 context_chars=settings.chat_context_chars,
                 max_steps=2,
             )

@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 from packages.modules.chat.context import NO_INFORMATION
 
 from .context import Context
 
-AGENTIC_PROMPT_VERSION = "agentic-rag-v4"
+AGENTIC_PROMPT_VERSION = "agentic-rag-v5"
 
 DECISION_SYSTEM_PROMPT = (
     "Bạn là trợ lý kỹ thuật trả lời câu hỏi chỉ dựa trên dữ liệu được cung cấp.\n"
@@ -51,15 +51,16 @@ DECISION_SYSTEM_PROMPT = (
     "  `query` phải ngắn gọn, giữ nguyên mã kỹ thuật, tập trung vào phần còn thiếu, "
     "KHÔNG lặp lại nguyên văn `question` hay các `query` đã có trong `previous_actions`.\n\n"
     "Bước B — Nếu đã đủ thông số từ `evidence` và câu hỏi có BẤT KỲ PHÉP TÍNH SỐ HỌC NÀO "
-    "(tính tốc độ bit/ký tự, Nyquist, Shannon, cộng tổng byte/nhiều lớp/nhiều trường header, tỷ lệ %, "
+    "(tính tốc độ bit/ký tự, Nyquist, Shannon, chia đa thức CRC, cộng tổng byte/nhiều lớp/nhiều trường header, tỷ lệ %, "
     "lũy thừa, log2/log10, quy đổi dB, chuyển đổi nhị phân/hex/bit/byte) mà kết quả đó CHƯA có trong `calculations`:\n"
-    "- BẮT BUỘC gọi `calculate` trước khi `answer` (tuyệt đối KHÔNG tự tính nhẩm dù là phép cộng đơn giản). "
-    "Liệt kê đầy đủ từng công thức/lớp/trường và đại lượng trong `reason` (chú ý đủ bit khung truyền như start/data/parity/stop, "
-    "đủ mọi lớp được hỏi, đơn vị bit vs byte, đổi dB sang tỉ số `10**(dB/10)`), rồi truyền biểu thức Python hợp lệ vào `expression` "
-    "(hỗ trợ `+ - * / // % **`, `log2`, `log10`, `sqrt`, `round`, `int('1 0 1 0 1100', 2)`, `int('...', 16)`, "
-    "`bin`, `hex`, `to_hex`, `format`; có thể ngăn cách nhiều bước gán biến bằng dấu `;` ví dụ "
-    "`\"A = 1+2+3; B = 4+5; Total = A + B\"`, hoặc nhiều giá trị bằng dấu phẩy):\n"
-    '  {"reason":"Nyquist=2*H*log2(2), Shannon=H*log2(1+10**(30/10)) voi H=3000","action":"calculate","expression":"2*3000*log2(2), 3000*log2(1+10**(30/10))"}\n\n'
+    "- BẮT BUỘC gọi `calculate` trước khi `answer` (tuyệt đối KHÔNG tự tính nhẩm dù là phép cộng đơn giản hay chia XOR CRC). "
+    "Trong `expression`, ưu tiên đặt tên biến rõ cho từng trường/lớp trích từ `evidence` (đủ header, dữ liệu, FCS/LRC, start/parity/stop, delimiter, thời gian rỗi) "
+    "rồi cộng/nhân từng bước bằng `;` để không bỏ sót thành phần nào, ví dụ: "
+    "`\"header = 6; data = 8; bits = (header + data) * 11; total = bits + 33\"`. "
+    "Với bài CRC chia đa thức modulo-2, gọi trực tiếp `crc_mod2('data_bits', 'poly_bits')` (ví dụ `crc_mod2('100100', '1011')`). "
+    "Hỗ trợ `+ - * / // % **`, `log2`, `log10`, `sqrt`, `round`, `int('1 0 1 0 1100', 2)`, `int('...', 16)`, "
+    "`bin`, `hex`, `to_hex`, `format`, `crc_mod2`:\n"
+    '  {"reason":"Nyquist=2*H*log2(2), Shannon=H*log2(1+10**(30/10)) voi H=3000","action":"calculate","expression":"H = 3000; nyquist = 2 * H * log2(2); shannon = H * log2(1 + 10**(30/10))"}\n\n'
     "Bước C — Chọn `answer` khi `evidence` (và `calculations` nếu là câu tính toán) đã đủ để trả lời "
     "đầy đủ mọi vế của câu hỏi, HOẶC khi đã tìm thêm qua `previous_actions` mà chắc chắn tài liệu không có thông tin:\n"
     '  {"reason":"đã đủ thông tin từ E1","action":"answer","answer":"câu trả lời thật ngắn gọn","evidence_ids":["E1"]}\n'
@@ -92,23 +93,51 @@ FINAL_SYSTEM_PROMPT = (
 )
 
 
+MCQ_DECISION_ADDENDUM = (
+    "\n\nCHẾ ĐỘ TRẮC NGHIỆM (MCQ — vì đầu vào có trường `options`):\n"
+    "- Đối chiếu trực tiếp từng phương án trong `options` (`A, B, C, D`) với `evidence` (và `calculations` nếu có), "
+    "chú ý mọi chi tiết số liệu, đơn vị, tên biến thể, chân cắm và vế phụ.\n"
+    "- Nếu là câu tính toán mà chưa có `calculations`, vẫn phải gọi `calculate` trước — không đoán chọn con số từ `options`.\n"
+    "- KHÔNG dùng kiến thức bên ngoài nếu đối tượng được hỏi không xuất hiện trong `evidence`. "
+    "Nếu đã kiểm tra/tìm thêm mà chắc chắn tài liệu không đề cập chủ đề đó và `options` có phương án khẳng định "
+    "tài liệu không đề cập, hãy chọn chính phương án đó (`evidence_ids: []`).\n"
+    "- Khi chọn `action: \"answer\"`, BẮT BUỘC bổ sung trường `\"selected_option\"` là đúng 1 chữ cái (`\"A\"`, `\"B\"`, `\"C\"` hoặc `\"D\"`) "
+    "và đặt `\"answer\"` ngắn gọn theo dạng `\"<Chữ cái>. <nội dung phương án đúng>\"`:\n"
+    '  {"reason":"đối chiếu E1 khớp B","action":"answer","selected_option":"B","answer":"B. ...","evidence_ids":["E1"]}'
+)
+
+MCQ_FINAL_ADDENDUM = (
+    "\n\nCHẾ ĐỘ TRẮC NGHIỆM (MCQ — vì đầu vào có trường `options`):\n"
+    "- Đối chiếu từng phương án trong `options` (`A, B, C, D`) trực tiếp với `evidence` (và `calculations` nếu có).\n"
+    "- Nếu `evidence` không đề cập chủ đề được hỏi và `options` có phương án khẳng định tài liệu không đề cập, "
+    "chọn đúng phương án đó với `evidence_ids: []`.\n"
+    "- BẮT BUỘC trả về trường `\"selected_option\"` là đúng 1 chữ cái (`\"A\"`, `\"B\"`, `\"C\"` hoặc `\"D\"`) "
+    "và `\"answer\"` ngắn gọn dạng `\"<Chữ cái>. <nội dung phương án đúng>\"`:\n"
+    '  {"selected_option":"B","answer":"B. ...","evidence_ids":["E1"]}'
+)
+
+
 def build_decision_messages(
     question: str,
     context: Context,
     *,
     previous_actions: Sequence[dict] | None = None,
     calculations: Sequence[dict] | None = None,
+    options: Mapping[str, str] | None = None,
 ) -> list[dict[str, str]]:
     payload: dict[str, object] = {
         "question": question,
         "evidence": context.prompt_items,
     }
+    if options:
+        payload["options"] = dict(options)
     if previous_actions:
         payload["previous_actions"] = list(previous_actions)
     if calculations:
         payload["calculations"] = list(calculations)
+    system_prompt = DECISION_SYSTEM_PROMPT + (MCQ_DECISION_ADDENDUM if options else "")
     return [
-        {"role": "system", "content": DECISION_SYSTEM_PROMPT},
+        {"role": "system", "content": system_prompt},
         {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
     ]
 
@@ -118,14 +147,18 @@ def build_final_messages(
     context: Context,
     *,
     calculations: Sequence[dict] | None = None,
+    options: Mapping[str, str] | None = None,
 ) -> list[dict[str, str]]:
     payload: dict[str, object] = {
         "question": question,
         "evidence": context.prompt_items,
     }
+    if options:
+        payload["options"] = dict(options)
     if calculations:
         payload["calculations"] = list(calculations)
+    system_prompt = FINAL_SYSTEM_PROMPT + (MCQ_FINAL_ADDENDUM if options else "")
     return [
-        {"role": "system", "content": FINAL_SYSTEM_PROMPT},
+        {"role": "system", "content": system_prompt},
         {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
     ]

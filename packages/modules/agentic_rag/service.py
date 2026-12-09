@@ -17,6 +17,7 @@ from packages.observability import note, stage
 
 from .calculator import MAX_EXPRESSION_LENGTH, CalculationError, needs_calculation, safe_calculate
 from .context import Context, pack_context
+from .mcq import extract_selected_option, resolve_mcq_input
 from .prompts import build_decision_messages, build_final_messages
 from .schemas import Decision, FinalAnswer, Question
 
@@ -34,6 +35,7 @@ class AgenticRAG:
         search: Search,
         expand: Expand,
         complete: Complete,
+        complete_thinking: Complete | None = None,
         context_chars: int = 24000,
         agent_enabled: bool = True,
         max_steps: int = 2,
@@ -49,6 +51,7 @@ class AgenticRAG:
         self.search = search
         self.expand = expand
         self.complete = complete
+        self.complete_thinking = complete_thinking
         self.context_chars = context_chars
         self.agent_enabled = agent_enabled
         self.max_steps = max_steps
@@ -61,8 +64,12 @@ class AgenticRAG:
         *,
         capture: ChatRunCapture | None = None,
     ) -> dict[str, Any]:
+        retrieval_query, resolved_options = resolve_mcq_input(
+            question.question,
+            question.options,
+        )
         with stage("retrieval"):
-            initial = list(await self.search(question.question))
+            initial = list(await self.search(retrieval_query))
         if capture is not None:
             capture.retrieval_completed = True
             capture.retrieved_passages = list(initial)
@@ -77,29 +84,46 @@ class AgenticRAG:
         calculations: list[dict[str, Any]] = []
         answer: FinalAnswer | None = None
         llm_calls = 0
-        seen_queries = {tuple(question.question.casefold().split())}
+        seen_queries = {tuple(retrieval_query.casefold().split())}
         seen_expressions: set[str] = set()
         expanded_chunks: set[str] = set()
-        requires_calc = self.enforce_calculation_gate and needs_calculation(question.question)
-        wants_hex = bool(re.search(r"\b(hex|thập lục phân|hệ\s*16)\b", question.question, re.IGNORECASE))
+        requires_calc = self.enforce_calculation_gate and needs_calculation(retrieval_query)
+        wants_hex = bool(re.search(r"\b(hex|thập lục phân|hệ\s*16)\b", retrieval_query, re.IGNORECASE))
+        wants_crc = bool(re.search(r"\b(crc|đa thức\s+phát|checksum)\b", retrieval_query, re.IGNORECASE))
         calc_gate_prompted = False
         gate_fallback_answer: FinalAnswer | None = None
 
         if self.agent_enabled:
             for _ in range(self.max_steps):
                 messages = build_decision_messages(
-                    question.question,
+                    retrieval_query,
                     context,
                     previous_actions=prompt_actions or None,
                     calculations=calculations or None,
+                    options=resolved_options,
                 )
                 if capture is not None:
                     capture.generation_called = True
                     capture.messages = [dict(item) for item in messages]
+                # Layer 3 (Selective Thinking): activate ONLY when BOTH Layer 2 (requires_calc)
+                # and Layer 1 (calculate_gate intercepted or a calculate attempt errored) engaged.
+                use_thinking = bool(
+                    self.complete_thinking is not None
+                    and requires_calc
+                    and not calculations
+                    and (
+                        calc_gate_prompted
+                        or any(
+                            item.get("action") == "calculate" and item.get("status") == "error"
+                            for item in followups
+                        )
+                    )
+                )
+                completer = self.complete_thinking if use_thinking else self.complete
                 with stage("llm"):
                     llm_calls += 1
                     try:
-                        raw = await self.complete(messages)
+                        raw = await completer(messages)
                     except ChatOutputLimitError:
                         if gate_fallback_answer is not None:
                             answer = gate_fallback_answer
@@ -115,7 +139,11 @@ class AgenticRAG:
                     decision = Decision.model_validate_json(raw)
                     if decision.action == "answer":
                         candidate = self._validate_answer(
-                            FinalAnswer(answer=decision.answer, evidence_ids=decision.evidence_ids),
+                            FinalAnswer(
+                                answer=decision.answer,
+                                evidence_ids=decision.evidence_ids,
+                                selected_option=decision.selected_option,
+                            ),
                             context,
                         )
                         if requires_calc and not calculations and not calc_gate_prompted:
@@ -146,11 +174,16 @@ class AgenticRAG:
                     decision = None
 
                 if gate_intercepted:
+                    gate_note = (
+                        "Chưa gọi `calculate`. Hãy trả JSON `{\"reason\":\"...\",\"action\":\"calculate\",\"expression\":\"crc_mod2('data_bits','poly_bits')\"}` (KHÔNG viết vòng lặp)."
+                        if wants_crc
+                        else "Chưa gọi `calculate`. Hãy trả JSON `{\"reason\":\"...\",\"action\":\"calculate\",\"expression\":\"...\"}` bằng biểu thức toán học Python ngắn gọn."
+                    )
                     prompt_actions.append(
                         {
                             "action": "calculate_gate",
                             "status": "required",
-                            "note": "Chưa gọi `calculate`. Hãy trả JSON `{\"reason\":\"...\",\"action\":\"calculate\",\"expression\":\"...\"}` bằng biểu thức toán học Python ngắn gọn.",
+                            "note": gate_note,
                         }
                     )
                     continue
@@ -175,7 +208,10 @@ class AgenticRAG:
                             record = {**step_followup, "result": calc_value, "status": step_status}
                         except CalculationError as exc:
                             step_status = "error"
-                            record = {**step_followup, "error": str(exc), "status": step_status}
+                            err_msg = str(exc)
+                            if wants_crc:
+                                err_msg += " — Dùng duy nhất hàm crc_mod2('data_bits', 'poly_bits'), không viết vòng lặp."
+                            record = {**step_followup, "error": err_msg, "status": step_status}
                     followup_status = step_status
                     followups.append(record)
                     prompt_actions.append(record)
@@ -215,16 +251,36 @@ class AgenticRAG:
 
         if answer is None:
             answer, final_calls = await self._complete_final(
-                question.question,
+                retrieval_query,
                 context,
                 calculations=calculations or None,
+                options=resolved_options,
                 capture=capture,
             )
             llm_calls += final_calls
 
-        # Normalize empty evidence to canonical NO_INFORMATION.
+        selected_option = extract_selected_option(
+            answer.selected_option,
+            answer.answer,
+            resolved_options,
+        )
+
+        # Normalize empty evidence to canonical NO_INFORMATION for open-ended QA,
+        # while preserving MCQ selection when an unanswerable option was chosen.
         if not answer.evidence_ids:
-            answer = FinalAnswer(answer=NO_INFORMATION, evidence_ids=[])
+            if resolved_options and selected_option:
+                mcq_text = answer.answer or f"{selected_option}. {resolved_options[selected_option]}"
+                answer = FinalAnswer(
+                    answer=mcq_text,
+                    evidence_ids=[],
+                    selected_option=selected_option,
+                )
+            else:
+                answer = FinalAnswer(
+                    answer=NO_INFORMATION,
+                    evidence_ids=[],
+                    selected_option=selected_option,
+                )
 
         if capture is not None:
             # Reflect final context passages (including chunks added by expand / search_again).
@@ -258,7 +314,7 @@ class AgenticRAG:
             "context_chars",
             sum(len(str(item.get("text", ""))) for item in context.prompt_items),
         )
-        return {
+        response_payload: dict[str, Any] = {
             "question_id": question.question_id,
             "answer": answer.answer,
             "citations": citations,
@@ -271,6 +327,9 @@ class AgenticRAG:
             "evidence": evidence,
             "context": [self._source(passage) for passage in context.passages.values()],
         }
+        if resolved_options is not None:
+            response_payload["selected_option"] = selected_option
+        return response_payload
 
     @staticmethod
     def _branch_name(
@@ -293,9 +352,15 @@ class AgenticRAG:
         context: Context,
         *,
         calculations: Sequence[dict[str, Any]] | None = None,
+        options: dict[str, str] | None = None,
         capture: ChatRunCapture | None = None,
     ) -> tuple[FinalAnswer, int]:
-        messages = build_final_messages(question_text, context, calculations=calculations)
+        messages = build_final_messages(
+            question_text,
+            context,
+            calculations=calculations,
+            options=options,
+        )
         max_attempts = 1 + self.final_answer_retries
         last_error: Exception | None = None
         for attempt in range(1, max_attempts + 1):
@@ -364,6 +429,7 @@ class AgenticChatService:
         retriever,
         expand: Expand,
         complete: Complete,
+        complete_thinking: Complete | None = None,
         context_chars: int = 24000,
         max_steps: int = 2,
         agent_enabled: bool = True,
@@ -372,6 +438,7 @@ class AgenticChatService:
         self.retriever = retriever
         self.expand = expand
         self.complete = complete
+        self.complete_thinking = complete_thinking
         self.context_chars = context_chars
         self.max_steps = max_steps
         self.agent_enabled = agent_enabled
@@ -386,6 +453,7 @@ class AgenticChatService:
         mode: str = "hybrid",
         capture: ChatRunCapture | None = None,
         question_id: str | None = None,
+        options: dict[str, str] | None = None,
     ) -> dict[str, Any]:
         resolved_top_n = max(top_n, top_k * 3) if top_n == 30 else max(top_n, top_k)
         initial_retrieval_done = False
@@ -401,6 +469,7 @@ class AgenticChatService:
             search=search,
             expand=self.expand,
             complete=self.complete,
+            complete_thinking=self.complete_thinking,
             context_chars=self.context_chars,
             agent_enabled=self.agent_enabled,
             max_steps=self.max_steps,
@@ -408,7 +477,12 @@ class AgenticChatService:
         )
         try:
             return await agent.answer(
-                Question(question=message, question_id=question_id, top_k=top_k),
+                Question(
+                    question=message,
+                    question_id=question_id,
+                    top_k=top_k,
+                    options=options,
+                ),
                 capture=capture,
             )
         except (httpx.HTTPError, ResponseHandlingException, UnexpectedResponse, RuntimeError) as exc:

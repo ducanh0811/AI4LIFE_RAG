@@ -1,8 +1,12 @@
 """OpenAI-compatible HTTP model adapter."""
 
+import re
+
 import httpx
 
 from packages.observability import note
+
+_THINK_BLOCK_RE = re.compile(r"<think>.*?</think>\s*", re.DOTALL | re.IGNORECASE)
 
 
 class ChatOutputLimitError(RuntimeError):
@@ -21,9 +25,20 @@ class HttpChatModel:
             transport=transport,
         )
 
-    async def complete(self, *, messages, json_mode: bool = False):
+    async def complete(
+        self,
+        *,
+        messages,
+        json_mode: bool = False,
+        enable_thinking: bool | None = None,
+    ):
         if not self.settings.llm_model.strip():
             raise RuntimeError("LLM_MODEL must be configured")
+        thinking_kwargs: dict = {}
+        if enable_thinking is not None:
+            thinking_kwargs = {"chat_template_kwargs": {"enable_thinking": enable_thinking}}
+        elif self.settings.llm_disable_thinking:
+            thinking_kwargs = {"chat_template_kwargs": {"enable_thinking": False}}
         response = await self.client.post(
             self.settings.llm_base_url.rstrip("/") + "/chat/completions",
             json={
@@ -31,11 +46,7 @@ class HttpChatModel:
                 "messages": messages,
                 "max_tokens": self.settings.llm_max_tokens,
                 "temperature": 0.3,
-                **(
-                    {"chat_template_kwargs": {"enable_thinking": False}}
-                    if self.settings.llm_disable_thinking
-                    else {}
-                ),
+                **thinking_kwargs,
                 **({"response_format": {"type": "json_object"}} if json_mode else {}),
             },
         )
@@ -55,6 +66,8 @@ class HttpChatModel:
                     and block.get("type") == "text"
                     and isinstance(block.get("text"), str)
                 )
+            if isinstance(answer, str):
+                answer = _THINK_BLOCK_RE.sub("", answer).strip()
             if not isinstance(answer, str) or not answer.strip():
                 raise ValueError("empty model answer")
             return answer
