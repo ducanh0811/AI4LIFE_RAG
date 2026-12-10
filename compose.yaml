@@ -35,6 +35,7 @@ x-app: &app
     TOKENIZER_LOCAL_FILES_ONLY: ${TOKENIZER_LOCAL_FILES_ONLY:-true}
     INDEXING_EMBEDDING_BATCH_SIZE: ${INDEXING_EMBEDDING_BATCH_SIZE:-16}
     INDEXING_EMBEDDING_MAX_PAYLOAD_TOKENS: ${INDEXING_EMBEDDING_MAX_PAYLOAD_TOKENS:-8000}
+    INDEXING_EMBEDDING_MAX_INPUT_TOKENS: ${INDEXING_EMBEDDING_MAX_INPUT_TOKENS:-2400}
     CHUNK_SEMANTIC_BATCH_SIZE: "4"
     CHUNK_SEMANTIC_MAX_PAYLOAD_TOKENS: "2000"
     EMBEDDING_TIMEOUT_SECONDS: "120"
@@ -100,7 +101,8 @@ services:
       retries: 10
 
   qdrant:
-    image: qdrant/qdrant:v1.15.5
+    build: ./docker/qdrant
+    image: ai4life-qdrant:seeded
     cpus: 0.5
     mem_limit: 256m
     mem_reservation: 96m
@@ -113,7 +115,8 @@ services:
       - qdrant-data:/qdrant/storage
 
   neo4j:
-    image: neo4j:5.26-community
+    build: ./docker/neo4j
+    image: ai4life-neo4j:seeded
     cpus: 0.5
     mem_limit: 640m
     mem_reservation: 256m
