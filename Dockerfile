@@ -21,6 +21,7 @@ RUN .venv/bin/python -c "from transformers import AutoTokenizer; AutoTokenizer.f
 
 COPY packages ./packages
 COPY frontend ./frontend
+COPY chat_ui ./chat_ui
 COPY scripts ./scripts
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev \
     && useradd --create-home --uid 10001 appuser \

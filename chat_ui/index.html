@@ -1,0 +1,1032 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI4Industry Chat</title>
+  <style>
+    :root {
+      --bg-top: #edf4ff;
+      --bg-bottom: #f8fbff;
+      --surface: #ffffff;
+      --surface-soft: #f2f7ff;
+      --surface-user: #eef5ff;
+      --border: #d7e6fb;
+      --border-strong: #3b82f6;
+      --ink: #0f2440;
+      --ink-muted: #5a7496;
+      --ink-faint: #8aa1be;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --blue-deep: #1e3a8a;
+      --blue-pill: #dbeafe;
+      --blue-pill-border: #93c5fd;
+      --green-dot: #16a34a;
+      --red: #dc2626;
+      --shadow-card: 0 10px 30px rgba(37, 99, 235, 0.08);
+      --shadow-composer: 0 8px 28px rgba(37, 99, 235, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Subtle industrial watermark silhouettes (left factory, right gears) */
+    .bg-watermark {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.09;
+      color: #2563eb;
+    }
+    .bg-watermark.left {
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 210px;
+    }
+    .bg-watermark.right {
+      right: 16px;
+      top: 46%;
+      transform: translateY(-50%);
+      width: 190px;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: relative;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      flex: 0 0 auto;
+    }
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green-dot);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+    }
+    .status-pill.offline .status-dot {
+      background: var(--red);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
+    }
+    .status-pill.offline {
+      background: #fef2f2;
+      color: #991b1b;
+      border-color: #fecaca;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 0 0 auto;
+    }
+    .topk-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+    .topk-box select {
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 12.5px;
+      outline: none;
+      cursor: pointer;
+    }
+    .clear-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .clear-btn:hover:not(:disabled) {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: var(--blue-dark);
+    }
+    .clear-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Main Layout */
+    .workspace {
+      position: relative;
+      z-index: 1;
+      flex: 1 1 auto;
+      min-height: 0;
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Messages Container Card */
+    .chat-card {
+      flex: 1 1 auto;
+      min-height: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .messages {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .messages::-webkit-scrollbar,
+    .auto-grow::-webkit-scrollbar {
+      width: 6px;
+    }
+    .messages::-webkit-scrollbar-thumb,
+    .auto-grow::-webkit-scrollbar-thumb {
+      background: #c2d8f8;
+      border-radius: 999px;
+    }
+
+    /* Empty Welcome */
+    .welcome {
+      margin: auto;
+      text-align: center;
+      max-width: 480px;
+      padding: 24px 12px;
+    }
+    .welcome-badge {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 14px;
+      border-radius: 14px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .welcome h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      color: var(--ink);
+    }
+    .welcome p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+
+    /* User Message Bubble */
+    .msg-user {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      border: 1px solid #d7e6fb;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1e3a8a;
+    }
+    .user-box {
+      width: 100%;
+      max-width: 88%;
+      background: linear-gradient(135deg, #f2f7ff 0%, #e9f2ff 100%);
+      border: 1px solid #cfe2ff;
+      border-left: 4px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .user-q-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .q-icon {
+      flex: 0 0 auto;
+      width: 22px;
+      height: 22px;
+      margin-top: 1px;
+      border-radius: 6px;
+      background: #3b82f6;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .user-q-text {
+      font-size: 14.5px;
+      font-weight: 650;
+      color: var(--ink);
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .user-opts {
+      margin-top: 10px;
+      padding-left: 32px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 18px;
+      font-size: 13px;
+      color: #243b5a;
+      line-height: 1.45;
+    }
+    .user-opt-item b {
+      color: var(--ink);
+    }
+
+    /* Assistant Message */
+    .msg-bot {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .bot-avatar {
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+    }
+    .bot-body {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .bot-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .mcq-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--blue-pill);
+      border: 1px solid var(--blue-pill-border);
+      color: var(--blue-dark);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .bot-answer {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0b1e39;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .bot-answer.loading {
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+    .bot-answer.error {
+      font-weight: 600;
+      color: var(--red);
+    }
+    .sources {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .source-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: #f5f9ff;
+      border: 1px solid #d7e6fb;
+      color: #466287;
+      font-size: 11.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .time-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 8px;
+      background: #eff6ff;
+      border: 1px solid #cfe2ff;
+      color: var(--blue-dark);
+      font-weight: 650;
+    }
+    .meta-sep {
+      color: #c2d6f2;
+    }
+
+    /* Composer Card */
+    .composer {
+      flex: 0 0 auto;
+      background: var(--surface);
+      border: 1.5px solid #60a5fa;
+      border-radius: 18px;
+      padding: 14px 16px 12px;
+      box-shadow: var(--shadow-composer);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .composer:focus-within {
+      border-color: var(--blue);
+      box-shadow: 0 10px 30px rgba(37, 99, 235, 0.16);
+    }
+    .q-input-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #f8fbff;
+      border: 1px solid #d7e6fb;
+      border-radius: 12px;
+      padding: 9px 12px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .q-input-wrap:focus-within {
+      background: #ffffff;
+      border-color: #60a5fa;
+    }
+    .q-input-icon {
+      flex: 0 0 auto;
+      margin-top: 2px;
+      color: #6b87ad;
+    }
+    .auto-grow {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      outline: none;
+      resize: none;
+      overflow-y: hidden;
+      font: inherit;
+      color: var(--ink);
+    }
+    .auto-grow::placeholder {
+      color: var(--ink-faint);
+    }
+    #question {
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 24px;
+      max-height: 168px;
+    }
+
+    /* 2x2 Options Grid */
+    .mcq-grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 12px;
+    }
+    .mcq-field {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 7px 10px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .mcq-field:focus-within {
+      background: #ffffff;
+      border-color: #60a5fa;
+    }
+    .mcq-tag {
+      flex: 0 0 auto;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: #dbeafe;
+      color: var(--blue-dark);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mcq-input {
+      font-size: 13px;
+      line-height: 1.45;
+      min-height: 22px;
+      max-height: 84px;
+    }
+
+    /* Composer Bottom Bar */
+    .composer-footer {
+      margin-top: 11px;
+      padding-top: 10px;
+      border-top: 1px solid #edf3fc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .shortcuts {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+    .kbd {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: #f1f6fe;
+      border: 1px solid #d4e3f8;
+      color: #314d74;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .send-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border: 0;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 650;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+      transition: transform 0.1s, filter 0.15s;
+    }
+    .send-btn:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+    .send-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .send-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 720px) {
+      .workspace { padding: 10px 10px 12px; }
+      .messages { padding: 14px; }
+      .mcq-grid, .user-opts { grid-template-columns: 1fr; }
+      .user-box { max-width: 100%; }
+      .bg-watermark { display: none; }
+      .brand-sub { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Subtle Industrial SVG Watermarks -->
+  <svg class="bg-watermark left" viewBox="0 0 200 220" fill="currentColor" aria-hidden="true">
+    <rect x="20" y="75" width="32" height="125" rx="4"/>
+    <rect x="28" y="55" width="16" height="22" rx="2"/>
+    <rect x="74" y="32" width="14" height="168" rx="3"/>
+    <rect x="104" y="100" width="22" height="100" rx="3"/>
+    <path d="M52 105 H74 M52 140 H74 M88 120 H104" stroke="currentColor" stroke-width="5" fill="none"/>
+    <rect x="10" y="198" width="145" height="6" rx="3"/>
+  </svg>
+  <svg class="bg-watermark right" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="10" aria-hidden="true">
+    <circle cx="135" cy="70" r="32"/>
+    <circle cx="135" cy="70" r="11"/>
+    <circle cx="72" cy="135" r="24"/>
+    <circle cx="72" cy="135" r="8"/>
+  </svg>
+
+  <!-- Slim Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 20h20"/><path d="M4 20V8l5 3V8l5 3V4h6v16"/><path d="M9 15h.01"/><path d="M14 15h.01"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <span class="brand-title">AI4Industry Chat</span>
+            <span id="status-pill" class="status-pill">
+              <span class="status-dot"></span>
+              <span id="status-text">Đang kiểm tra…</span>
+            </span>
+          </div>
+          <div class="brand-sub">Hỗ trợ hỏi-đáp &amp; trắc nghiệm MCQ trên trình duyệt</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <label class="topk-box">
+          <span>Top K</span>
+          <select id="top-k" aria-label="Top K">
+            <option value="4">4</option>
+            <option value="6">6</option>
+            <option value="7" selected>7</option>
+            <option value="8">8</option>
+            <option value="12">12</option>
+            <option value="16">16</option>
+          </select>
+        </label>
+        <button id="clear-btn" type="button" class="clear-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>
+          </svg>
+          <span>Xóa màn hình</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Chat Workspace -->
+  <main class="workspace">
+    <section class="chat-card">
+      <div id="messages" class="messages" role="log" aria-live="polite">
+        <div id="welcome" class="welcome">
+          <div class="welcome-badge">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="16" height="16" rx="3"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>
+            </svg>
+          </div>
+          <h2>Sẵn sàng hỏi-đáp &amp; trắc nghiệm MCQ</h2>
+          <p>Nhập câu hỏi và 4 phương án A/B/C/D bên dưới (hoặc để trống A–D và nhấn <b>Enter ×2</b> để hỏi tự luận nhanh). Hệ thống sẽ hiển thị đáp án, nguồn trích dẫn và thời gian trả lời.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Composer -->
+    <form id="chat-form" class="composer" autocomplete="off">
+      <div class="q-input-wrap">
+        <svg class="q-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        <textarea
+          id="question"
+          class="auto-grow"
+          rows="1"
+          maxlength="16000"
+          placeholder="Nhập câu hỏi của bạn… (tự mở rộng theo độ dài như ChatGPT)"
+          required
+        ></textarea>
+      </div>
+
+      <div class="mcq-grid" aria-label="Các phương án trắc nghiệm (tùy chọn)">
+        <label class="mcq-field">
+          <span class="mcq-tag">A</span>
+          <textarea id="opt-A" class="auto-grow mcq-input" rows="1" maxlength="4000" placeholder="Phương án A (để trống nếu hỏi tự luận)…"></textarea>
+        </label>
+        <label class="mcq-field">
+          <span class="mcq-tag">B</span>
+          <textarea id="opt-B" class="auto-grow mcq-input" rows="1" maxlength="4000" placeholder="Phương án B…"></textarea>
+        </label>
+        <label class="mcq-field">
+          <span class="mcq-tag">C</span>
+          <textarea id="opt-C" class="auto-grow mcq-input" rows="1" maxlength="4000" placeholder="Phương án C…"></textarea>
+        </label>
+        <label class="mcq-field">
+          <span class="mcq-tag">D</span>
+          <textarea id="opt-D" class="auto-grow mcq-input" rows="1" maxlength="4000" placeholder="Phương án D…"></textarea>
+        </label>
+      </div>
+
+      <div class="composer-footer">
+        <div class="shortcuts">
+          <span>Phím tắt:</span>
+          <span><kbd class="kbd">Enter</kbd> nhảy ô / gửi</span>
+          <span>|</span>
+          <span><kbd class="kbd">Enter ×2</kbd> gửi nhanh</span>
+          <span>|</span>
+          <span><kbd class="kbd">Ctrl + Enter</kbd> gửi ngay</span>
+          <span>|</span>
+          <span><kbd class="kbd">↑↓←→</kbd> chuyển ô</span>
+          <span>|</span>
+          <span><kbd class="kbd">Shift + ↵</kbd> xuống dòng</span>
+        </div>
+        <button id="send-btn" type="submit" class="send-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+          <span>Gửi câu hỏi</span>
+        </button>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    const $ = sel => document.querySelector(sel);
+    const messagesEl = $('#messages');
+    const qEl = $('#question');
+    const optKeys = ['A', 'B', 'C', 'D'];
+    const optInputs = optKeys.map(k => $(`#opt-${k}`));
+    const fields = [qEl, ...optInputs];
+    const sendBtn = $('#send-btn');
+    const clearBtn = $('#clear-btn');
+    const initialWelcomeHTML = messagesEl.innerHTML;
+    let busy = false;
+
+    function fmtSeconds(ms) {
+      if (typeof ms !== 'number' || Number.isNaN(ms)) return '—';
+      return `${(ms / 1000).toFixed(2)} s`;
+    }
+
+    function autoResize(el, maxH) {
+      el.style.height = 'auto';
+      const next = Math.min(el.scrollHeight, maxH);
+      el.style.height = `${next}px`;
+      el.style.overflowY = el.scrollHeight > maxH ? 'auto' : 'hidden';
+    }
+    qEl.addEventListener('input', () => autoResize(qEl, 168));
+    optInputs.forEach(el => el.addEventListener('input', () => autoResize(el, 84)));
+
+    function collectOptions() {
+      const opts = {};
+      for (let i = 0; i < optKeys.length; i += 1) {
+        const val = optInputs[i].value.trim();
+        if (val) opts[optKeys[i]] = val;
+      }
+      return Object.keys(opts).length >= 2 ? opts : null;
+    }
+
+    function clearComposer() {
+      fields.forEach(f => {
+        f.value = '';
+        f.style.height = '';
+        f.style.overflowY = 'hidden';
+      });
+    }
+
+    function scrollBottom() {
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function appendUserMessage(question, options) {
+      $('#welcome')?.remove();
+      const wrap = document.createElement('div');
+      wrap.className = 'msg-user';
+
+      const chip = document.createElement('div');
+      chip.className = 'user-chip';
+      chip.innerHTML = '<span>Bạn</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+
+      const box = document.createElement('div');
+      box.className = 'user-box';
+
+      const qRow = document.createElement('div');
+      qRow.className = 'user-q-row';
+      const qIcon = document.createElement('span');
+      qIcon.className = 'q-icon';
+      qIcon.textContent = '?';
+      const qText = document.createElement('div');
+      qText.className = 'user-q-text';
+      qText.textContent = question;
+      qRow.append(qIcon, qText);
+      box.append(qRow);
+
+      if (options) {
+        const grid = document.createElement('div');
+        grid.className = 'user-opts';
+        for (const [k, v] of Object.entries(options)) {
+          const item = document.createElement('div');
+          item.className = 'user-opt-item';
+          const b = document.createElement('b');
+          b.textContent = `${k}. `;
+          item.append(b, document.createTextNode(v));
+          grid.append(item);
+        }
+        box.append(grid);
+      }
+
+      wrap.append(chip, box);
+      messagesEl.append(wrap);
+      scrollBottom();
+    }
+
+    function createBotMessage() {
+      const wrap = document.createElement('div');
+      wrap.className = 'msg-bot';
+      wrap.innerHTML = `
+        <div class="bot-avatar" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="3"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>
+          </svg>
+        </div>
+        <div class="bot-body">
+          <div class="bot-name">AI4Industry Chat</div>
+          <div class="bot-answer loading">Đang truy xuất nguồn và suy luận câu trả lời…</div>
+        </div>
+      `;
+      messagesEl.append(wrap);
+      scrollBottom();
+      return wrap;
+    }
+
+    // 2D Arrow navigation + Enter flow (same exact UX as main Playground)
+    const navGrid = {
+      0: { down: 1 },
+      1: { up: 0, down: 3, right: 2 },
+      2: { up: 0, down: 4, left: 1 },
+      3: { up: 1, right: 4 },
+      4: { up: 2, left: 3 },
+    };
+    fields.forEach((field, idx) => {
+      field.addEventListener('keydown', event => {
+        if (event.isComposing) return;
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key) && !event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey) {
+          if (field.selectionStart !== field.selectionEnd) return;
+          const pos = field.selectionStart, val = field.value;
+          const onFirst = !val.slice(0, pos).includes('\n');
+          const onLast = !val.slice(pos).includes('\n');
+          let targetIdx = null;
+          if (event.key === 'ArrowUp' && onFirst) targetIdx = navGrid[idx]?.up ?? null;
+          else if (event.key === 'ArrowDown' && onLast) targetIdx = navGrid[idx]?.down ?? null;
+          else if (event.key === 'ArrowLeft' && pos === 0) targetIdx = navGrid[idx]?.left ?? null;
+          else if (event.key === 'ArrowRight' && pos === val.length) targetIdx = navGrid[idx]?.right ?? null;
+          if (targetIdx !== null) {
+            event.preventDefault();
+            const next = fields[targetIdx];
+            next.focus();
+            const caret = event.key === 'ArrowRight' ? 0 : next.value.length;
+            next.setSelectionRange(caret, caret);
+          }
+          return;
+        }
+        if (event.key !== 'Enter') return;
+        if (event.ctrlKey || event.metaKey) {
+          event.preventDefault();
+          $('#chat-form').requestSubmit();
+          return;
+        }
+        if (event.shiftKey) return;
+        event.preventDefault();
+        if (idx === 0) {
+          if (!qEl.value.trim()) return;
+          optInputs[0].focus();
+          return;
+        }
+        if (idx === 1 && !optInputs.some(el => el.value.trim())) {
+          $('#chat-form').requestSubmit();
+          return;
+        }
+        if (idx < fields.length - 1) {
+          fields[idx + 1].focus();
+        } else {
+          $('#chat-form').requestSubmit();
+        }
+      });
+    });
+
+    // Smart Paste 2-4 lines into Option A -> auto-split into A/B/C/D
+    optInputs[0].addEventListener('paste', event => {
+      const pasted = (event.clipboardData || window.clipboardData)?.getData('text') || '';
+      const lines = pasted.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (lines.length < 2 || lines.length > 4) return;
+      if (optInputs.slice(1).some(el => el.value.trim())) return;
+      event.preventDefault();
+      lines.forEach((line, i) => {
+        optInputs[i].value = line.replace(/^(?:[-*•]\s*)?(?:\(?[A-Da-d1-4]\)?[\.\)\:]|\([A-Da-d1-4]\))\s+/, '').trim();
+        autoResize(optInputs[i], 84);
+      });
+      optInputs[Math.min(lines.length - 1, optInputs.length - 1)].focus();
+    });
+
+    // Live Submit
+    $('#chat-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      if (busy) return;
+      const text = qEl.value.trim();
+      if (!text) { qEl.focus(); return; }
+      const topK = Number($('#top-k').value) || 8;
+      const options = collectOptions();
+
+      busy = true;
+      sendBtn.disabled = true;
+      clearBtn.disabled = true;
+      appendUserMessage(text, options);
+      clearComposer();
+
+      const botEl = createBotMessage();
+      const bodyEl = botEl.querySelector('.bot-body');
+      const answerEl = botEl.querySelector('.bot-answer');
+      const t0 = performance.now();
+      const timerId = setInterval(() => {
+        const elapsed = ((performance.now() - t0) / 1000).toFixed(1);
+        answerEl.textContent = `Đang truy xuất nguồn và suy luận câu trả lời… (${elapsed}s)`;
+      }, 150);
+
+      try {
+        const payload = options ? { message: text, top_k: topK, options } : { message: text, top_k: topK };
+        const resp = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await resp.json();
+        clearInterval(timerId);
+        if (!resp.ok) {
+          throw new Error(data.detail || `HTTP ${resp.status}`);
+        }
+
+        const clientMs = performance.now() - t0;
+        answerEl.classList.remove('loading');
+        answerEl.textContent = data.answer || '(Không có nội dung trả lời)';
+
+        if (data.selected_option) {
+          const badge = document.createElement('div');
+          badge.className = 'mcq-badge';
+          badge.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.2 14.2L6.6 12l1.41-1.41 2.79 2.78 5.59-5.59L17.8 9.2l-7 7z"/></svg><span>Đáp án: ${data.selected_option}</span>`;
+          answerEl.before(badge);
+        }
+
+        if (Array.isArray(data.citations) && data.citations.length > 0) {
+          const sources = document.createElement('div');
+          sources.className = 'sources';
+          for (const cit of data.citations) {
+            const chip = document.createElement('span');
+            chip.className = 'source-chip';
+            chip.title = cit.source_uri || cit.chunk_id;
+            chip.textContent = `[${cit.index}] ${cit.chunk_id}`;
+            sources.append(chip);
+          }
+          bodyEl.append(sources);
+        }
+
+        const backendMs = data.performance?.total_ms;
+        const llmCalls = data.llm_calls ?? 1;
+        const branch = data.agentic_branch || 'direct_answer';
+        const meta = document.createElement('div');
+        meta.className = 'meta-row';
+        meta.innerHTML = `
+          <span class="time-pill">⏱ ${fmtSeconds(backendMs)} backend · ${fmtSeconds(clientMs)} client</span>
+          <span class="meta-sep">|</span>
+          <span>${llmCalls} LLM call${llmCalls > 1 ? 's' : ''} · ${branch}</span>
+        `;
+        bodyEl.append(meta);
+      } catch (err) {
+        clearInterval(timerId);
+        answerEl.classList.remove('loading');
+        answerEl.classList.add('error');
+        answerEl.textContent = `Không thể hoàn tất câu trả lời: ${err.message}`;
+      } finally {
+        busy = false;
+        sendBtn.disabled = false;
+        clearBtn.disabled = false;
+        scrollBottom();
+        qEl.focus();
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      if (busy) return;
+      messagesEl.innerHTML = initialWelcomeHTML;
+      clearComposer();
+      qEl.focus();
+    });
+
+    async function checkHealth() {
+      const pill = $('#status-pill');
+      const txt = $('#status-text');
+      try {
+        const resp = await fetch('/api/health');
+        const data = await resp.json();
+        if (resp.ok && data.status === 'ready') {
+          pill.classList.remove('offline');
+          txt.textContent = `Ready · Port ${window.location.port || '9012'}`;
+        } else {
+          pill.classList.add('offline');
+          txt.textContent = `API offline (${data.api_base || ''})`;
+        }
+      } catch {
+        pill.classList.add('offline');
+        txt.textContent = 'Mất kết nối backend';
+      }
+    }
+
+    checkHealth();
+    setInterval(checkHealth, 15000);
+    qEl.focus();
+  </script>
+</body>
+</html>

@@ -70,6 +70,31 @@ services:
     ports:
       - ${API_BIND:-127.0.0.1}:${API_PORT:-8000}:8000
 
+  chat-ui:
+    image: ${APP_IMAGE:-ai4life-rag:local}
+    build:
+      context: .
+      args:
+        TOKENIZER_MODEL: ${TOKENIZER_MODEL:-microsoft/harrier-oss-v1-0.6b}
+    restart: unless-stopped
+    init: true
+    cpus: 0.25
+    mem_limit: 128m
+    mem_reservation: 32m
+    memswap_limit: 128m
+    command: ["python", "chat_ui/server.py", "--host", "0.0.0.0", "--port", "9012", "--api-base", "http://api:8000"]
+    ports:
+      - ${API_BIND:-127.0.0.1}:${CHAT_UI_PORT:-9012}:9012
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9012/api/health', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 15s
+      retries: 8
+
   worker:
     <<: *app
     cpus: 1.0
