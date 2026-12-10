@@ -209,14 +209,18 @@ def test_agentic_chat_service_integrates_with_benchmark_case_runner():
         runner.run(
             case,
             BenchmarkRunConfig(
-                dataset_id="ds", mode="qa", retrieval={"mode": "hybrid", "top_k": 8, "top_n": 30}
+                dataset_id="ds",
+                mode="qa",
+                judge_enabled=False,
+                retrieval={"mode": "hybrid", "top_k": 8, "top_n": 30},
             ),
         )
     )
     assert result.state == "completed"
     assert result.answer == "Thông tin có ý nghĩa."
     assert len(result.supplied_context) == 1
-    assert result.metrics["qa"]["lexical_key_fact_coverage"] == 1.0
+    assert result.agentic["llm_calls"] == 1
+    assert result.agentic["branch"] == "direct_answer"
 
 
 def test_calculate_tool_step_passes_exact_result_to_answer_turn():

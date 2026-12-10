@@ -3,6 +3,7 @@
 from .calculator import CalculationError, needs_calculation, safe_calculate
 from .context import Context, pack_context
 from .expand import expand_by_ordinal
+from .mcq import extract_selected_option, parse_mcq_message, resolve_mcq_input
 from .prompts import AGENTIC_PROMPT_VERSION, build_decision_messages, build_final_messages
 from .schemas import ChatRequest, Decision, FinalAnswer, Question
 from .service import AgenticChatService, AgenticRAG
@@ -20,7 +21,9 @@ __all__ = [
     "build_decision_messages",
     "build_final_messages",
     "expand_by_ordinal",
+    "extract_selected_option",
     "needs_calculation",
-    "pack_context",
+    "parse_mcq_message",
+    "resolve_mcq_input",
     "safe_calculate",
 ]

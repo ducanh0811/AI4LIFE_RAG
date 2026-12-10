@@ -11,6 +11,7 @@ class ChatRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     message: str = Field(min_length=1, max_length=16000)
     top_k: int = Field(default=8, ge=1, le=50)
+    options: dict[str, str] | None = None
 
     @field_validator("message")
     @classmethod
@@ -25,12 +26,14 @@ class Question(BaseModel):
     question: str = Field(min_length=1, max_length=16000)
     question_id: str | None = None
     top_k: int = Field(default=8, ge=1, le=50)
+    options: dict[str, str] | None = None
 
 
 class FinalAnswer(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     answer: str = Field(min_length=1)
     evidence_ids: list[str] = Field(default_factory=list)
+    selected_option: str | None = None
 
 
 class Decision(BaseModel):
@@ -39,6 +42,7 @@ class Decision(BaseModel):
     action: Literal["answer", "search_again", "expand", "calculate"]
     answer: str | None = None
     evidence_ids: list[str] = Field(default_factory=list)
+    selected_option: str | None = None
     query: str | None = None
     chunk_id: str | None = None
     expression: str | None = None

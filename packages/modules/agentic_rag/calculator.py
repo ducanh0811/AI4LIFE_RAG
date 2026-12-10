@@ -44,6 +44,11 @@ _CALCULATION_PATTERNS: tuple[re.Pattern[str], ...] = (
         r"\b(giới hạn\s+shannon|định lý\s+shannon|định lý\s+nyquist|tốc độ dữ liệu hữu ích|mỗi giây truyền được bao nhiêu|hiệu suất truyền|overhead)\b",
         re.IGNORECASE,
     ),
+    # Explicit CRC polynomial / checksum bit calculation
+    re.compile(
+        r"\b(đa thức\s+phát|checksum|phần dư\s+crc|crc\b.{0,40}\b[01]{3,})\b",
+        re.IGNORECASE,
+    ),
 )
 
 _BINARY_OPS: dict[type[ast.operator], Any] = {
@@ -157,6 +162,28 @@ def _safe_to_hex(value: Any) -> str:
     return format(value, "X")
 
 
+def _safe_crc_mod2(data_bits: Any, poly_bits: Any) -> str:
+    """Compute binary CRC modulo-2 division: returns remainder and transmitted bitstring."""
+    if not isinstance(data_bits, str) or not isinstance(poly_bits, str):
+        raise CalculationError("crc_mod2() requires two bit strings, e.g. crc_mod2('100100', '1011')")
+    data = data_bits.strip().replace(" ", "").replace("_", "")
+    poly = poly_bits.strip().replace(" ", "").replace("_", "")
+    if not data or not poly or any(c not in "01" for c in data) or any(c not in "01" for c in poly):
+        raise CalculationError("crc_mod2() arguments must contain only 0 and 1")
+    if len(data) > 64 or not (2 <= len(poly) <= 33) or poly[0] != "1":
+        raise CalculationError("crc_mod2() poly must start with '1' (len 2..33) and data len <= 64")
+    k = len(poly) - 1
+    work = [int(c) for c in data] + [0] * k
+    div = [int(c) for c in poly]
+    for i in range(len(data)):
+        if work[i] == 1:
+            for j in range(len(div)):
+                work[i + j] ^= div[j]
+    remainder = "".join(str(b) for b in work[-k:])
+    transmitted = data + remainder
+    return f"remainder={remainder}, transmitted={transmitted}"
+
+
 _FUNCTIONS: dict[str, Any] = {
     "abs": abs,
     "round": _safe_round,
@@ -183,6 +210,7 @@ _FUNCTIONS: dict[str, Any] = {
     "format": _safe_format,
     "from_bin": _safe_from_bin,
     "to_hex": _safe_to_hex,
+    "crc_mod2": _safe_crc_mod2,
 }
 
 _RESERVED_NAMES = set(_CONSTANTS) | set(_FUNCTIONS)

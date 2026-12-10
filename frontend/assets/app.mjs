@@ -68,18 +68,45 @@ function message(role, text) {
   $('#messages').append(el); $('#messages').scrollTop = $('#messages').scrollHeight;
   return el;
 }
+const optKeys = ['A', 'B', 'C', 'D'];
+const optInputs = optKeys.map(k => $(`#opt-${k}`));
+const composerFields = [$('#question'), ...optInputs];
+function collectOptions() {
+  const opts = {};
+  for (let i = 0; i < optKeys.length; i += 1) {
+    const val = optInputs[i].value.trim();
+    if (val) opts[optKeys[i]] = val;
+  }
+  return Object.keys(opts).length >= 2 ? opts : null;
+}
+function clearComposer() {
+  $('#question').value = '';
+  for (const input of optInputs) input.value = '';
+}
 $('#chat-form').addEventListener('submit', async event => {
   event.preventDefault(); if (busy) return;
   const text = $('#question').value.trim(), topK = Number($('#top-k').value);
-  if (!text) return;
+  if (!text) {$('#question').focus(); return;}
   if (!Number.isInteger(topK) || topK < 1 || topK > 50) {notice('Top K phải là số nguyên từ 1 đến 50.'); $('#top-k').focus(); return;}
+  const options = collectOptions();
   busy = true; $('#send').disabled = true; $('#clear-chat').disabled = true;
-  message('user', text); $('#question').value = '';
+  const userDisplay = options
+    ? `${text}\n${Object.entries(options).map(([k, v]) => `${k}. ${v}`).join('\n')}`
+    : text;
+  message('user', userDisplay); clearComposer();
   const answer = message('assistant', 'Đang truy xuất nguồn và tạo câu trả lời…');
   const start = performance.now();
   try {
-    const result = await api('/v1/chat', post({message:text, top_k:topK}));
-    answer.querySelector('.message-text').textContent = result.answer;
+    const payload = options ? {message:text, top_k:topK, options} : {message:text, top_k:topK};
+    const result = await api('/v1/chat', post(payload));
+    const textEl = answer.querySelector('.message-text');
+    textEl.textContent = result.answer;
+    if (result.selected_option) {
+      const pill = document.createElement('span');
+      pill.className = 'mcq-badge';
+      pill.textContent = `Đáp án: ${result.selected_option}`;
+      textEl.before(pill);
+    }
     if (result.fallback_reason === 'retrieval_unavailable') {
       const fallback = document.createElement('p');
       fallback.className = 'muted fine';
@@ -98,9 +125,73 @@ $('#chat-form').addEventListener('submit', async event => {
     run.addEventListener('click', () => {renderRun(result.performance, $('#run-detail'));}); answer.append(run);
     renderRun(result.performance, $('#run-detail'));
   } catch (error) {answer.querySelector('.message-text').textContent = `Không thể hoàn tất câu trả lời. ${error.message}`; answer.classList.add('error');}
-  finally {busy = false; $('#send').disabled = false; $('#clear-chat').disabled = false; $('#messages').scrollTop = $('#messages').scrollHeight; refreshMetrics();}
+  finally {busy = false; $('#send').disabled = false; $('#clear-chat').disabled = false; $('#messages').scrollTop = $('#messages').scrollHeight; $('#question').focus(); refreshMetrics();}
 });
-$('#question').addEventListener('keydown', event => {if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {event.preventDefault(); $('#chat-form').requestSubmit();}});
+const navGrid = {
+  0: {down: 1},
+  1: {up: 0, down: 3, right: 2},
+  2: {up: 0, down: 4, left: 1},
+  3: {up: 1, right: 4},
+  4: {up: 2, left: 3},
+};
+composerFields.forEach((field, idx) => {
+  field.addEventListener('keydown', event => {
+    if (event.isComposing) return;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key) && !event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey) {
+      if (field.selectionStart !== field.selectionEnd) return;
+      const pos = field.selectionStart, val = field.value;
+      const atStart = pos === 0, atEnd = pos === val.length;
+      const onFirstLine = !val.slice(0, pos).includes('\n');
+      const onLastLine = !val.slice(pos).includes('\n');
+      let targetIdx = null;
+      if (event.key === 'ArrowUp' && onFirstLine) targetIdx = navGrid[idx]?.up ?? null;
+      else if (event.key === 'ArrowDown' && onLastLine) targetIdx = navGrid[idx]?.down ?? null;
+      else if (event.key === 'ArrowLeft' && atStart) targetIdx = navGrid[idx]?.left ?? null;
+      else if (event.key === 'ArrowRight' && atEnd) targetIdx = navGrid[idx]?.right ?? null;
+      if (targetIdx !== null) {
+        event.preventDefault();
+        const next = composerFields[targetIdx];
+        next.focus();
+        const caret = event.key === 'ArrowRight' ? 0 : next.value.length;
+        next.setSelectionRange(caret, caret);
+      }
+      return;
+    }
+    if (event.key !== 'Enter') return;
+    if (event.ctrlKey || event.metaKey) {
+      event.preventDefault();
+      $('#chat-form').requestSubmit();
+      return;
+    }
+    if (event.shiftKey) return;
+    event.preventDefault();
+    if (idx === 0) {
+      if (!$('#question').value.trim()) return;
+      optInputs[0].focus();
+      return;
+    }
+    if (idx === 1 && !optInputs.some(el => el.value.trim())) {
+      $('#chat-form').requestSubmit();
+      return;
+    }
+    if (idx < composerFields.length - 1) {
+      composerFields[idx + 1].focus();
+    } else {
+      $('#chat-form').requestSubmit();
+    }
+  });
+});
+optInputs[0].addEventListener('paste', event => {
+  const pasted = (event.clipboardData || window.clipboardData)?.getData('text') || '';
+  const lines = pasted.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  if (lines.length < 2 || lines.length > 4) return;
+  if (optInputs.slice(1).some(el => el.value.trim())) return;
+  event.preventDefault();
+  lines.forEach((line, i) => {
+    optInputs[i].value = line.replace(/^(?:[-*•]\s*)?(?:\(?[A-Da-d1-4]\)?[\.\)\:]|\([A-Da-d1-4]\))\s+/, '').trim();
+  });
+  optInputs[Math.min(lines.length - 1, optInputs.length - 1)].focus();
+});
 const initialWelcome = $('#messages').innerHTML;
 $('#clear-chat').addEventListener('click', () => {if (!busy) {$('#messages').innerHTML = initialWelcome; $('#question').focus();}});
 $('#messages').addEventListener('click', event => {const button = event.target.closest('[data-prompt]'); if (button) {$('#question').value = button.dataset.prompt; $('#question').focus();}});
