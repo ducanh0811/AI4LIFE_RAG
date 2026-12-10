@@ -8,7 +8,7 @@ from packages.modules.agentic_rag.mcq import (
     resolve_mcq_input,
 )
 from packages.modules.agentic_rag.schemas import Question
-from packages.modules.agentic_rag.service import AgenticRAG
+from packages.modules.agentic_rag.service import AgenticChatService, AgenticRAG
 from packages.modules.retrieval.domain.models import RetrievedPassage
 
 
@@ -248,3 +248,117 @@ def test_passes_options_and_triggers_layer3_only_after_layer1_and_2():
     assert normal_calls == 2
     assert seen_has_options == [True, True, True]
     assert res["selected_option"] == "B"
+
+
+def test_post_answer_mental_math_gate_intercepts_unverified_arithmetic():
+    calls = 0
+
+    async def search(query):
+        return [_passage("c1", "Fast Ethernet có tốc độ truyền 100 Mbit/s, 1 byte = 8 bit.")]
+
+    async def expand(anchor):
+        return []
+
+    async def complete(messages):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            # Model tries to do mental math in `reason` without calling calculate -> intercepted!
+            return json.dumps(
+                {
+                    "reason": "64 * 8 / 100e6 = 51.2 us",
+                    "action": "answer",
+                    "selected_option": "B",
+                    "answer": "B. 51,2 µs",
+                    "evidence_ids": ["E1"],
+                }
+            )
+        if calls == 2:
+            return json.dumps(
+                {
+                    "reason": "Kiểm chứng bằng Python",
+                    "action": "calculate",
+                    "expression": "bytes_val = 64; bits = bytes_val * 8; time_us = (bits / 100e6) * 1e6; round(time_us, 2)",
+                }
+            )
+        return json.dumps(
+            {
+                "selected_option": "A",
+                "answer": "A. 5,12 µs",
+                "evidence_ids": ["E1"],
+            }
+        )
+
+    res = asyncio.run(
+        AgenticRAG(search=search, expand=expand, complete=complete).answer(
+            Question(
+                question="Một khung Ethernet có kích thước tối thiểu 64 byte. Nếu truyền trên Fast Ethernet (100 Mbit/s), thời gian truyền khung tối thiểu là bao nhiêu?",
+                options={"A": "5,12 µs", "B": "51,2 µs", "C": "0,64 µs", "D": "6,4 µs"},
+            )
+        )
+    )
+    assert calls == 3
+    assert res["selected_option"] == "A"
+    assert res["followups"][0]["action"] == "calculate"
+
+
+def test_table_lookup_with_numbers_does_not_trigger_mental_math_gate():
+    calls = 0
+
+    async def search(query):
+        return [_passage("c1", "Bảng 4.9: đường nhánh 30 trạm có chiều dài tối đa 1 mét; dòng ±10 mA cho 0,75 - 1,0 V.")]
+
+    async def expand(anchor):
+        return []
+
+    async def complete(messages):
+        nonlocal calls
+        calls += 1
+        return json.dumps(
+            {
+                "reason": "Theo E1, đường nhánh 30 trạm có chiều dài tối đa 1 mét (mức 0,75 - 1,0 V).",
+                "action": "answer",
+                "selected_option": "A",
+                "answer": "A. 1 mét",
+                "evidence_ids": ["E1"],
+            }
+        )
+
+    res = asyncio.run(
+        AgenticRAG(search=search, expand=expand, complete=complete).answer(
+            Question(
+                question="Nếu một đường nhánh (spur) có 30 trạm tham gia thì chiều dài tối đa của đường nhánh đó là bao nhiêu?",
+                options={"A": "1 mét", "B": "30 mét", "C": "60 mét", "D": "120 mét"},
+            )
+        )
+    )
+    assert calls == 1
+    assert res["selected_option"] == "A"
+    assert res["followups"] == []
+
+
+def test_search_again_widens_top_k_from_6_to_8():
+    seen_top_ks: list[int] = []
+
+    class DummyRetriever:
+        async def retrieve(self, *, message: str, top_k: int, **kwargs):
+            seen_top_ks.append(top_k)
+            return [_passage(f"c{len(seen_top_ks)}", f"Content for {message}")]
+
+    responses = iter(
+        [
+            json.dumps({"reason": "thiếu vế 2", "action": "search_again", "query": "giao thức CAN"}),
+            json.dumps({"reason": "đủ ý", "action": "answer", "answer": "Xong.", "evidence_ids": ["E1"]}),
+        ]
+    )
+
+    async def expand(anchor):
+        return []
+
+    async def complete(messages):
+        return next(responses)
+
+    svc = AgenticChatService(retriever=DummyRetriever(), expand=expand, complete=complete)
+    res = asyncio.run(svc.answer(message="So sánh PROFIBUS và CAN", top_k=6, top_n=30))
+    assert seen_top_ks == [6, 8]
+    assert res["answer"] == "Xong."

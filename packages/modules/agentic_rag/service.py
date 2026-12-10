@@ -15,7 +15,13 @@ from packages.modules.chat.model import ChatOutputLimitError
 from packages.modules.retrieval.domain.models import RetrievedPassage
 from packages.observability import note, stage
 
-from .calculator import MAX_EXPRESSION_LENGTH, CalculationError, needs_calculation, safe_calculate
+from .calculator import (
+    MAX_EXPRESSION_LENGTH,
+    CalculationError,
+    needs_calculation,
+    reason_has_mental_math,
+    safe_calculate,
+)
 from .context import Context, pack_context
 from .mcq import extract_selected_option, resolve_mcq_input
 from .prompts import build_decision_messages, build_final_messages
@@ -87,20 +93,26 @@ class AgenticRAG:
         seen_queries = {tuple(retrieval_query.casefold().split())}
         seen_expressions: set[str] = set()
         expanded_chunks: set[str] = set()
-        requires_calc = self.enforce_calculation_gate and needs_calculation(retrieval_query)
+        requires_calc = self.enforce_calculation_gate and needs_calculation(
+            retrieval_query,
+            resolved_options,
+        )
         wants_hex = bool(re.search(r"\b(hex|thập lục phân|hệ\s*16)\b", retrieval_query, re.IGNORECASE))
         wants_crc = bool(re.search(r"\b(crc|đa thức\s+phát|checksum)\b", retrieval_query, re.IGNORECASE))
         calc_gate_prompted = False
+        calc_not_needed = False
         gate_fallback_answer: FinalAnswer | None = None
 
         if self.agent_enabled:
             for _ in range(self.max_steps):
+                force_calculate = bool(requires_calc and not calculations and not calc_not_needed)
                 messages = build_decision_messages(
                     retrieval_query,
                     context,
                     previous_actions=prompt_actions or None,
                     calculations=calculations or None,
                     options=resolved_options,
+                    force_calculate=force_calculate,
                 )
                 if capture is not None:
                     capture.generation_called = True
@@ -135,6 +147,7 @@ class AgenticRAG:
                 step_followup: dict[str, Any] | None = None
                 anchor: RetrievedPassage | None = None
                 gate_intercepted = False
+                mental_math_detected = False
                 try:
                     decision = Decision.model_validate_json(raw)
                     if decision.action == "answer":
@@ -146,7 +159,13 @@ class AgenticRAG:
                             ),
                             context,
                         )
-                        if requires_calc and not calculations and not calc_gate_prompted:
+                        mental_math_detected = bool(
+                            self.enforce_calculation_gate
+                            and not calculations
+                            and not calc_not_needed
+                            and reason_has_mental_math(decision.reason, decision.answer)
+                        )
+                        if (force_calculate or mental_math_detected) and not calc_gate_prompted:
                             calc_gate_prompted = True
                             gate_intercepted = True
                             gate_fallback_answer = candidate
@@ -161,6 +180,16 @@ class AgenticRAG:
                             step_followup = {"action": "search_again", "query": query}
                     elif decision.action == "calculate":
                         expr = (decision.expression or "").strip()
+                        if force_calculate and expr.upper() in {"NONE", "NO_CALC", "N/A"}:
+                            calc_not_needed = True
+                            prompt_actions.append(
+                                {
+                                    "action": "calculate_skip",
+                                    "status": "skipped",
+                                    "note": "Không cần tính toán số học, hãy trả lời trực tiếp dựa trên evidence.",
+                                }
+                            )
+                            continue
                         expr_key = " ".join(expr.split())
                         if expr and len(expr) <= MAX_EXPRESSION_LENGTH and expr_key not in seen_expressions:
                             seen_expressions.add(expr_key)
@@ -174,11 +203,20 @@ class AgenticRAG:
                     decision = None
 
                 if gate_intercepted:
-                    gate_note = (
-                        "Chưa gọi `calculate`. Hãy trả JSON `{\"reason\":\"...\",\"action\":\"calculate\",\"expression\":\"crc_mod2('data_bits','poly_bits')\"}` (KHÔNG viết vòng lặp)."
-                        if wants_crc
-                        else "Chưa gọi `calculate`. Hãy trả JSON `{\"reason\":\"...\",\"action\":\"calculate\",\"expression\":\"...\"}` bằng biểu thức toán học Python ngắn gọn."
-                    )
+                    if wants_crc:
+                        gate_note = (
+                            "Chưa gọi `calculate`. Hãy trả JSON `{\"reason\":\"...\",\"action\":\"calculate\",\"expression\":\"crc_mod2('data_bits','poly_bits')\"}` (KHÔNG viết vòng lặp)."
+                        )
+                    elif mental_math_detected:
+                        gate_note = (
+                            "Phát hiện phép tính nhẩm trong `reason` khi chưa gọi `calculate`. "
+                            "Hãy trả JSON `{\"reason\":\"...\",\"action\":\"calculate\",\"expression\":\"...\"}` "
+                            "để Python kiểm chứng chính xác phép tính này (KHÔNG dùng `print(...)`)."
+                        )
+                    else:
+                        gate_note = (
+                            "Chưa gọi `calculate`. Hãy trả JSON `{\"reason\":\"...\",\"action\":\"calculate\",\"expression\":\"...\"}` bằng biểu thức toán học Python ngắn gọn (KHÔNG dùng `print(...)`)."
+                        )
                     prompt_actions.append(
                         {
                             "action": "calculate_gate",
@@ -448,7 +486,7 @@ class AgenticChatService:
         self,
         *,
         message: str,
-        top_k: int = 8,
+        top_k: int = 7,
         top_n: int = 30,
         mode: str = "hybrid",
         capture: ChatRunCapture | None = None,
@@ -460,8 +498,10 @@ class AgenticChatService:
 
         async def search(query: str) -> list[RetrievedPassage]:
             nonlocal initial_retrieval_done
-            options: dict[str, Any] = {"top_n": resolved_top_n, "mode": mode}
-            result = list(await self.retriever.retrieve(message=query, top_k=top_k, **options))
+            effective_top_k = max(top_k, 8) if initial_retrieval_done else top_k
+            effective_top_n = max(resolved_top_n, effective_top_k * 3)
+            options: dict[str, Any] = {"top_n": effective_top_n, "mode": mode}
+            result = list(await self.retriever.retrieve(message=query, top_k=effective_top_k, **options))
             initial_retrieval_done = True
             return result
 

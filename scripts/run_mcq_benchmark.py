@@ -31,7 +31,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--dataset", type=Path, default=DEFAULT_DATASET, help="Path to MCQ JSON dataset.")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help="Path to save results JSON.")
     parser.add_argument("--api-url", default=DEFAULT_API_URL, help="Live Agentic RAG endpoint URL.")
-    parser.add_argument("--top-k", type=int, default=8, help="Retrieval top_k (default: 8).")
+    parser.add_argument("--top-k", type=int, default=7, help="Retrieval top_k (default: 7).")
     parser.add_argument("--workers", type=int, default=3, help="Concurrent worker threads (default: 3).")
     parser.add_argument("--timeout", type=float, default=120.0, help="Per-request timeout in seconds.")
     parser.add_argument("--case-ids", default="", help="Optional comma-separated case IDs (e.g. A001,B037).")
@@ -84,7 +84,42 @@ def run_one(client: httpx.Client, *, api_url: str, top_k: int, timeout: float, c
         }
 
     choice = rag_data.get("selected_option")
-    rag_ms = (rag_data.get("performance") or {}).get("total_ms")
+    perf = rag_data.get("performance") or {}
+    rag_ms = perf.get("total_ms")
+    stages = perf.get("stages") or []
+    retrieval_ms = sum(
+        float(s.get("duration_ms", 0.0))
+        for s in stages
+        if isinstance(s, dict) and s.get("name") == "retrieval"
+    )
+    context_items = rag_data.get("context") or []
+    gold_pages = sorted({int(p) for p in (case.get("pages") or []) if isinstance(p, int)})
+    chunk_page_sets: list[set[int]] = []
+    retrieved_pages_ordered: list[int] = []
+    seen_pages: set[int] = set()
+    for item in context_items:
+        ps = {int(p) for p in (item.get("pages") or []) if isinstance(p, int)}
+        chunk_page_sets.append(ps)
+        for p in sorted(ps):
+            if p not in seen_pages:
+                seen_pages.add(p)
+                retrieved_pages_ordered.append(p)
+
+    retrieval_hit: int | None = None
+    retrieval_recall: float | None = None
+    retrieval_mrr: float | None = None
+    if gold_pages and case.get("type") != "unanswerable":
+        gold_set = set(gold_pages)
+        matched = gold_set & seen_pages
+        retrieval_hit = 1 if matched else 0
+        retrieval_recall = round(len(matched) / len(gold_set), 4)
+        mrr = 0.0
+        for rank, ps in enumerate(chunk_page_sets, start=1):
+            if ps & gold_set:
+                mrr = 1.0 / rank
+                break
+        retrieval_mrr = round(mrr, 4)
+
     is_correct = choice == case["correct_option"]
     return {
         "id": case["id"],
@@ -101,6 +136,13 @@ def run_one(client: httpx.Client, *, api_url: str, top_k: int, timeout: float, c
         "llm_calls": rag_data.get("llm_calls", 1),
         "followups": rag_data.get("followups", []),
         "total_ms": round(rag_ms, 2) if rag_ms is not None else None,
+        "retrieval_ms": round(retrieval_ms, 2) if stages else None,
+        "retrieval_chunks": len(context_items),
+        "gold_pages": gold_pages,
+        "retrieved_pages": retrieved_pages_ordered,
+        "retrieval_hit": retrieval_hit,
+        "retrieval_recall": retrieval_recall,
+        "retrieval_mrr": retrieval_mrr,
     }
 
 
@@ -122,6 +164,22 @@ def print_summary(ordered: list[dict]) -> None:
             f"mean={statistics.mean(latencies):.0f}ms "
             f"max={max(latencies):.0f}ms"
         )
+
+    ret_items = [r for r in completed if r.get("retrieval_hit") is not None]
+    if ret_items:
+        hit_rate = sum(r["retrieval_hit"] for r in ret_items) / len(ret_items) * 100.0
+        recall_avg = statistics.mean(r["retrieval_recall"] for r in ret_items) * 100.0
+        mrr_avg = statistics.mean(r["retrieval_mrr"] for r in ret_items) * 100.0
+        ret_ms = [r["retrieval_ms"] for r in completed if r.get("retrieval_ms") is not None]
+        print(f"\n=== RETRIEVAL SUMMARY (n={len(ret_items)} answerable cases) ===")
+        print(f"Page Hit Rate: {hit_rate:.2f}% | Page Recall: {recall_avg:.2f}% | MRR: {mrr_avg:.2f}%")
+        if ret_ms:
+            print(
+                f"Retrieval Latency: p50={_percentile(ret_ms, 50):.0f}ms "
+                f"p95={_percentile(ret_ms, 95):.0f}ms "
+                f"mean={statistics.mean(ret_ms):.0f}ms"
+            )
+
     for key in ("difficulty", "needs_image", "type"):
         print(f"\nBy {key}:")
         groups: dict[object, list[dict]] = defaultdict(list)
@@ -130,7 +188,16 @@ def print_summary(ordered: list[dict]) -> None:
         for k in sorted(groups.keys(), key=str):
             xs = groups[k]
             c = sum(x["correct"] for x in xs)
-            print(f"  {str(k):14s}: {c:3d}/{len(xs):<3d} ({c / len(xs) * 100.0:6.2f}%)")
+            rxs = [x for x in xs if x.get("retrieval_hit") is not None]
+            if rxs:
+                hr = sum(x["retrieval_hit"] for x in rxs) / len(rxs) * 100.0
+                rc = statistics.mean(x["retrieval_recall"] for x in rxs) * 100.0
+                print(
+                    f"  {str(k):14s}: {c:3d}/{len(xs):<3d} ({c / len(xs) * 100.0:6.2f}%) "
+                    f"| Ret Hit={hr:6.2f}% Recall={rc:6.2f}%"
+                )
+            else:
+                print(f"  {str(k):14s}: {c:3d}/{len(xs):<3d} ({c / len(xs) * 100.0:6.2f}%)")
 
 
 def main() -> None:

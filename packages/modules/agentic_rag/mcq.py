@@ -124,19 +124,54 @@ def extract_selected_option(
             unans_matches = [k for k, v in valid.items() if _UNANSWERABLE_RE.search(v)]
             if len(unans_matches) == 1:
                 return unans_matches[0]
-        # Fallback 2: strong token overlap when model wrote the option text without its letter
+        # Fallback 2: unique standalone option-text containment (e.g. "Khoảng cách tối đa là 400 m." -> "400 m")
+        norm_ans = re.sub(r"\s+", " ", answer.casefold()).replace(",", ".")
+        contained_matches: list[str] = []
+        for k, v in valid.items():
+            norm_opt = re.sub(r"\s+", " ", v.casefold()).replace(",", ".").strip(" .;:()")
+            if not norm_opt:
+                continue
+            pattern = r"(?<![0-9a-zA-ZÀ-ỹ])" + re.escape(norm_opt) + r"(?![0-9a-zA-ZÀ-ỹ])"
+            if re.search(pattern, norm_ans):
+                contained_matches.append(k)
+        if len(contained_matches) == 1:
+            return contained_matches[0]
+        # Fallback 2b: unique primary number match when options are short distinct numeric values (e.g. "22 trạm" vs "là 22.")
+        opt_nums: dict[str, list[str]] = {
+            k: re.findall(r"(?<![0-9a-zA-ZÀ-ỹ])[+-]?\d+(?:\.\d+)?(?![0-9a-zA-ZÀ-ỹ])", v.replace(",", "."))
+            for k, v in valid.items()
+        }
+        if all(len(nums) == 1 and len(valid[k].strip()) <= 24 for k, nums in opt_nums.items()):
+            distinct_vals = {nums[0] for nums in opt_nums.values()}
+            if len(distinct_vals) == len(valid):
+                ans_nums = set(
+                    re.findall(r"(?<![0-9a-zA-ZÀ-ỹ])[+-]?\d+(?:\.\d+)?(?![0-9a-zA-ZÀ-ỹ])", norm_ans)
+                )
+                num_matches = [k for k, nums in opt_nums.items() if nums[0] in ans_nums]
+                if len(num_matches) == 1:
+                    return num_matches[0]
+        # Fallback 3: strong token overlap or unique option-token coverage when model omitted option letter
         ans_tokens = {t.casefold() for t in _WORD_RE.findall(answer) if len(t) >= 2}
         if ans_tokens:
             scored: list[tuple[float, str]] = []
+            cov_scored: list[tuple[float, str]] = []
             for k, v in valid.items():
                 opt_tokens = {t.casefold() for t in _WORD_RE.findall(v) if len(t) >= 2}
                 if not opt_tokens:
                     continue
-                overlap = len(ans_tokens & opt_tokens) / max(len(ans_tokens | opt_tokens), 1)
+                inter = len(ans_tokens & opt_tokens)
+                overlap = inter / max(len(ans_tokens | opt_tokens), 1)
+                coverage = inter / len(opt_tokens)
                 scored.append((overlap, k))
+                cov_scored.append((coverage, k))
             scored.sort(reverse=True)
             if scored and scored[0][0] >= 0.35 and (
                 len(scored) == 1 or scored[0][0] - scored[1][0] >= 0.08
             ):
                 return scored[0][1]
+            cov_scored.sort(reverse=True)
+            if cov_scored and cov_scored[0][0] >= 0.85 and (
+                len(cov_scored) == 1 or cov_scored[0][0] - cov_scored[1][0] >= 0.15
+            ):
+                return cov_scored[0][1]
     return None

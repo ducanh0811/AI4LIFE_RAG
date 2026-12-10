@@ -6,6 +6,7 @@ import ast
 import math
 import operator
 import re
+from collections.abc import Mapping
 from typing import Any
 
 MAX_EXPRESSION_LENGTH = 400
@@ -21,34 +22,43 @@ _SAFE_IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,31}$")
 _ASSIGN_STMT = re.compile(r"^\s*([A-Za-z_][A-Za-z0-9_]{0,31})\s*=(?!=)\s*(.+)$")
 _LABEL_STMT = re.compile(r"^\s*([^:=;]{1,32})\s*:\s*(.+)$")
 
-# High-precision patterns that identify questions genuinely requiring arithmetic
-# or base conversion (while leaving ordinary fact/table/definition lookups untouched).
+# Minimal, 100%-certain formula/conversion patterns (zero table/spec false positives).
+# All other arithmetic questions are caught dynamically by `reason_has_mental_math()`
+# on the model's own reasoning output + few-shot prompting.
 _CALCULATION_PATTERNS: tuple[re.Pattern[str], ...] = (
-    # Explicit hex / binary / base conversion questions
+    # Explicit Shannon / Nyquist channel-capacity formula
     re.compile(
-        r"\b(hex|thập lục phân|hệ\s*(16|2|nhị phân))\b",
+        r"\b(giới hạn\s+shannon|định lý\s+shannon|thuyết\s+shannon|định lý\s+nyquist|thuyết\s+nyquist)\b",
         re.IGNORECASE,
     ),
-    # Explicit total / sum over multiple layers/fields/items
+    # Explicit CRC polynomial / remainder bit calculation (must include bit string or remainder)
     re.compile(
-        r"\b(tổng\s+cộng\s+bao\s+nhiêu|tổng\s+số\s+(byte|bit|ô|khung|chu kỳ))\b",
+        r"\b(phần dư\s+crc|crc\b.{0,45}\b[01]{3,}|đa thức\s+phát.{0,45}\b[01]{3,})\b",
         re.IGNORECASE,
     ),
-    # Explicit calculation verb followed by technical quantity
+    # Explicit base conversion or two's complement
     re.compile(
-        r"(?<!máy\s)(?<!đặc\s)\btính\s+(tổng|tốc độ|dung lượng|thời gian|số|hiệu suất|tỷ lệ|tỉ lệ|mã|giá trị|overhead|chu kỳ|băng thông)\b",
+        r"\b(hex|thập lục phân|hệ\s*(16|2|nhị phân)|bù hai|chuyển\s+đổi.{0,20}\b(hex|nhị phân|thập phân))\b",
         re.IGNORECASE,
     ),
-    # Explicit throughput / Shannon / Nyquist / effective rate / overhead calculation
+)
+
+_NUMBER_OR_HEX_RE = re.compile(r"\b(?:0x[0-9a-fA-F]+|[01]{4,}|\d+(?:[.,]\d+)?)\b")
+
+# Post-answer mental-math detector: catches inline arithmetic in the model's `reason`
+# (while ignoring ranges like "15-20", voltages "+3V", and unit ratios like "1dB/100m").
+_MENTAL_MATH_PATTERNS: tuple[re.Pattern[str], ...] = (
+    # Explicit multiplication, division sign, or power between numbers (e.g. "64 * 8", "1024 ÷ 16", "10**3")
+    re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:[*×÷]|\*\*)\s*\d+(?:[.,]\d+)?\b"),
+    # Slash division between numbers that is NOT a unit rate like "1dB/100m", "6V/ms", "100/1000Mbps"
     re.compile(
-        r"\b(giới hạn\s+shannon|định lý\s+shannon|định lý\s+nyquist|tốc độ dữ liệu hữu ích|mỗi giây truyền được bao nhiêu|hiệu suất truyền|overhead)\b",
+        r"(?<![A-Za-zÀ-ỹ])\b\d+(?:[.,]\d+)?\s*/\s*\d+(?:[.,]\d+)?(?!(?:\s*(?:m\b|km\b|cm\b|mm\b|s\b|ms\b|µs\b|us\b|ns\b|Mbps|Mbit|kbit|Gbps|Hz|kHz|MHz|V\b|mA\b|dB\b)))",
         re.IGNORECASE,
     ),
-    # Explicit CRC polynomial / checksum bit calculation
-    re.compile(
-        r"\b(đa thức\s+phát|checksum|phần dư\s+crc|crc\b.{0,40}\b[01]{3,})\b",
-        re.IGNORECASE,
-    ),
+    # Any arithmetic equation with `=` or `≈` (e.g. "32 - 16 = 16", "6 + 8 = 14", "256 - 26 = 230")
+    re.compile(r"\b\d+(?:[.,]\d+)?\s*[+\-*/×÷]\s*\d+(?:[.,]\d+)?\s*[=≈]\s*[+-]?\d+(?:[.,]\d+)?\b"),
+    # Math function calls written in prose reasoning (e.g. "log2(16)", "sqrt(2)")
+    re.compile(r"\b(?:log2|log10|sqrt|pow)\s*\(", re.IGNORECASE),
 )
 
 _BINARY_OPS: dict[type[ast.operator], Any] = {
@@ -82,12 +92,23 @@ class CalculationError(ValueError):
     """Raised when a calculator expression is unsafe, malformed, or out of bounds."""
 
 
-def needs_calculation(question: str) -> bool:
-    """Return True only when a question clearly requires arithmetic or base conversion."""
+def needs_calculation(
+    question: str,
+    options: Mapping[str, str] | None = None,
+) -> bool:
+    """Return True only for 100%-certain formula/conversion questions (Shannon, Nyquist, CRC bits, hex/base conversion)."""
     text = (question or "").strip()
     if not text:
         return False
     return any(pattern.search(text) is not None for pattern in _CALCULATION_PATTERNS)
+
+
+def reason_has_mental_math(reason: str | None, answer: str | None = None) -> bool:
+    """Detect inline mental-math expressions in the model's `reason` (post-answer verification)."""
+    text = (reason or "").strip()
+    if not text:
+        return False
+    return any(pattern.search(text) is not None for pattern in _MENTAL_MATH_PATTERNS)
 
 
 def _safe_int(*args: Any) -> int:
@@ -184,6 +205,12 @@ def _safe_crc_mod2(data_bits: Any, poly_bits: Any) -> str:
     return f"remainder={remainder}, transmitted={transmitted}"
 
 
+def _safe_print(*args: Any) -> Any:
+    if len(args) == 1:
+        return args[0]
+    return " ".join(_format_result(arg) for arg in args)
+
+
 _FUNCTIONS: dict[str, Any] = {
     "abs": abs,
     "round": _safe_round,
@@ -211,6 +238,7 @@ _FUNCTIONS: dict[str, Any] = {
     "from_bin": _safe_from_bin,
     "to_hex": _safe_to_hex,
     "crc_mod2": _safe_crc_mod2,
+    "print": _safe_print,
 }
 
 _RESERVED_NAMES = set(_CONSTANTS) | set(_FUNCTIONS)
@@ -431,6 +459,13 @@ def safe_calculate(expression: str) -> str:
 
     outputs: list[str] = []
     for part in raw_parts:
+        if outputs and part.startswith("print("):
+            try:
+                value = _eval_single(part, env)
+                outputs.append(_format_result(value))
+            except CalculationError:
+                pass
+            continue
         label, expr = _parse_statement(part)
         if not expr:
             raise CalculationError("empty statement expression")

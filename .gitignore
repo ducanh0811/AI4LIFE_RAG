@@ -5,6 +5,12 @@
 !/docs/Benchmark-Mang-truyen-thong-cong-nghiep-MCQ.json
 !/docs/benchmark-mcq-200-v5-final-evaluation.md
 !/docs/benchmark-mcq-200-v5-no-thinking-results.json
+!/docs/Benchmark-Mang-truyen-thong-cong-nghiep-MCQ-500.json
+!/docs/benchmark-mcq-500-data-v0-v1-v2-comparison.md
+!/docs/benchmark-mcq-500-v0-1035chunks.json
+!/docs/benchmark-mcq-500-ragv4-data-v1.json
+!/docs/benchmark-mcq-500-ragv4-data-v2.json
+!/docs/benchmark-mcq-200-ragv4-data-v0.json
 .venv/
 .uv-cache/
 __pycache__/
