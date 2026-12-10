@@ -13,7 +13,9 @@ HOÀNG MINH SƠN
 # MẠNG TRUYỀN THÔNG CÔNG NGHIỆP
 TTTTTV-HVKTQS
 > **[Mô tả hình minh họa — trang PDF 1]**
-> Ảnh bìa sách giáo trình 'MẠNG TRUYỀN THÔNG CÔNG NGHIỆP' của tác giả Hoàng Minh Sơn, do Nhà xuất bản Khoa học và Kỹ thuật phát hành, có dán nhãn thư viện 'TTTTTV-HVKTQS' với mã vạch '*DS 025091*';
+> Đây là ảnh bìa sách giáo trình với nền màu tím chủ đạo. Phía trên cùng là tên tác giả "HOÀNG MINH SƠN". Tiêu đề chính in đậm màu trắng "MẠNG TRUYỀN THÔNG", bên dưới là dòng chữ màu cam "CÔNG NGHIỆP". Ở giữa bìa có một nhãn dán màu trắng chứa mã vạch và các dòng chữ "TTTTTV-HVKTQS", "*DS 025091*". Phần nền phía dưới là hình ảnh mờ của bàn phím máy tính, màn hình laptop và các dòng lệnh đồ họa. Cuối bìa là logo và tên nhà xuất bản "NHÀ XUẤT BẢN KHOA HỌC VÀ KỸ THUẬT".
+>
+> *Ngữ cảnh trên trang:* Hình ảnh là trang bìa của cuốn sách, không minh họa cho một phần nội dung kỹ thuật cụ thể nào trong trang.
 nền bìa là hình minh họa một laptop đang hiển thị sóng tín hiệu và các dòng lệnh cấu hình mạng (ví dụ: 'IEEE-1394 = LINK = FIREWIRE').
 *DS 025091*
 (cơm:ad) 1888-1894 = 21TX = FIREWISE / 00000
@@ -27,13 +29,27 @@ HOÀNG MINH SƠN
 CÔNG NGHIỆP
 (In lần thứ 3, có chỉnh sửa và bổ sung)
 > **[Mô tả hình minh họa — trang PDF 2]**
-> Dấu đóng hình bầu dục của thư viện, bên trong có dòng chữ "THƯ VIỆN" và các chữ "HỌC VIỆN KỸ THUẬT QUÂN SỰ" xung quanh.
-> **[Mô tả hình minh họa — trang PDF 2]**
-> Logo hình bánh răng có cuốn sách và biểu tượng ngôi sao, phía dưới là dòng chữ "NHÀ XUẤT BẢN KHOA HỌC VÀ KỸ THUẬT" và "HÀ NỘI - 2006".
+> Hình ảnh là một con dấu hình elip màu đen, mờ, in trên giấy. Bên trong con dấu có các dòng chữ: phía trên là 'HỌC VIỆN', ở giữa là 'THƯ VIỆN', phía dưới là 'THUẬT QUÂN SỰ'. Đây là con dấu của thư viện Học viện Kỹ thuật Quân sự, dùng để đóng dấu xác nhận tài liệu thuộc thư viện.
+>
+> *Ngữ cảnh trên trang:* Hình ảnh là con dấu thư viện trên trang bìa sách, không minh họa cho nội dung kỹ thuật nào trên trang.
 NHÀ XUẤT BẢN KHOA HỌC VÀ KỸ THUẬT
 HÀ NỘI – 2006
 > **[Mô tả hình minh họa — trang PDF 3]**
-> Khối thông tin bản quyền/ấn phẩm gồm: dòng chịu trách nhiệm xuất bản PGS.TS. Tô Đăng Hải; biên tập Nguyễn Thị Ngọc Khuê; trình bày và chế bản Tác giả; vẽ bìa Trần Thắng; công thức mã số: Mã số:
+> Hình ảnh là phần nội dung văn bản ở cuối trang sách, không phải là sơ đồ kỹ thuật. Nội dung bao gồm các dòng chữ in như sau:
+>
+> - **Chịu trách nhiệm xuất bản:** PGS.TS. Tô Đăng Hải
+> - **Biên tập:** Nguyễn Thị Ngọc Khuê
+> - **Trình bày và chế bản:** Tác giả
+> - **Vẽ bìa:** Trần Thắng
+>
+> Phía dưới là dòng **Mã số:** với công thức phân số: tử số là **6T6.5**, mẫu số là **KHKT – 2005**, theo sau là dãy số **150 – 233.4 – 7 /11 /2005**.
+>
+> Cuối trang có một đường kẻ đứt nét ngang, bên dưới là các thông tin in ấn:
+> - In 800 cuốn khổ 16 x 24 cm, tại Công ty in Hàng không.
+> - Giấy phép số: 150 – 233.4 – 7 /11 / 2005.
+> - In xong và nộp lưu chiểu tháng 12/ 2005.
+>
+> *Ngữ cảnh trên trang:* Phần thông tin bản quyền và in ấn ở cuối trang liệt kê thông tin xuất bản, mã số và quy cách in của cuốn sách.
 6T6.5 / KHKT – 2005 – 150 – 233.4 – 7/11/2005; thông tin in 800 cuốn khổ 16 x 24 cm tại Công ty in Hàng không, giấy phép số 150 – 233.4 – 7/11/2005, in xong và nộp lưu chiểu tháng 12/2005.
 Chịu trách nhiệm xuất bản:
 PGS.TS. Tô Đăng Hải
@@ -591,7 +607,17 @@ bộ điều khiển trong một hệ thống điều khiển phân tán cũng c
 điều khiển cũng cần được
 ghép nối và giao tiếp với các bộ điều khiển để có thể theo dõi, giám sát toàn bộ quá trình sản xuất và hệ thống điều khiển.
 > **[Mô tả hình minh họa — trang PDF 18]**
-> Hình 1.1 gồm hai sơ đồ minh họa cách kết nối thiết bị công nghiệp: a) Nối dây truyền thông trực tiếp (point-to-point) với nhiều đường dây chằng chịt nối các thiết bị phân tán, gây phức tạp; b) Nối
+> **Hình 1.1: Nối dây truyền thống (a) và nối mạng công nghiệp (b)**
+>
+> Hình 1.1 là sơ đồ so sánh hai phương thức kết nối thiết bị công nghiệp, gồm hai phần đặt cạnh nhau: a) bên trái và b) bên phải.
+>
+> Phần a) mang nhãn "a)" ở dưới, thể hiện "Nối dây truyền thống": một tập hợp các thiết bị/khối (được vẽ dưới dạng các hình chữ nhật nhỏ xếp thành hai hàng so le) được nối với nhau bằng rất nhiều đường dây riêng lẻ, chằng chịt, tạo thành mạng lưới dây phức tạp giữa các thiết bị. Các đường dây này đan chéo, uốn lượn và không theo một trục chung, thể hiện kiểu nối điểm-điểm (point-to-point) với số lượng lớn cáp nối.
+>
+> Phần b) mang nhãn "b)" ở dưới, thể hiện "Nối mạng công nghiệp": các thiết bị/khối tương tự được bố trí thành các hàng và được gắn vào một đường truyền chung duy nhất (bus) chạy ngang qua, với các nhánh nối ngắn từ mỗi thiết bị xuống đường bus. Cấu trúc này gọn và có tổ chức hơn hẳn so với phần a), cho thấy các thiết bị chia sẻ một đường truyền duy nhất thay vì nhiều dây riêng lẻ.
+>
+> Chú thích dưới hình: "Hình 1.1: Nối dây truyền thống (a) và nối mạng công nghiệp (b)". Trong hình không có nhãn tên thiết bị, số hiệu chân tín hiệu hay giá trị số cụ thể nào khác; các chi tiết chỉ ở mức minh họa hình khối và đường nối.
+>
+> *Ngữ cảnh trên trang:* Hình 1.1 minh họa sự khác biệt giữa cách nối điểm-điểm cổ điển (nối dây truyền thống) và nối mạng công nghiệp, được đoạn văn ngay dưới hình dẫn chiếu để giải thích lợi ích của việc dùng bus trường thay thế nối dây điểm-điểm.
 mạng công nghiệp với các thiết bị được kết nối qua một tuyến bus chung duy nhất, đơn giản và gọn gàng hơn.
 Hình 1.1: Nối dây truyền thống (a) và nối mạng công nghiệp (b)
 Vậy, mạng truyền thông công nghiệp có vai trò quan trọng như thế nào trong các lĩnh vực đo lường, điều khiển và tự động hóa ngày nay? Sử dụng mạng truyền thông công nghiệp, đặc biệt là bus trường để
@@ -625,7 +651,20 @@ hợp các hệ thống tự động hóa hiện đại.
 Để sắp xếp, phân loại và phân tích đặc trưng các hệ thống mạng truyền thông công nghiệp, ta dựa vào mô hình phân cấp quen thuộc cho các công ty, xí nghiệp sản xuất. Với loại mô hình này, các chức
 năng được phân thành nhiều cấp khác nhau, như được minh họa trên Hình 1.2.
 > **[Mô tả hình minh họa — trang PDF 20]**
-> Sơ đồ hình tháp thể hiện Mô hình phân cấp chức năng công ty sản xuất công nghiệp (Hình 1.2), chia thành 5 tầng từ trên xuống: tầng đỉnh 'Quản lý công ty' tương ứng với 'Mạng công ty'; tầng 'Điều
+> **Hình 1.2: Mô hình phân cấp chức năng công ty sản xuất công nghiệp**
+>
+> Hình 1.2 là một sơ đồ hình tháp thể hiện mô hình phân cấp chức năng của một công ty sản xuất công nghiệp, được chia thành 5 cấp độ từ trên xuống dưới. Mỗi cấp độ được biểu diễn bằng một tầng trong hình tháp, với các biểu tượng thiết bị (máy tính, màn hình, thiết bị điều khiển, cảm biến, động cơ) và được kết nối với nhau thông qua các đường bus nằm ngang. Bên trái của mỗi tầng là tên cấp chức năng, bên phải là tên cấp hệ thống truyền thông tương ứng.
+>
+> Cấu trúc từ trên xuống dưới như sau:
+> - **Cấp 1 (trên cùng):** Bên trái ghi "Quản lý công ty", bên phải ghi "Mạng công ty". Biểu tượng là một máy tính để bàn.
+> - **Cấp 2:** Bên trái ghi "Điều hành sản xuất", bên phải ghi "Mạng xí nghiệp". Biểu tượng gồm hai máy tính.
+> - **Cấp 3:** Bên trái ghi "Điều khiển giám sát", bên phải ghi "Bus hệ thống", "Bus quá trình", "Bus điều khiển". Biểu tượng gồm một máy tính và hai thiết bị điều khiển.
+> - **Cấp 4:** Bên trái ghi "Điều khiển", bên phải ghi "Bus trường", "Bus thiết bị". Biểu tượng gồm các thiết bị điều khiển (PLC, bộ điều khiển) và các thiết bị chấp hành.
+> - **Cấp 5 (dưới cùng):** Bên trái ghi "Chấp hành", bên phải ghi "Bus cảm biến/chấp hành". Biểu tượng gồm các cảm biến, động cơ, van và thiết bị chấp hành.
+>
+> Các đường bus nằm ngang kết nối các thiết bị trong cùng một tầng và giữa các tầng với nhau, thể hiện sự trao đổi thông tin theo cấu trúc phân cấp. Sơ đồ cho thấy càng lên cao, các chức năng càng mang tính quản lý và tổng hợp thông tin, trong khi càng xuống thấp, các chức năng càng mang tính thực thi và yêu cầu thời gian phản ứng nhanh.
+>
+> *Ngữ cảnh trên trang:* Hình 1.2 minh họa mô hình phân cấp chức năng của một công ty sản xuất công nghiệp, được đoạn văn ngay bên dưới giải thích chi tiết về đặc điểm của từng cấp chức năng và sự tương ứng với các cấp của hệ thống truyền thông.
 hành sản xuất' tương ứng 'Mạng xí nghiệp'; tầng 'Điều khiển giám sát' tương ứng với các bus: 'Bus hệ thống', 'Bus quá trình', 'Bus điều khiển'; tầng 'Điều khiển' tương ứng với 'Bus trường', 'Bus thiết
 bị'; và tầng đáy 'Chấp hành' tương ứng với 'Bus cảm biến/chấp hành'. Các biểu tượng máy tính, thiết bị điều khiển và cảm biến được bố trí ở từng tầng tương ứng, thể hiện sự phân cấp chức năng và cấu
 trúc mạng truyền thông trong hệ thống tự động hóa.
@@ -768,7 +807,11 @@ Trong phần này, một số khái niệm cơ bản và thuật ngữ thông d�
 vật chất, năng lượng hoặc thông tin, như mô tả trên *Hình 2.1*. Một hệ thống xử lý thông tin hoặc một hệ thống truyền thông là một hệ thống kỹ thuật chỉ quan tâm tới các đầu vào và đầu ra là thông
 tin. Tuy nhiên, đa số các hệ thống kỹ thuật khác thường có các đầu vào và đầu ra hỗn hợp (vật chất, năng lượng và thông tin).
 > **[Mô tả hình minh họa — trang PDF 26]**
-> Sơ đồ khối minh họa vai trò của thông tin trong hệ thống kỹ thuật: một khối chữ nhật trung tâm ghi 'HỆ THỐNG KỸ THUẬT', mũi tên lớn từ trái đi vào khối với nhãn 'vật chất, năng lượng, thông tin',
+> **Hình 2.1: Vai trò của thông tin trong các hệ thống kỹ thuật**
+>
+> Sơ đồ khối thể hiện vai trò của thông tin trong một hệ thống kỹ thuật. Ở giữa là một hình chữ nhật lớn có nhãn "HỆ THỐNG KỸ THUẬT". Bên trái có một mũi tên lớn hướng vào hệ thống, phía trên mũi tên liệt kê ba thành phần đầu vào theo thứ tự từ trên xuống: "vật chất", "năng lượng", "thông tin". Bên phải có một mũi tên lớn hướng ra khỏi hệ thống, phía trên mũi tên cũng liệt kê ba thành phần đầu ra tương ứng: "vật chất", "năng lượng", "thông tin". Sơ đồ cho thấy một hệ thống kỹ thuật nhận vật chất, năng lượng và thông tin ở đầu vào, xử lý và tạo ra vật chất, năng lượng và thông tin ở đầu ra; dòng chảy được biểu diễn từ trái sang phải qua khối trung tâm.
+>
+> *Ngữ cảnh trên trang:* Hình 2.1 minh họa đoạn văn trong mục 2.1.1 Thông tin, dữ liệu và tín hiệu, giải thích rằng các đầu vào và đầu ra của một hệ thống kỹ thuật chỉ có thể là vật chất, năng lượng hoặc thông tin.
 và mũi tên lớn từ khối đi ra bên phải với nhãn tương tự 'vật chất, năng lượng, thông tin'; chú thích dưới hình là 'Hình 2.1: Vai trò của thông tin trong các hệ thống kỹ thuật'.
 *Hình 2.1:* Vai trò của thông tin trong các hệ thống kỹ thuật
 Thông tin là thước đo mức nhận thức, sự hiểu biết về một vấn đề, một sự kiện hoặc một hệ thống. Ví dụ, một thông tin cho chúng ta biết một cách chính xác hay tương đối về nhiệt độ ngoài trời hay mực
@@ -837,21 +880,37 @@ Việc sử dụng các dạng tín hiệu khác nhau cũng là để thể hi�
 thì dạng tín hiệu đặc biệt này được gọi là tín hiệu số. Nói một cách khác, tín hiệu số dùng để truyền tải thông tin đã được mã hóa nhị phân. Với tín hiệu số, ta chỉ cần phân biệt giữa hai trạng thái
 của tín hiệu ứng với các bit 0 và 1, vì vậy sẽ hạn chế được một cách hiệu quả sự sai lệch thông tin bởi sự tác động của nhiều.
 > **[Mô tả hình minh họa — trang PDF 29]**
-> Đồ thị a) biểu diễn dạng tín hiệu tương tự, liên tục: trục tung y và trục hoành t, đường cong hình sin liên tục; chú thích: Dạng tín hiệu: tương tự, liên tục; Tham số thông tin: Biên độ.
+> **a): Dạng tín hiệu: tương tự, liên tục. Tham số thông tin: Biên độ**
+>
+> Đồ thị trục tọa độ Descartes với trục tung y (biên độ) và trục hoành t (thời gian). Đường cong liên tục, trơn (dạng hình sin) biểu diễn tín hiệu tương tự, liên tục theo thời gian. Đường cong bắt đầu từ gốc tọa độ, đi lên đạt đỉnh dương, đi xuống cắt trục hoành, đạt đỉnh âm rồi đi lên. Chú thích bên dưới: 'Dạng tín hiệu: tương tự, liên tục' và 'Tham số thông tin: Biên độ'.
+>
+> *Ngữ cảnh trên trang:* Hình 2.2a minh họa tín hiệu tương tự liên tục, được đoạn văn bên dưới dùng làm ví dụ về việc có thể mã hóa bit 1 và 0 dựa trên biên độ lớn hơn hoặc nhỏ hơn 0.
 Dạng tín hiệu: tương tự, liên tục
 Tham số thông tin: Biên độ
 > **[Mô tả hình minh họa — trang PDF 29]**
-> Đồ thị b) biểu diễn dạng tín hiệu tương tự, gián đoạn: trục tung y và trục hoành t, chuỗi xung vuông có biên độ thay đổi gián đoạn theo thời gian; chú thích: Dạng tín hiệu: tương tự, gián đoạn;
+> **b): Dạng tín hiệu: tương tự, gián đoạn. Tham số thông tin: Biên độ xung**
+>
+> Đồ thị trục tọa độ với trục tung y và trục hoành t. Tín hiệu được biểu diễn bằng chuỗi xung rời rạc theo thời gian (các cột đứng liền kề nhau), có biên độ thay đổi tăng dần rồi giảm dần, có cả xung dương và xung âm. Chú thích bên dưới: 'Dạng tín hiệu: tương tự, gián đoạn' và 'Tham số thông tin: Biên độ xung'.
+>
+> *Ngữ cảnh trên trang:* Hình 2.2b minh họa tín hiệu tương tự gián đoạn, một trong các dạng tín hiệu thông dụng được nêu trong đoạn văn giới thiệu về các dạng tín hiệu khác nhau.
 Tham số thông tin: Biên độ xung.
 Dạng tín hiệu: tương tự, gián đoạn
 Tham số thông tin: Biên độ xung
 > **[Mô tả hình minh họa — trang PDF 29]**
-> Đồ thị c) biểu diễn dạng tín hiệu rời rạc, liên tục: trục tung y và trục hoành t, tín hiệu bậc thang với các mức biên độ thay đổi tại các thời điểm rời rạc; chú thích: Dạng tín hiệu: rời rạc, liên
+> **c): Dạng tín hiệu: rời rạc, liên tục. Tham số thông tin: Biên độ**
+>
+> Đồ thị trục tọa độ với trục tung y và trục hoành t. Tín hiệu là dạng bậc thang (staircase) rời rạc theo thời gian nhưng liên tục về giá trị biên độ, gồm các mức biên độ ngang nhau nối với nhau bằng các đoạn thẳng đứng. Có các đường nét đứt nằm ngang làm mốc so sánh các mức biên độ. Chú thích bên dưới: 'Dạng tín hiệu: rời rạc, liên tục' và 'Tham số thông tin: Biên độ'.
+>
+> *Ngữ cảnh trên trang:* Hình 2.2c minh họa tín hiệu rời rạc liên tục, góp phần phân biệt giữa tín hiệu tương tự và tín hiệu rời rạc như đoạn văn bên dưới lưu ý.
 tục; Tham số thông tin: Biên độ.
 Dạng tín hiệu: rời rạc, liên tục
 Tham số thông tin: Biên độ
 > **[Mô tả hình minh họa — trang PDF 29]**
-> Đồ thị d) biểu diễn dạng tín hiệu rời rạc (số), gián đoạn: trục tung y và trục hoành t, các xung hẹp rời rạc với mật độ (tần số) thay đổi, có các đường nét đứt thể hiện chu kỳ; chú thích: Dạng tín
+> **d): Dạng tín hiệu: rời rạc (số), gián đoạn. Tham số thông tin: Tần số xung**
+>
+> Đồ thị trục tọa độ với trục tung y và trục hoành t. Tín hiệu gồm các xung chữ nhật hẹp, rời rạc, có cùng biên độ, phân bố cách đều theo thời gian. Các đường nét đứt thẳng đứng chỉ ra các mốc thời gian lấy mẫu/xung. Chú thích bên dưới: 'Dạng tín hiệu: rời rạc (số), gián đoạn' và 'Tham số thông tin: Tần số xung'.
+>
+> *Ngữ cảnh trên trang:* Hình 2.2d minh họa tín hiệu rời rạc (số) gián đoạn, hoàn thiện bộ bốn dạng tín hiệu thông dụng trong Hình 2.2.
 hiệu: rời rạc (số), gián đoạn; Tham số thông tin: Tần số xung.
 Dạng tín hiệu: rời rạc (số), gián đoạn
 Tham số thông tin: Tần số xung
@@ -907,7 +966,21 @@ Trong quá trình mã hóa nguồn, dữ liệu mang thông tin thực dụng ha
 thông tin kiểm lỗi, v.v... Dữ liệu trước khi gửi đi cũng có thể được phân chia thành nhiều gói dữ liệu bức điện để phù hợp với phương pháp truyền, nén lại để tăng hiệu suất đường truyền, hoặc mã hóa
 bảo mật. Như vậy, lượng thông tin chứa đựng trong một tín hiệu sẽ nhiều hơn lượng thông tin thực dụng cần truyền tải.
 > **[Mô tả hình minh họa — trang PDF 31]**
-> Sơ đồ khối minh họa nguyên tắc cơ bản của truyền thông: hai khối 'Đối tác truyền thông' ở hai đầu, mỗi khối nối qua ký hiệu song song (giao diện) xuống khối 'Mã hóa/Giải mã'; giữa hai khối mã hóa
+> **Hình 2.3: Nguyên tắc cơ bản của truyền thông**
+>
+> Sơ đồ khối minh họa nguyên tắc cơ bản của quá trình truyền thông, bao gồm các khối chức năng và luồng dữ liệu hai chiều. Sơ đồ được bố trí theo chiều ngang từ trái sang phải với các thành phần sau:
+>
+> - **Bên trái (phía gửi):** Gồm hai khối xếp chồng lên nhau. Khối phía trên có nhãn "Đối tác truyền thông". Khối phía dưới có nhãn "Mã hóa/ Giải mã". Giữa hai khối này có một mũi tên hai chiều (hình chữ U ngược có mũi tên ở cả hai đầu) thể hiện sự trao đổi dữ liệu qua lại.
+> - **Ở giữa:** Một khối hình chữ nhật lớn có nhãn "Hệ thống truyền dẫn tín hiệu".
+> - **Bên phải (phía nhận):** Tương tự bên trái, gồm hai khối xếp chồng. Khối phía trên có nhãn "Đối tác truyền thông". Khối phía dưới có nhãn "Mã hóa/ Giải mã". Giữa hai khối cũng có mũi tên hai chiều.
+>
+> **Liên kết giữa các khối:**
+> - Khối "Mã hóa/ Giải mã" bên trái được nối với khối "Hệ thống truyền dẫn tín hiệu" bằng một mũi tên hai chiều lớn (hình khối hộp rỗng).
+> - Khối "Hệ thống truyền dẫn tín hiệu" được nối với khối "Mã hóa/ Giải mã" bên phải bằng một mũi tên hai chiều lớn tương tự.
+>
+> Sơ đồ thể hiện quy trình: Đối tác truyền thông trao đổi thông tin với bộ phận Mã hóa/Giải mã; dữ liệu sau khi mã hóa được truyền qua Hệ thống truyền dẫn tín hiệu đến bộ phận Mã hóa/Giải mã ở phía đối tác nhận, sau đó mới đến Đối tác truyền thông. Các mũi tên hai chiều cho thấy thông tin có thể được truyền theo cả hai hướng giữa các đối tác.
+>
+> *Ngữ cảnh trên trang:* Hình 2.3 minh họa nguyên tắc cơ bản của truyền thông, trong đó thông tin cần trao đổi giữa các đối tác được mã hóa trước khi truyền qua hệ thống dẫn tín hiệu.
 là khối 'Hệ thống truyền dẫn tín hiệu', với các mũi tên hai chiều thể hiện luồng tín hiệu qua lại giữa các thành phần.
 Hình 2.3: Nguyên tắc cơ bản của truyền thông
 Sau khi đã được mã hóa nguồn, mã hóa đường truyền là quá trình tạo tín hiệu tương ứng với các bit trong gói dữ liệu hay bức điện theo một phương pháp nhất định để phù hợp với đường truyền và kỹ thuật
@@ -917,7 +990,11 @@ khác, quá trình
 mã hóa đường truyền có thể bao hàm việc điều biến tín hiệu và dồn kênh, cho phép truyền cùng một lúc nhiều nguồn thông tin và truyền tốc độ cao. Việc dồn kênh có thể thực hiện theo phương pháp phân
 chia tần số, phân chia thời gian hoặc phân chia mã.
 > **[Mô tả hình minh họa — trang PDF 32]**
-> Đồ thị dạng xung minh họa ví dụ mã hóa bit với chuỗi bit 0 1 1 0 1 0 0 1. Trục ngang biểu diễn thời gian, mỗi bit tương ứng một khoảng nhịp đều đặn; mức tín hiệu cao (xung) biểu diễn bit 1, mức
+> **Hình 2.4: Ví dụ mã hóa bit**
+>
+> Đồ thị dạng xung (waveform) biểu diễn tín hiệu số theo thời gian, minh họa ví dụ mã hóa bit. Trục ngang biểu diễn thời gian, được chia thành các khoảng đều nhau bởi các vạch dọc. Trục dọc biểu diễn mức điện áp logic với hai mức: mức thấp (low) và mức cao (high). Phía trên đồ thị có dãy bit: 0 1 1 0 1 0 0 1. Tín hiệu bắt đầu ở mức thấp tương ứng bit 0, sau đó chuyển lên mức cao cho hai bit 1 liên tiếp, xuống mức thấp cho bit 0, lên mức cao cho bit 1, xuống mức thấp cho hai bit 0 liên tiếp, và cuối cùng lên mức cao cho bit 1. Mỗi bit chiếm một khoảng thời gian bằng nhau (một nhịp), thể hiện sự đồng bộ hóa tín hiệu.
+>
+> *Ngữ cảnh trên trang:* Hình 2.4 minh họa phương pháp đồng bộ hóa tín hiệu bằng cách phát tín hiệu theo nhịp đều đặn, mỗi nhịp ứng với một bit, như được đề cập trong đoạn văn ngay trên hình.
 thấp biểu diễn bit 0. Hình có chú thích Hình 2.4: Ví dụ mã hóa bit.
 Hình 2.4: Ví dụ mã hóa bit
 Trong một tín hiệu được truyền tải đi, cần có một phương pháp để bên nhận phân biệt giới hạn giữa các bit dữ liệu nối tiếp nhau, gọi là phương pháp đồng bộ hóa. Để tạo điều kiện thực hiện được việc
@@ -938,7 +1015,9 @@ Khác một chút, điều biến chỉ quá trình dùng tín hiệu mang thôn
 một tín hiệu mang có một dải tần khác để thực hiện phương pháp dồn kênh phân chia tần số, hoặc để tránh truyền dẫn ở dải tần cơ sở dễ bị nhiễu. Đôi khi ranh giới để phân biệt giữa điều chế và điều
 biến cũng không hoàn toàn rõ ràng, vì vậy trong thực tế khái niệm thứ nhất thường được dùng chung cho cả hai trường hợp. Trong tiếng Anh người ta cũng dùng một thuật ngữ chung là
 > **[Mô tả hình minh họa — trang PDF 32]**
-> Hình là con dấu/logo thư viện ở cuối trang, không chứa nội dung kỹ thuật.
+> Hình ảnh là một con dấu tròn màu đen, mờ, in dòng chữ "THƯ VIỆN" ở giữa. Đây là dấu của thư viện, mang tính chất hành chính, không chứa thông tin kỹ thuật.
+>
+> *Ngữ cảnh trên trang:* Hình ảnh là con dấu của thư viện ở cuối trang, không minh họa cho nội dung kỹ thuật nào trên trang.
 modulation, tuy nhiên tùy theo ngữ cảnh mà được hiểu theo hai nghĩa khác nhau.
 
 ---
@@ -1037,14 +1116,26 @@ truyền này chỉ hạn chế ở khoảng cách nhỏ, có yêu cầu rất c
 Với phương pháp truyền bi nối tiếp, từng bit được chuyển đi một cách tuần tự qua một đường truyền duy nhất (*Hình 2.5b*). Tuy tốc độ bit vì thế bị hạn chế, nhưng cách thực hiện lại đơn giản, độ tin
 cậy của dữ liệu cao. Tất cả các mạng truyền thông công nghiệp đều sử dụng phương pháp truyền này.
 > **[Mô tả hình minh họa — trang PDF 36]**
-> Hình 2.5 minh họa so sánh hai phương thức truyền bit: (a) Truyền bit song song với các bit 1, 0, 0, 1, 0, 1, 0, 1 được gửi đồng thời trên 8 đường truyền riêng biệt (mũi tên ngang song song); (b)
+> **Hình 2.5: Truyền bit song song (a) và truyền bit nối tiếp (b)**
+>
+> Hình 2.5 là sơ đồ minh họa hai phương thức truyền dữ liệu bit, được chia thành hai phần (a) và (b) đặt cạnh nhau từ trái sang phải.
+>
+> Phần (a) có tiêu đề "Truyền bit song song": Mô tả một chuỗi bit gồm các giá trị 1, 0, 0, 1, 0, 1, 0, 1 được xếp thành một cột dọc. Bên phải mỗi bit là một mũi tên tam giác hướng sang phải, tượng trưng cho việc các bit này được truyền đồng thời trên nhiều đường song song cùng lúc.
+>
+> Phần (b) có tiêu đề "Truyền bit nối tiếp": Mô tả chuỗi bit 10010101 nằm ngang trên một đường truyền duy nhất, theo sau là một mũi tên tam giác hướng sang phải, thể hiện các bit được gửi tuần tự lần lượt qua một đường truyền.
+>
+> *Ngữ cảnh trên trang:* Hình 2.5 minh họa cho nội dung so sánh phương pháp truyền bit song song và truyền bit nối tiếp trong mục 2.2.1.
 Truyền bit nối tiếp với chuỗi bit 10010101 được gửi tuần tự trên một đường truyền duy nhất (mũi tên ngang đơn).
 *Hình 2.5:* Truyền bit song song (a) và truyền bit nối tiếp (b)
 Một mạng truyền thông công nghiệp có nhiệm vụ kết nối các thiết bị kỹ thuật có khả năng xử lý thông tin hay nói cách khác là xử lý dữ liệu. Những thiết bị đó dù tồn tại dưới dạng này hay dạng khác
 cũng đều là những máy tính, có bộ vi xử lý và hệ thống bus nội bộ song song. Vì vậy, để có thể dùng phương pháp truyền nối tiếp, ta cần các bộ chuyển đổi giữa bus song song và nối tiếp, như được minh
 họa trên *Hình 2.6*.
 > **[Mô tả hình minh họa — trang PDF 37]**
-> Sơ đồ khối minh họa nguyên tắc truyền bit nối tiếp: hai khối giống nhau ở hai phía (bên gửi và bên nhận), mỗi khối gồm hai khối con xếp dọc: khối trên chia đôi, nửa trên ghi 'Song song', nửa dưới
+> **Hình 2.6: Nguyên tắc truyền bit nối tiếp**
+>
+> Sơ đồ khối chức năng mô tả nguyên tắc truyền bit nối tiếp giữa hai thiết bị đầu cuối (bên trái và bên phải) qua một kênh truyền dẫn chung. Sơ đồ được bố trí đối xứng: mỗi bên gồm hai khối xếp chồng theo chiều dọc. Khối phía trên là một hình chữ nhật chứa hai nhãn 'Song song' (góc trên trái) và 'Nối tiếp' (góc dưới phải), được chia bằng một đường chéo từ góc dưới trái lên góc trên phải, thể hiện chức năng chuyển đổi giữa dạng song song và nối tiếp. Phía trên khối này có một mũi tên hai chiều hướng lên, ký hiệu luồng dữ liệu song song với thiết bị đầu cuối. Khối phía dưới là hình chữ nhật có nhãn 'Mã hóa/ Giải mã'. Giữa hai khối có một mũi tên hai chiều nối liền, thể hiện luồng dữ liệu nối tiếp giữa bộ chuyển đổi và bộ mã hóa/giải mã. Ở giữa sơ đồ là hình chữ nhật nằm ngang có nhãn 'Kênh truyền dẫn'. Hai mũi tên lớn (một từ bên trái, một từ bên phải) chỉ từ khối 'Mã hóa/ Giải mã' của mỗi bên vào kênh truyền dẫn, thể hiện dữ liệu sau khi mã hóa được đưa lên kênh và nhận lại từ kênh để giải mã. Sơ đồ không hiển thị các thông số kỹ thuật hay giá trị cụ thể.
+>
+> *Ngữ cảnh trên trang:* Hình 2.6 minh họa nguyên tắc truyền bit nối tiếp được nhắc đến trong mục 2.2.2 Truyền đồng bộ và không đồng bộ, mô tả cấu trúc khối chức năng của một hệ thống truyền dữ liệu nối tiếp.
 ghi 'Nối tiếp'; khối dưới ghi 'Mã hóa/Giải mã'. Mũi tên hai chiều nối giữa khối 'Song song/Nối tiếp' và khối 'Mã hóa/Giải mã'. Ở giữa hai phía là khối 'Kênh truyền dẫn' nằm ngang; mũi tên từ khối 'Mã
 hóa/Giải mã' bên trái chỉ sang kênh truyền dẫn, và mũi tên từ kênh truyền dẫn chỉ sang khối 'Mã hóa/Giải mã' bên phải. Phía trên mỗi khối 'Song song/Nối tiếp' có mũi tên hai chiều hướng lên trên. Chú
 thích dưới hình: 'Hình 2.6: Nguyên tắc truyền bit nối tiếp'.
@@ -1078,7 +1169,15 @@ Trong chế độ truyền một chiều, thông tin chỉ được chuyển đi
 tiếp. Có thể nêu một vài ví dụ trong kỹ thuật máy tính sử dụng chế độ truyền này như giao diện giữa bàn phím, chuột hoặc màn hình với máy tính. Các hệ thống phát thanh và truyền hình cũng là những ví
 dụ tiêu biểu. Hiển nhiên, chế độ truyền một chiều hầu như không có vai trò đối với mạng công nghiệp.
 > **[Mô tả hình minh họa — trang PDF 38]**
-> Sơ đồ minh họa Hình 2.7 gồm 3 phần a), b), c) mô tả các chế độ truyền dữ liệu: a) Simplex: một khối 'Bộ phát' ở bên trái nối với khối 'Bộ thu' ở bên phải bằng mũi tên một chiều, phía trên mũi tên
+> **Hình 2.7: Truyền simplex, half-duplex và duplex**
+>
+> Hình 2.7 là sơ đồ khối minh họa ba chế độ truyền dữ liệu: a) Simplex, b) Half-duplex và c) Duplex, được sắp xếp từ trên xuống dưới. Mỗi chế độ gồm hai khối hình chữ nhật đặt đối diện theo chiều ngang, nối với nhau bằng các mũi tên chỉ hướng truyền thông tin.
+>
+> - a) Simplex: Khối bên trái ghi "Bộ phát", khối bên phải ghi "Bộ thu". Một mũi tên liền nét chỉ từ trái sang phải, phía trên mũi tên có dãy số "10110101". Chỉ có một hướng truyền duy nhất từ Bộ phát đến Bộ thu.
+> - b) Half-duplex: Cả hai khối đều ghi "Bộ thu phát". Có hai mũi tên nối hai khối: mũi tên liền nét chỉ từ trái sang phải với dãy số "10110101" ở trên; mũi tên nét đứt chỉ từ phải sang trái (không có dãy số kèm theo). Điều này thể hiện truyền thông hai chiều nhưng luân phiên, không đồng thời.
+> - c) Duplex: Cả hai khối đều ghi "Bộ thu phát". Có hai mũi tên liền nét song song ngược chiều: mũi tên phía trên chỉ từ trái sang phải với dãy số "10110101"; mũi tên phía dưới chỉ từ phải sang trái với dãy số "10101010". Điều này thể hiện truyền thông hai chiều đồng thời trên cùng một đường truyền vật lý.
+>
+> *Ngữ cảnh trên trang:* Hình 2.7 minh họa các chế độ truyền một chiều và hai chiều được trình bày trong mục 2.2.3, cho thấy sự khác biệt về hướng truyền dữ liệu giữa Bộ phát và Bộ thu.
 ghi chuỗi bit '10110101'. b) Half-duplex: hai khối 'Bộ thu phát' ở hai đầu, giữa chúng có mũi tên nét liền chỉ từ trái sang phải ghi '10110101' và mũi tên nét đứt chỉ từ phải sang trái. c) Duplex: hai
 khối 'Bộ thu phát' ở hai đầu, giữa chúng có hai mũi tên ngược chiều: mũi tên trên chỉ từ trái sang phải ghi '10110101', mũi tên dưới chỉ từ phải sang trái ghi '10101010'.
 Hình 2.7: Truyền simplex, half-duplex và duplex
@@ -1244,7 +1343,15 @@ tắc truyền thông được thực hiện như sau: tại một thời điể
 <!-- id: Section 16.5 | parent: 2.3.1 Cấu trúc bus | pdf_pages: 42–44 | chars: 481 -->
 
 > **[Mô tả hình minh họa — trang PDF 43]**
-> Hình 2.8: Các cấu trúc dạng bus, gồm 3 sơ đồ con: a) daisy-chain minh họa các trạm (hình chữ nhật) nối tiếp nhau qua các đoạn dây dẫn (mũi tên cong chỉ chiều kết nối); b) trunk-line/drop-line minh
+> **Hình 2.8: Các cấu trúc dạng bus**
+>
+> Hình 2.8 là sơ đồ minh họa ba cấu trúc liên kết mạng dạng bus, được chia thành ba phần a), b) và c).
+>
+> - **a) daisy-chain**: Gồm bốn hình chữ nhật (đại diện cho các trạm) xếp ngang hàng. Các trạm được nối với nhau bằng các đường cong nhấp nhô nối tiếp từ trạm này sang trạm kia. Phía trên có dòng chữ "Các đoạn dây dẫn" với các mũi tên chỉ vào các đoạn dây nối giữa các trạm.
+> - **b) trunk-line/drop-line**: Gồm một đường thẳng nằm ngang ở trên cùng được ghi nhãn "trunk-line". Ba hình chữ nhật xếp ngang hàng bên dưới. Mỗi hình chữ nhật được nối lên đường trunk-line bằng một đường thẳng đứng, mỗi đường này được ghi nhãn "drop-line".
+> - **c) mạch vòng không tích cực**: Gồm một đường cong khép kín hình chữ nhật bo tròn góc. Tám hình chữ nhật (trạm) được gắn vào đường vòng này: hai trạm ở cạnh trên, hai trạm ở cạnh dưới, hai trạm ở cạnh trái và hai trạm ở cạnh phải. Mỗi trạm được nối với đường vòng bằng một đoạn thẳng ngắn có một chấm đen tại điểm kết nối.
+>
+> *Ngữ cảnh trên trang:* Đoạn văn bản phía trên mô tả ưu điểm của cấu trúc bus và nguyên tắc truy nhập bus, hình minh họa ba dạng cấu trúc liên kết mạng: daisy-chain, trunk-line/drop-line và mạch vòng không tích cực.
 họa một đường trục ngang (trunk-line) với các nhánh rẽ (drop-line) nối xuống từng trạm; c) mạch vòng không tích cực minh họa các trạm được gắn quanh một vòng cáp khép kín, mỗi trạm nối vào vòng tại
 một điểm.
 Hình 2.8: Các cấu trúc dạng bus
@@ -1290,7 +1397,16 @@ ngăn cách mạch vòng ra làm hai phần, và tín hiệu chỉ được truy
 <!-- id: Section 17.2 | parent: 2.3.2 Cấu trúc mạch vòng (tích cực) | pdf_pages: 44–46 | chars: 744 -->
 
 > **[Mô tả hình minh họa — trang PDF 45]**
-> Hình 2.9 minh họa hai kiểu cấu trúc mạch vòng: a) Không có điều khiển trung tâm gồm các trạm hình vuông nối thành vòng kín, mũi tên tròn ở giữa thể hiện luồng dữ liệu chạy vòng một chiều; b) Có
+> **Hình 2.9: Cấu trúc mạch vòng**
+>
+> Hình 2.9 là sơ đồ minh họa hai kiểu cấu trúc mạch vòng (ring topology) trong mạng, được bố trí song song từ trái sang phải, mỗi kiểu gồm các trạm (hình chữ nhật) nối với nhau thành một vòng kín. Ở giữa mỗi vòng có một mũi tên cong chỉ chiều truyền tín hiệu theo một hướng.
+>
+> - Hình a) "Không có điều khiển trung tâm": gồm 8 trạm hình chữ nhật kích thước bằng nhau, phân bố đều quanh một vòng khép kín; các trạm nối tiếp nhau theo đường cong tạo thành vòng. Không có trạm nào được đánh dấu đặc biệt. Mũi tên cong ở giữa chỉ chiều lưu thông tín hiệu trên vòng.
+> - Hình b) "Có điều khiển trung tâm": cũng gồm 8 trạm hình chữ nhật nối thành vòng kín tương tự, nhưng trạm ở vị trí phía trên (giữa) được vẽ lớn hơn và có nhãn "Master" nằm trong khung chữ nhật. Mũi tên cong ở giữa chỉ chiều truyền tín hiệu trên vòng.
+>
+> Dưới hai hình có chú thích: "a) Không có điều khiển trung tâm" và "b) Có điều khiển trung tâm". Toàn bộ hình minh họa sự khác biệt giữa mạch vòng bình đẳng (không có trạm chủ) và mạch vòng có một trạm Master đảm nhận điều khiển trung tâm.
+>
+> *Ngữ cảnh trên trang:* Hình 2.9 minh họa hai kiểu mạch vòng được mô tả trong đoạn văn trên trang: kiểu không có điều khiển trung tâm và kiểu có điều khiển trung tâm.
 điều khiển trung tâm, bố cục tương tự nhưng có thêm khối 'Master' nằm trên vòng, đóng vai trò trạm chủ kiểm soát việc truy nhập đường dẫn.
 Hình 2.9: Cấu trúc mạch vòng
 Trên Hình 2.9 có hai kiểu mạch vòng được minh họa:
@@ -1315,13 +1431,27 @@ chỉ có thể tiếp tục với một đường dây dự phòng như ở FDD
 Trong trường hợp thứ nhất, các trạm lân cận với điểm xảy ra sự cố sẽ tự phát hiện lỗi đường dây và tự động chuyển mạch sang đường dây phụ, đi vòng qua vị trí bị lỗi (by-pass). Đường cong in nét đậm
 biểu diễn mạch kín sau khi dùng biện pháp by-pass. Trong trường hợp thứ hai, khi một trạm bị hỏng, hai trạm lân cận sẽ tự đấu tắt, chuyển sang cấu hình giống như daisy-chain.
 > **[Mô tả hình minh họa — trang PDF 46]**
-> Sơ đồ minh họa xử lý sự cố trong mạch vòng đúp (Hình 2.10) gồm hai phần: a) By-pass sự cố đường dây giữa 1 và 2, b) Đấu tắt do sự cố tại trạm 3. Mỗi phần mô tả một vòng gồm các trạm được đánh số 1
+> **Hình 2.10: Xử lý sự cố trong mạch vòng đúp**
+>
+> Hình 2.10 gồm hai sơ đồ mạch vòng đúp (dual ring) với 8 nút mạng được đánh số từ 1 đến 8 theo chiều kim đồng hồ, các nút được kết nối bằng hai đường dây song song tạo thành vòng ngoài và vòng trong. Các mũi tên chỉ hướng truyền dữ liệu trên vòng. 
+>
+> - Sơ đồ a) "By-pass sự cố đường dây giữa 1 và 2": Sự cố được biểu thị bằng ký hiệu tia lửa điện trên đoạn dây nối giữa nút 1 và nút 2. Dữ liệu được định tuyến lại qua vòng còn lại để tránh đoạn dây bị lỗi. 
+> - Sơ đồ b) "Đấu tắt do sự cố tại trạm 3": Sự cố xảy ra tại nút 3 (ký hiệu tia lửa điện bên trong nút). Nút 3 được đấu tắt (bypassed), dữ liệu đi thẳng qua nút này mà không qua thiết bị xử lý của trạm, các mũi tên chỉ hướng đi vòng qua nút bị lỗi.
+>
+> *Ngữ cảnh trên trang:* Hình 2.10 minh họa cách xử lý sự cố trong mạch vòng đúp (dual ring) bằng cách sử dụng by-pass hoặc đấu tắt khi có sự cố xảy ra trên đường dây hoặc tại một trạm.
 đến 8 nối thành vòng kín; các mũi tên chỉ luồng tín hiệu di chuyển theo một chiều quanh vòng. Ở phần a), sự cố được biểu thị bằng ký hiệu tia lửa tại đoạn nối giữa trạm 1 và 2, và có mũi tên by-pass
 cho thấy tín hiệu được chuyển hướng vòng qua đoạn bị sự cố. Ở phần b), sự cố được biểu thị tại trạm 3, và các mũi tên đấu tắt cho thấy tín hiệu được định tuyến lại để bỏ qua trạm 3, vẫn duy trì kết
 nối vòng giữa các trạm còn lại.
 a) By-pass sự cố đường dây giữa 1 và 2
 > **[Mô tả hình minh họa — trang PDF 46]**
-> Sơ đồ minh họa việc sử dụng bộ chuyển mạch by-pass trong mạch vòng (Hình 2.11) gồm hai trạng thái: a) Trước khi xảy ra sự cố và b) Sau khi xảy ra sự cố. Trong mỗi trạng thái, một thiết bị được nối
+> **Hình 2.11: Sử dụng bộ chuyển mạch by-pass trong mạch vòng**
+>
+> Hình 2.11 gồm hai sơ đồ minh họa một thiết bị được kết nối với mạch vòng thông qua một bộ chuyển mạch by-pass. 
+>
+> - Sơ đồ a) "Trước khi xảy ra sự cố": Thiết bị (hộp chữ nhật phía trên) được nối với bộ chuyển mạch by-pass (hộp chữ nhật phía dưới). Bộ chuyển mạch này nằm trên đường truyền của mạch vòng (đường ngang). Mũi tên chỉ hướng dữ liệu đi từ trái sang phải vào thiết bị và tiếp tục ra khỏi thiết bị để đi tiếp trên mạch vòng. 
+> - Sơ đồ b) "Sau khi xảy ra sự cố": Sự cố được biểu thị bằng ký hiệu tia lửa điện tại vị trí kết nối giữa thiết bị và bộ chuyển mạch. Bộ chuyển mạch by-pass tự động ngắt kết nối với thiết bị bị lỗi và đấu tắt trực tiếp đường truyền, cho phép dữ liệu đi thẳng qua bộ chuyển mạch mà không đi qua thiết bị.
+>
+> *Ngữ cảnh trên trang:* Hình 2.11 minh họa nguyên lý hoạt động của bộ chuyển mạch by-pass tự động được sử dụng để xử lý sự cố tại một trạm trong mạch vòng.
 với mạch vòng thông qua bộ chuyển mạch by-pass; các mũi tên chỉ luồng tín hiệu đi qua bộ chuyển mạch và mạch vòng. Ở phần a), thiết bị được kết nối bình thường vào mạch vòng, tín hiệu đi qua thiết bị.
 Ở phần b), sự cố tại thiết bị được biểu thị bằng ký hiệu tia lửa; bộ chuyển mạch by-pass tự động ngắt thiết bị bị sự cố và chuyển hướng tín hiệu đi thẳng qua mạch vòng, bỏ qua thiết bị hỏng.
 b) Đầu tắt do sự cố tại trạm 3
@@ -1336,7 +1466,9 @@ Một kỹ thuật khác được áp dụng xử lý sự cố tại một tr�
 Trong trường hợp sự cố xảy ra, bộ chuyển mạch sẽ tự động phát hiện và ngắn mạch, bỏ qua thiết bị được nối mạng qua nó.
 Cấu trúc mạch vòng được sử dụng trong một số hệ thống có độ tin cậy cao như INTERBUS, Token-Ring (IBM) và đặc biệt là FDDI.
 > **[Mô tả hình minh họa — trang PDF 46]**
-> Hình ảnh minh họa cấu trúc hình sao trong phần 2.3.3, mô tả một trạm trung tâm kết nối với các nút khác và điều khiển hoạt động truyền thông của toàn mạng, nhưng không hiển thị chi tiết sơ đồ.
+> Hình ảnh minh họa cấu trúc hình sao (Star topology) trong mạng máy tính. Trung tâm là một nút (trạm trung tâm) được vẽ dưới dạng hình tròn hoặc hình chữ nhật, các nút khác (các trạm thành viên) được bố trí xung quanh và kết nối trực tiếp với trạm trung tâm bằng các đường liên kết. Các đường liên kết này tạo thành hình dạng giống như một ngôi sao. Mũi tên trên các đường liên kết có thể chỉ hướng truyền thông tin từ các trạm thành viên về trạm trung tâm hoặc ngược lại, thể hiện vai trò điều khiển và chuyển tiếp dữ liệu của trạm trung tâm.
+>
+> *Ngữ cảnh trên trang:* Phần văn bản mô tả cấu trúc hình sao (Star topology) với một trạm trung tâm điều khiển hoạt động truyền thông của toàn mạng, các thành viên khác kết nối gián tiếp qua trạm trung tâm này.
 a) Trước khi xảy ra sự cố
 b) Sau khi xảy ra sự cố
 Hình 2.11: Sử dụng bộ chuyển mạch by-pass trong mạch vòng
@@ -1359,7 +1491,11 @@ không thể tránh khỏi phải dùng cấu trúc này. Đối với mạng tr
 khác. Lưu ý rằng, trong nhiều trường hợp một mạng cấu trúc hình sao về mặt vật lý lại có cấu trúc logic như một hệ bus, bởi các trạm vẫn có thể tự do liên lạc như không có sự tồn tại của trạm trung
 tâm. Chính các hệ thống mạng Ethernet công nghiệp ngày nay sử dụng phổ biến cấu trúc này kết hợp với kỹ thuật chuyển mạch và phương pháp truyền dẫn tốc độ cao.
 > **[Mô tả hình minh họa — trang PDF 47]**
-> Sơ đồ minh họa Hình 2.12: Cấu trúc hình sao, gồm một nút trung tâm hình vuông (có dấu hoa thị) được nối bằng các đường chéo đến 6 nút hình chữ nhật bao quanh (3 nút phía trên và 3 nút phía dưới),
+> **Hình 2.12: Cấu trúc hình sao**
+>
+> Sơ đồ khối minh họa cấu trúc hình sao (star topology) của một mạng truyền thông. Ở trung tâm là một khối hình vuông nhỏ chứa dấu hoa thị (*), đại diện cho trạm trung tâm (hub/switch). Xung quanh là 6 khối hình chữ nhật rỗng, đại diện cho các trạm đầu cuối (node), được bố trí thành hai hàng: 3 khối ở phía trên và 3 khối ở phía dưới. Các đường kết nối dạng đường thẳng chéo hoặc thẳng đứng nối từ mỗi khối đầu cuối vào khối trung tâm, thể hiện mọi trạm đều kết nối trực tiếp đến trạm trung tâm theo dạng hình sao. Sơ đồ không hiển thị nhãn văn bản hay ký hiệu kỹ thuật nào khác ngoài dấu * ở giữa.
+>
+> *Ngữ cảnh trên trang:* Hình 2.12 minh họa cấu trúc hình sao được nhắc đến trong đoạn văn bản giải thích về nhược điểm của cấu trúc hình sao và vai trò của trạm trung tâm trong mạng.
 thể hiện các trạm đầu cuối kết nối trực tiếp tới trạm trung tâm.
 Hình 2.12: Cấu trúc hình sao
 
@@ -1374,7 +1510,23 @@ Cấu trúc cây thực chất không phải là một cấu trúc cơ bản. M�
 muốn tăng số trạm cũng như phạm vi của một mạng đồng nhất có thể dùng các bộ lập (repeater). Trong trường hợp các mạng con này hoàn toàn khác loại thì phải dùng tới các bộ liên kết mạng khác như
 bridge, router và gateway. Một số hệ thống cho phép xây dựng cấu trúc cây cho một mạng đồng nhất là LonWorks, DeviceNet và AS-i.
 > **[Mô tả hình minh họa — trang PDF 48]**
-> Sơ đồ cấu trúc cây (Hình 2.13) gồm một đường trục ngang chính nối các thiết bị hình chữ nhật. Trên trục có các nút: bộ nối (kết nối các nhánh thiết bị hình chữ nhật bên dưới), bộ lặp (repeater) nối
+> **Hình 2.13: Cấu trúc cây**
+>
+> Sơ đồ khối thể hiện cấu trúc cây (tree topology) của một mạng truyền thông. Sơ đồ gồm các nút mạng hình vuông/chữ nhật được nối với nhau bằng các đường kẻ ngang và dọc, tạo thành cấu trúc phân cấp từ trên xuống dưới.
+>
+> Các thành phần và nhãn chính:
+> - Trục ngang phía trên cùng nối các thiết bị đầu cuối (hình chữ nhật) với các bộ kết nối.
+> - Các nhãn tiếng Việt được in phía trên các khối chức năng: "bộ nối" (connector), "bộ lặp" (repeater), "bộ nối sao" (star connector), "bộ nối vòng" (ring connector).
+> - Bố cục từ trái sang phải và từ trên xuống dưới:
+>   + Bên trái: ba thiết bị đầu cuối (hình chữ nhật) treo trên một trục ngang, kết nối với một "bộ nối".
+>   + Từ "bộ nối" này, một nhánh đi ngang sang phải qua "bộ lặp" rồi đến "bộ nối sao".
+>   + Từ "bộ nối" ban đầu, một nhánh đi xuống dọc, kết nối với hai thiết bị đầu cuối (một bên trái, một bên phải) và tiếp tục xuống "bộ nối vòng".
+>   + "Bộ nối vòng" kết nối với hai thiết bị đầu cuối phía dưới và có một nhánh vòng (đường kẻ tạo thành hình chữ nhật hở) nối trở lại vào nhánh dọc phía trên.
+>   + "Bộ nối sao" ở phía trên bên phải kết nối với ba thiết bị đầu cuối (một ở giữa phía dưới, hai ở bên phải) thông qua các đường chéo tỏa ra từ tâm khối.
+>
+> Sơ đồ không hiển thị hướng mũi tên hay luồng dữ liệu cụ thể, chỉ thể hiện quan hệ kết nối vật lý giữa các nút và thiết bị đầu cuối trong cấu trúc cây phân cấp.
+>
+> *Ngữ cảnh trên trang:* Hình 2.13 minh họa cấu trúc cây được nhắc đến trong đoạn văn về việc mở rộng mạng đồng nhất bằng các bộ lặp (repeater) và kết nối các mạng con khác loại qua bridge, router, gateway.
 tiếp sang phải, và bộ nối sao phân nhánh tới 3 thiết bị hình chữ nhật. Từ bộ nối thứ nhất có nhánh dọc đi xuống qua một bộ nối khác, tại đây rẽ nhánh tới 2 thiết bị hình chữ nhật và tiếp tục đi xuống
 bộ nối vòng, nối tới 2 thiết bị hình chữ nhật ở dưới cùng.
 Hình 2.13: Cấu trúc cây
@@ -1426,7 +1578,29 @@ Việc thực hiện tất cả các dịch vụ được dựa trên các nguy�
 Dựa trên quan hệ giữa bên cung cấp dịch vụ và bên yêu cầu dịch vụ cũng có thể phân biệt giữa loại dịch vụ có xác nhận và dịch vụ không xác nhận. Dịch có xác nhận đòi hỏi sử dụng cả bốn nguyên hàm,
 trong khi dịch vụ không xác nhận bỏ qua đáp ứng và xác nhận. Biểu đồ tuần tự trên Hình 2.14 minh họa hai ví dụ tiêu biểu cho hai trường hợp này là dịch vụ tạo nối (connect) và ngắt nối (disconnect).
 > **[Mô tả hình minh họa — trang PDF 50]**
-> Hình 2.14 gồm hai sơ đồ tuần tự minh họa dịch vụ có xác nhận và không xác nhận. Sơ đồ a) Dịch vụ có xác nhận: Bên cấu gửi connect.req (1) sang Bên cung; Bên cung gửi connect.ind (2) về Bên cấu; Bên
+> **Hình 2.14: Dịch vụ có xác nhận và dịch vụ không xác nhận**
+>
+> Hình 2.14 là một sơ đồ tuần tự (sequence diagram) mô tả hai kiểu dịch vụ truyền thông: dịch vụ có xác nhận (confirmed service) và dịch vụ không xác nhận (unconfirmed service). Sơ đồ được chia thành hai phần a) và b) đặt cạnh nhau.
+>
+> Phần a) Dịch vụ có xác nhận:
+> - Có hai thực thể tham gia: Bên cầu (bên trái) và Bên cung (bên phải), mỗi bên được biểu diễn bằng một đường thẳng đứng nét đứt (đường đời - lifeline).
+> - Các thông điệp được trao đổi theo thứ tự từ trên xuống dưới:
+>   1: connect.req (mũi tên từ Bên cầu sang Bên cung)
+>   2: connect.ind (mũi tên từ Bên cung sang Bên cầu)
+>   3: connect.res (mũi tên từ Bên cầu sang Bên cung)
+>   4: connect.con (mũi tên từ Bên cung sang Bên cầu)
+> - Như vậy, dịch vụ có xác nhận bao gồm 4 bước: yêu cầu kết nối, chỉ thị kết nối, phản hồi kết nối và xác nhận kết nối.
+>
+> Phần b) Dịch vụ không xác nhận:
+> - Cũng có hai thực thể Bên cầu và Bên cung với các đường đời nét đứt.
+> - Chỉ có hai thông điệp:
+>   1: disconnect.req (mũi tên từ Bên cầu sang Bên cung)
+>   2: diconnect.ind (mũi tên từ Bên cung sang Bên cầu) - lưu ý lỗi chính tả trong hình là "diconnect.ind" thay vì "disconnect.ind".
+> - Dịch vụ không xác nhận chỉ gồm 2 bước: yêu cầu ngắt kết nối và chỉ thị ngắt kết nối, không có bước phản hồi hay xác nhận.
+>
+> Các nhãn và số thứ tự được in rõ ràng, không bị mờ. Sơ đồ không có bảng biểu kèm theo.
+>
+> *Ngữ cảnh trên trang:* Hình 2.14 minh họa sự khác biệt giữa dịch vụ có xác nhận và dịch vụ không xác nhận thông qua các luồng trao đổi thông điệp giữa Bên cầu và Bên cung, làm cơ sở cho phần lý thuyết về giao thức ở mục 2.4.2.
 cấu gửi connect.res (3) sang Bên cung; Bên cung gửi connect.con (4) về Bên cấu. Sơ đồ b) Dịch vụ không xác nhận: Bên cấu gửi disconnect.req (1) sang Bên cung; Bên cung gửi disconnect.ind (2) về Bên
 cấu.
 Hình 2.14: Dịch vụ có xác nhận và dịch vụ không xác nhận
@@ -1566,7 +1740,24 @@ càng những dịch vụ ở cấp thấp càng dễ có cơ hội đưa ra m�
 <!-- id: Section 23.5 | parent: 2.4.3 Mô hình lớp | pdf_pages: 53–54 | chars: 986 -->
 
 > **[Mô tả hình minh họa — trang PDF 54]**
-> Sơ đồ minh họa quá trình xử lý giao thức theo mô hình lớp (Hình 2.15), mô tả việc đóng gói dữ liệu khi đi từ lớp trên xuống lớp dưới qua 3 mức: Lớp N+1, Lớp N và Lớp N-1. Tại Lớp N+1, khối
+> **Hình 2.15: Xử lý giao thức theo mô hình lớp**
+>
+> Sơ đồ khối mô tả quá trình xử lý giao thức theo mô hình phân tầng, thể hiện cách dữ liệu từ tầng trên được đóng gói khi truyền xuống các tầng dưới. Sơ đồ được bố trí theo chiều dọc từ trên xuống, chia thành ba tầng được ngăn cách bởi các đường kẻ ngang, tương ứng với ba mức: "Lớp N + 1" (trên cùng), "Lớp N" (giữa) và "Lớp N - 1" (dưới cùng).
+>
+> Ở tầng "Lớp N + 1": có một khối hình chữ nhật chứa nhãn "(N + 1) - PDU". Một mũi tên thẳng đứng hướng xuống từ khối này, chỉ vào khối "(N) - SDU" nằm ở tầng "Lớp N".
+>
+> Ở tầng "Lớp N": bên trái có một khối hình chữ nhật nhỏ chứa nhãn "(N) - PCI". Một mũi tên từ khối "(N) - PCI" đi ngang sang phải và nhập vào phía trên của khối "(N) - PDU". Khối "(N) - PDU" là một hình chữ nhật lớn hơn, được chia thành hai phần bởi một đường nét đứt: phần bên trái (tương ứng với phần PCI vừa thêm vào) và phần bên phải chứa nhãn "(N) - SDU". Một mũi tên thẳng đứng hướng xuống từ khối "(N) - PDU" chỉ vào khối "(N-1) - SDU" ở tầng "Lớp N - 1".
+>
+> Ở tầng "Lớp N - 1": bên trái có một khối hình chữ nhật nhỏ chứa nhãn "(N - 1) - PCI". Một mũi tên từ khối "(N - 1) - PCI" đi ngang sang phải và nhập vào phía trên của một khối hình chữ nhật lớn (không có nhãn văn bản bên trong). Khối này cũng được chia thành hai phần bởi một đường nét đứt, thể hiện cấu trúc của PDU ở tầng N-1. Một mũi tên thẳng đứng hướng xuống từ khối "(N-1) - SDU" chỉ vào phần bên phải của khối hình chữ nhật lớn này.
+>
+> Phía dưới sơ đồ là phần chú giải các từ viết tắt:
+> - PDU: Protocol Data Unit - Khối dữ liệu giao thức
+> - SDU: Service Data Unit - Khối dữ liệu dịch vụ
+> - PCI: Protocol Control Information - Thông tin điều khiển giao thức
+>
+> Sơ đồ minh họa quy tắc: PDU của tầng N+1 trở thành SDU của tầng N; tầng N thêm phần PCI của mình vào SDU để tạo thành PDU của tầng N; PDU của tầng N lại trở thành SDU của tầng N-1, và quá trình này tiếp tục lặp lại ở các tầng thấp hơn.
+>
+> *Ngữ cảnh trên trang:* Hình minh họa nguyên lý đóng gói dữ liệu (encapsulation) khi đi qua các tầng giao thức, được trình bày ngay trước mục 2.4.4 Kiến trúc giao thức OSI.
 (N+1)-PDU được chuyển xuống. Tại Lớp N, khối (N+1)-PDU được xử lý thành (N)-SDU; sau đó phần thông tin điều khiển (N)-PCI được thêm vào (mũi tên từ khối (N)-PCI trỏ vào) để tạo thành khối (N)-PDU.
 Tương tự, tại Lớp N-1, khối (N)-PDU trở thành (N-1)-SDU, kết hợp với (N-1)-PCI để tạo thành khối (N-1)-PDU hoàn chỉnh. Phía dưới sơ đồ có phần chú thích định nghĩa các thuật ngữ: PDU (Protocol Data
 Unit - Khối dữ liệu giao thức), SDU (Service Data Unit - Khối dữ liệu dịch vụ), và PCI (Protocol Control Information - Thông tin điều khiển giao thức).
@@ -1613,7 +1804,11 @@ trừu tượng cho các quá trình giao tiếp phân cấp. Nếu hai hệ th�
 
 Các lớp trong mô hình qui chiếu OSI và quan hệ giữa chúng với nhau được minh họa trên *Hình 2.16*. Tương ứng với mỗi lớp là một (nhóm) chức năng đặc trưng cho các dịch vụ và giao thức.
 > **[Mô tả hình minh họa — trang PDF 56]**
-> Sơ đồ mô hình quy chiếu ISO/OSI mô tả kiến trúc giao thức giữa Bên gửi và Bên nhận. Hai bên đều có các Chương trình ứng dụng ở trên cùng. Mỗi bên gồm 7 tầng xếp chồng từ trên xuống: 7 - Application
+> **Hình 2.16: Mô hình qui chiếu ISO/OSI**
+>
+> Sơ đồ khối thể hiện mô hình qui chiếu ISO/OSI với hai cột chính đối xứng nhau: bên trái là "Bên gửi" (Sender) và bên phải là "Bên nhận" (Receiver). Ở mỗi bên, từ trên xuống dưới, các tầng được xếp chồng theo thứ tự: "Chương trình ứng dụng" (Application) nằm trên cùng, tiếp theo là các tầng được đánh số từ 7 xuống 1 tương ứng với tên gọi song ngữ Anh-Việt: tầng 7 - Application / Lớp ứng dụng; tầng 6 - Presentation / Lớp biểu diễn dữ liệu; tầng 5 - Session / Lớp kiểm soát nối; tầng 4 - Transport / Lớp vận chuyển; tầng 3 - Network / Lớp mạng; tầng 2 - Data Link / Lớp liên kết dữ liệu; tầng 1 - Physical / Lớp vật lý. Dưới cùng là khối "Môi trường truyền thông" (Transmission medium) nối giữa hai bên. Các mũi tên liền nét (đường đi của dữ liệu) chỉ luồng dữ liệu thực tế: từ Chương trình ứng dụng bên gửi đi xuống xuyên qua các tầng 7, 6, 5, 4, 3, 2, 1, qua Môi trường truyền thông, rồi đi lên qua các tầng 1, 2, 3, 4, 5, 6, 7 và cuối cùng đến Chương trình ứng dụng bên nhận. Các mũi tên nét đứt hai chiều (quan hệ giao tiếp logic giữa các lớp) nối các tầng tương ứng giữa hai bên: tầng 7 với tầng 7, tầng 6 với tầng 6, tầng 5 với tầng 5, tầng 4 với tầng 4, tầng 3 với tầng 3, tầng 2 với tầng 2, tầng 1 với tầng 1, và giữa hai Chương trình ứng dụng với nhau. Phía dưới sơ đồ có phần chú giải: mũi tên liền nét là "Đường đi của dữ liệu", mũi tên nét đứt hai chiều là "Quan hệ giao tiếp logic giữa các lớp". Đoạn văn bản ngay dưới hình nhấn mạnh rằng bản thân môi trường truyền thông và các chương trình ứng dụng không thuộc phạm vi đề cập của chuẩn OSI; các lớp ở đây là các lớp chức năng trong các thành phần giao diện mạng của một trạm thiết bị, bao gồm cả phần cứng ghép nối và phần mềm cơ sở.
+>
+> *Ngữ cảnh trên trang:* Hình 2.16 minh họa mô hình qui chiếu ISO/OSI được nhắc đến trong mục 2.4 Kiến trúc giao thức, mô tả kiến trúc phân tầng giữa hai trạm truyền và nhận dữ liệu.
 (Lớp ứng dụng), 6 - Presentation (Lớp biểu diễn dữ liệu), 5 - Session (Lớp kiểm soát nối), 4 - Transport (Lớp vận chuyển), 3 - Network (Lớp mạng), 2 - Data Link (Lớp liên kết dữ liệu), 1 - Physical
 (Lớp vật lý). Mũi tên nét liền chỉ Đường đi của dữ liệu: dữ liệu đi xuống qua các tầng 7→1 ở Bên gửi, truyền qua Môi trường truyền thông ở đáy, rồi đi lên qua các tầng 1→7 ở Bên nhận. Mũi tên nét đứt
 hai chiều giữa các tầng cùng số hiệu thể hiện Quan hệ giao tiếp logic giữa các lớp tương ứng. Hình có chú thích: Hình 2.16: Mô hình quy chiếu ISO/OSI.
@@ -1754,7 +1949,11 @@ trong phần xử lý trung tâm, hoặc dưới dạng một module riêng.
 Khi chương trình điều khiển ở trạm A cần cập nhật giá trị đo, nó sẽ sử dụng dịch vụ trao đổi dữ liệu ở lớp ứng dụng để gửi một yêu cầu tới trạm B. Trong thực tế, quá trình này có thể được thực hiện
 đơn giản bằng cách gọi một hàm trong thư viện giao tiếp của mạng được sử dụng. Quan hệ nối giữa hai trạm đã được thiết lập sẵn.
 > **[Mô tả hình minh họa — trang PDF 62]**
-> Sơ đồ khối minh họa kiến trúc giao thức theo mô hình OSI giữa hai trạm: Máy tính điều khiển (Trạm A) bên trái và Thiết bị đo (Trạm B) bên phải. Mỗi trạm được chia thành các tầng xếp chồng từ trên
+> **Hình 2.17: Ví dụ giao tiếp theo mô hình OSI**
+>
+> Sơ đồ khối mô tả quá trình giao tiếp giữa hai trạm theo mô hình OSI. Sơ đồ được chia làm hai cột chính: bên trái là 'Máy tính điều khiển (Trạm A)' và bên phải là 'Thiết bị đo (Trạm B)'. Mỗi cột được cấu trúc thành các khối xếp chồng lên nhau từ trên xuống dưới, đại diện cho các lớp giao thức. Từ trên xuống, cột Trạm A gồm các khối: 'CT điều khiển', 'Lớp ứng dụng', một khối lớn 'Lớp 3-6', 'Lớp liên kết dữ liệu', và 'Lớp vật lý'. Tương tự, cột Trạm B gồm: 'CT thu thập DL', 'Lớp ứng dụng', 'Lớp 3-6', 'Lớp liên kết dữ liệu', và 'Lớp vật lý'. Các khối 'Lớp 3-6' ở cả hai bên được vẽ bằng nét đứt, trong khi các khối còn lại là nét liền. Ở dưới cùng, một đường nằm ngang có nhãn 'Cáp truyền' kết nối hai khối 'Lớp vật lý' của hai trạm. Các mũi tên nét đứt hai chiều thể hiện luồng giao tiếp logic giữa các lớp tương ứng ở hai trạm: giữa hai 'Lớp ứng dụng', giữa hai 'Lớp liên kết dữ liệu', và giữa hai 'Lớp vật lý'. Sơ đồ minh họa nguyên lý truyền dữ liệu từ Trạm A sang Trạm B: dữ liệu đi từ trên xuống qua các lớp ở Trạm A, qua môi trường 'Cáp truyền', rồi đi từ dưới lên qua các lớp ở Trạm B.
+>
+> *Ngữ cảnh trên trang:* Hình minh họa cho nội dung mục 2.4 Kiến trúc giao thức, mô tả quá trình truyền dữ liệu giữa máy tính điều khiển (Trạm A) và thiết bị đo (Trạm B) theo mô hình OSI.
 xuống: CT điều khiển (Trạm A) và CT thu thập DL (Trạm B) ở trên cùng, tiếp theo là Lớp ứng dụng, Lớp 3-6 (khối nét đứt), Lớp liên kết dữ liệu và Lớp vật lý ở dưới cùng. Các mũi tên nét đứt hai chiều
 nối các tầng tương ứng giữa hai trạm thể hiện luồng trao đổi dữ liệu theo giao thức. Phía dưới cùng là đường nằm ngang 'Cấp truyền' kết nối Lớp vật lý của hai trạm, đại diện cho môi trường truyền dẫn
 thực tế.
@@ -2041,7 +2240,11 @@ Việc truy nhập bus được kiểm soát chặt chẽ theo cách tập trung
 viên (phương pháp Token Passing). Nếu mỗi hoạt động truyền thông được hạn chế bởi một khoảng thời gian hoặc một độ dài dữ liệu nhất định, thì thời gian đáp ứng tối đa cũng như chu kỳ bus có thể tính
 toán được. Các hệ thống này vì thế được gọi có tính năng thời gian thực.
 > **[Mô tả hình minh họa — trang PDF 71]**
-> Sơ đồ cây phân loại các phương pháp truy nhập bus, gốc là 'Phương pháp truy nhập bus', chia thành hai nhánh: 'Truy nhập tiên định' (gồm 'Kiểm soát tập trung' với Master/Slave, TDMA và 'Kiểm soát
+> **Hình 2.19: Phân loại các phương pháp truy nhập bus**
+>
+> Sơ đồ dạng cây (tree diagram) phân loại các phương pháp truy nhập bus, được bố trí theo cấu trúc phân cấp từ trên xuống dưới. Nút gốc ở trên cùng là hộp chữ nhật ghi "Phương pháp truy nhập bus". Từ nút gốc có hai nhánh rẽ xuống hai nút con ở hàng thứ hai: nhánh bên trái là "Truy nhập tiền định" và nhánh bên phải là "Truy nhập ngẫu nhiên". Từ nút "Truy nhập tiền định" tiếp tục rẽ thành hai nút con ở hàng thứ ba: bên trái là "Kiểm soát tập trung" (bên trong ghi thêm "Master/Slave" và "TDMA") và bên phải là "Kiểm soát phân tán" (bên trong ghi thêm "Token Passing"). Từ nút "Truy nhập ngẫu nhiên" rẽ thành hai nút con ở hàng thứ ba: bên trái là "Nhận biết xung đột" (bên trong ghi thêm "CSMA/CD") và bên phải là "Tránh xung đột" (bên trong ghi thêm "CSMA/CA"). Các đường nối là các đường thẳng đứng và ngang, không có mũi tên, thể hiện quan hệ phân loại cha–con giữa các nhóm phương pháp.
+>
+> *Ngữ cảnh trên trang:* Hình 2.19 minh họa đoạn văn phân loại các phương pháp truy nhập bus thành nhóm tiền định và nhóm ngẫu nhiên.
 phân tán' với Token Passing) và 'Truy nhập ngẫu nhiên' (gồm 'Nhận biết xung đột' với CSMA/CD và 'Tránh xung đột' với CSMA/CA).
 Hình 2.19: Phân loại các phương pháp truy nhập bus
 Ngược lại, trong các phương pháp ngẫu nhiên trình tự truy nhập bus không được quy định chặt chẽ trước, mà để xảy ra hoàn toàn theo nhu cầu của các trạm. Mỗi thành viên trong mạng có thể thử truy nhập
@@ -2060,7 +2263,11 @@ Trong phương pháp chủ/tớ, một trạm chủ (master) có trách nhiệm 
 hiệu đi khi có yêu cầu. Trạm chủ có thể dùng phương pháp hỏi tuần tự (polling) theo chu kỳ để kiểm soát toàn bộ hoạt động giao tiếp của cả hệ thống. Nhờ vậy, các trạm tớ có thể gửi các dữ liệu thu
 thập từ quá trình kỹ thuật tới trạm chủ (có thể là một PLC, một PC, v.v...) cũng như nhận các thông tin điều khiển từ trạm chủ.
 > **[Mô tả hình minh họa — trang PDF 72]**
-> Sơ đồ minh họa phương pháp chủ/tớ (Master/Slave) trong truy nhập bus: một khối Master ở trên kết nối với một đường bus ngang, trên bus có các điểm kết nối (hình vuông đen) nối xuống bốn khối Slave
+> **Hình 2.20: Phương pháp chủ/tớ**
+>
+> Sơ đồ khối mô tả cấu trúc liên kết mạng theo phương pháp chủ/tớ (Master/Slave). Ở vị trí trung tâm phía trên là một khối hình chữ nhật có nhãn "Master". Bên dưới là một đường ngang dài đóng vai trò là đường truyền bus chung. Trên đường bus này có bốn điểm kết nối (nút) được biểu diễn bằng các hình vuông nhỏ màu đen. Từ mỗi nút này, một đường dóng thẳng đứng đi xuống kết nối với bốn khối hình chữ nhật xếp ngang hàng phía dưới, mỗi khối đều có nhãn "Slave". Từ khối "Master" có các đường nét đứt (đường dóng) tỏa xuống kết nối với từng nút trên đường bus và các khối "Slave", thể hiện mối quan hệ điều khiển và truyền thông giữa trạm chủ với tất cả các trạm tớ. Sơ đồ không hiển thị mũi tên chỉ hướng dữ liệu cụ thể mà chỉ thể hiện cấu trúc kết nối vật lý/logic giữa một Master và bốn Slave thông qua bus chung.
+>
+> *Ngữ cảnh trên trang:* Hình 2.20 minh họa cấu trúc mạng chủ/tớ (Master/Slave) được mô tả trong mục 2.5.2, trong đó trạm chủ (Master) chủ động phân chia quyền truy nhập bus cho các trạm tớ (Slave) đóng vai trò bị động.
 ở dưới; các đường mũi tên nét đứt từ Master tỏa xuống các Slave thể hiện việc Master chủ động phân chia quyền truy nhập bus và điều khiển các trạm tớ.
 Hình 2.20: Phương pháp chủ/tớ
 Trong một số hệ thống, thậm chí các trạm tớ không có quyền giao tiếp trực tiếp với nhau, mà bất cứ dữ liệu cần trao đổi nào cũng phải qua trạm chủ. Nếu hoạt động giao tiếp diễn ra theo chu kỳ, trạm
@@ -2078,7 +2285,17 @@ liệu cho trạm tổ 1, trong khi trạm tổ 2 lại được trạm chủ h�
 thể gửi trực tiếp tới trạm tổ 1 (send_data). Nhận được lệnh kết thúc từ trạm tổ 2 (send_completed), trạm tổ 1 sẽ có trách nhiệm thông báo ngược trở lại trạm chủ (receive_completed). Như vậy, việc truy
 nhập đường truyền cũng không bị chồng chéo lên nhau, mà hai trạm tổ vẫn trao đổi được dữ liệu nội trong một chu kỳ bus.
 > **[Mô tả hình minh họa — trang PDF 73]**
-> Sơ đồ tuần tự (sequence diagram) minh họa cải thiện trao đổi dữ liệu giữa hai trạm tớ trong mạng chủ/tớ, gồm ba thành phần theo chiều ngang: Master, Slave 1 và Slave 2 (mỗi thành phần có đường đời
+> **Hình 2.21: Cải thiện trao đổi dữ liệu giữa hai trạm tớ**
+>
+> Sơ đồ tuần tự (sequence diagram) mô tả quá trình trao đổi dữ liệu trực tiếp giữa hai trạm tớ (Slave 1 và Slave 2) dưới sự điều phối của trạm chủ (Master). Sơ đồ có ba đường thẳng đứng đại diện cho vòng đời của ba thực thể, từ trái sang phải: Master, Slave 1 và Slave 2. Các bước tương tác được đánh số từ 1 đến 5 theo thứ tự thời gian từ trên xuống dưới:
+> 1. Master gửi yêu cầu nhận dữ liệu đến Slave 1: mũi tên từ Master sang Slave 1 với nhãn "1: receive_request".
+> 2. Master gửi yêu cầu gửi dữ liệu đến Slave 2: mũi tên từ Master sang Slave 2 với nhãn "2: send_request".
+> 3. Slave 2 gửi dữ liệu trực tiếp cho Slave 1: mũi tên từ Slave 2 sang Slave 1 với nhãn "3: send_data".
+> 4. Slave 2 gửi thông báo hoàn tất gửi dữ liệu đến Slave 1: mũi tên từ Slave 2 sang Slave 1 với nhãn "4: send_completed".
+> 5. Slave 1 gửi thông báo hoàn tất nhận dữ liệu về lại Master: mũi tên từ Slave 1 sang Master với nhãn "5: receive_completed".
+> Sơ đồ cho thấy dữ liệu được truyền trực tiếp giữa hai trạm tớ (bước 3) mà không đi qua trạm chủ, giúp giảm thời gian trễ và tránh chồng chéo lên đường truyền.
+>
+> *Ngữ cảnh trên trang:* Hình 2.21 minh họa phương pháp cho phép các trạm tớ trao đổi dữ liệu trực tiếp trong một chừng mực được kiểm soát, nhằm khắc phục nhược điểm giảm hiệu suất do dữ liệu phải đi qua trạm chủ.
 thẳng đứng nét đứt). Luồng tín hiệu theo thứ tự từ trên xuống: (1) Master gửi receive_request đến Slave 1; (2) Master gửi send_request đến Slave 2; (3) Slave 2 gửi send_data trực tiếp đến Slave 1; (4)
 Slave 2 gửi send_completed đến Slave 1; (5) Slave 1 gửi receive_completed trở lại Master. Các mũi tên thể hiện chiều truyền thông điệp giữa các trạm, cho thấy Slave 2 truyền dữ liệu trực tiếp cho
 Slave 1 mà không đi qua Master, sau đó Slave 1 báo hoàn tất cho Master.
@@ -2128,7 +2345,17 @@ thông tin đi chỉ trong thời gian nó được giữ token. Sau khi không 
 trình tự sắp xếp vật lý trong một mạch vòng (tích cực hoặc không tích cực), ta dùng khái niệm Token Ring (chuẩn IEEE 802.4). Còn nếu trình tự được qui định chỉ có tính chất logic như ở cấu trúc bus
 (ví dụ theo thứ tự địa chỉ), ta nói tới Token Bus (chuẩn IEEE 802.5). Trong mỗi trường hợp đều hình thành một mạch vòng logic.
 > **[Mô tả hình minh họa — trang PDF 75]**
-> Hình 2.23 minh họa hai dạng của phương pháp Token Passing gồm hai sơ đồ: Token Ring bên trái và Token Bus bên phải. Sơ đồ Token Ring thể hiện 6 trạm (Trạm 1 đến Trạm 6) được nối thành một vòng tròn
+> **Hình 2.23: Hai dạng của phương pháp Token Passing**
+>
+> Hình 2.23 là sơ đồ minh họa hai dạng của phương pháp Token Passing, gồm hai phần nằm cạnh nhau: bên trái là Token Ring và bên phải là Token Bus.
+>
+> Phần bên trái (Token Ring): Sơ đồ thể hiện một vòng tròn khép kín, trên đó có các trạm được bố trí thành một mạch vòng. Các trạm được ghi nhãn lần lượt theo chiều kim đồng hồ: Trạm 1, Trạm 2, Trạm 3, Trạm 6, Trạm 5, Trạm 4. Ở giữa vòng tròn có một hình elip chứa chữ "Token" và một mũi tên cong chỉ chiều di chuyển của token quanh vòng. Phía dưới phần này có chú thích "Token Ring".
+>
+> Phần bên phải (Token Bus): Sơ đồ thể hiện một bus chính nằm ngang, với các trạm được kết nối vào bus. Các trạm được bố trí thành hai hàng: hàng trên gồm Trạm 1 và Trạm 2; hàng dưới gồm Trạm 3, Trạm 4, Trạm 5, Trạm 6. Một khung chữ nhật "Token" nằm giữa Trạm 1 và Trạm 2, với các mũi tên chỉ hướng di chuyển của token: mũi tên từ trái sang phải phía trên khung Token, mũi tên từ phải sang trái phía dưới khung Token, và các mũi tên chỉ hướng truyền trên bus từ Trạm 1 sang Trạm 2 và ngược lại. Phía dưới phần này có chú thích "Token Bus".
+>
+> Dưới cùng của hình là chú thích chung: "Hình 2.23: Hai dạng của phương pháp Token Passing".
+>
+> *Ngữ cảnh trên trang:* Hình 2.23 minh họa nội dung mục 2.5.4 Token Passing, mô tả hai dạng của phương pháp này là Token Ring và Token Bus.
 khép kín; bên trong có biểu tượng 'Token' với mũi tên chỉ chiều lưu chuyển của token quanh vòng. Sơ đồ Token Bus thể hiện các trạm 1 đến 6 nối với một bus chung (đường ngang đậm); khung 'Token' nằm
 giữa Trạm 1 và Trạm 2, kèm các mũi tên chỉ luồng token di chuyển tuần tự giữa các trạm theo thứ tự logic.
 Hình 2.23: Hai dạng của phương pháp Token Passing
@@ -2165,7 +2392,29 @@ nhiều chủ (Multi-Master), tiêu biểu trong hệ PROFIBUS. Các trạm ch�
 các thiết bị trường thông minh. Mỗi trạm chủ quản lý quyền truy nhập của một số trạm tớ trực thuộc, trong khi giữa các trạm chủ thì quyền truy nhập bus được phân chia theo cách chuyển token. Tuy
 nhiên, một trạm đóng vai trò là chủ ở đây không bắt buộc phải có các trạm tớ trực thuộc.
 > **[Mô tả hình minh họa — trang PDF 77]**
-> Sơ đồ minh họa Hình 2.24: Truy nhập bus kết hợp nhiều chủ (Multi-Master) gồm hai phần: (1) Token passing giữa các trạm tích cực - mũi tên nối vòng qua 5 khối Master; (2) Master/slave giữa một trạm
+> **Hình 2.24: Truy nhập bus kết hợp nhiều chủ (Multi-Master)**
+>
+> Sơ đồ khối minh họa cơ chế truy nhập bus kết hợp nhiều chủ (Multi-Master).
+>
+> Cấu trúc sơ đồ gồm:
+> - Hàng trên cùng: 5 khối hình chữ nhật xếp ngang, đều được ghi nhãn "Master".
+> - Ở giữa: một đường bus ngang (đường thẳng đậm) với các nút tròn (node) phân bố dọc theo bus.
+> - Hàng dưới cùng: 4 khối hình chữ nhật xếp ngang, đều được ghi nhãn "Slave".
+>
+> Các kết nối và luồng thông tin:
+> - (1) Token passing giữa các trạm tích cực: Một đường mũi tên liền mạch nối từ Master thứ nhất (trái) sang Master thứ hai, thứ ba, thứ tư, thứ năm (phải). Từ Master thứ năm, một đường mũi tên vòng ngược lên trên và quay trở lại Master thứ nhất, tạo thành một vòng khép kín thể hiện sự luân chuyển token.
+> - (2) Master/slave giữa một trạm tích cực và một số trạm không tích cực: Các đường mũi tên nối từ các khối Master xuống các khối Slave. Cụ thể:
+>   - Master thứ nhất nối với Slave thứ nhất và Slave thứ hai.
+>   - Master thứ hai nối với Slave thứ hai.
+>   - Master thứ ba nối với Slave thứ ba.
+>   - Master thứ tư nối với Slave thứ ba.
+>   - Master thứ năm nối với Slave thứ tư.
+>
+> Chú thích in kèm trên hình:
+> (1) Token passing giữa các trạm tích cực
+> (2) Master/slave giữa một trạm tích cực và một số trạm không tích cực
+>
+> *Ngữ cảnh trên trang:* Hình 2.24 minh họa cơ chế truy nhập bus kết hợp nhiều chủ (Multi-Master) trong phần cơ sở kỹ thuật, cho thấy sự luân chuyển token giữa các trạm tích cực và mối quan hệ master/slave.
 tích cực và một số trạm không tích cực - các mũi tên từ khối Master trỏ xuống 4 khối Slave thông qua các điểm kết nối trên bus.
 (1) Token passing giữa các trạm tích cực
 (2) Master/slave giữa một trạm tích cực và một số trạm không tích cực
@@ -2191,7 +2440,20 @@ hiệu phát đi với tín hiệu nhận được xem có xảy ra xung đột 
 <!-- id: Section 32.2 | parent: 2.5.5 CSMA/CD | pdf_pages: 77–79 | chars: 1682 -->
 
 > **[Mô tả hình minh họa — trang PDF 78]**
-> Sơ đồ minh họa phương pháp CSMA/CD gồm 4 giai đoạn theo chiều từ trên xuống: 1. carrier sense: trạm A, B, C cùng nghe đường dẫn; 2. multiple access: A truyền tín hiệu về phía B và C, C cũng truyền
+> **Hình 2.25: Minh họa phương pháp CSMA/CD**
+>
+> Sơ đồ minh họa 4 giai đoạn của phương pháp CSMA/CD (Carrier Sense Multiple Access with Collision Detection) trên một đường truyền bus nằm ngang, với ba trạm A, B, C được bố trí từ trái sang phải. Mỗi giai đoạn được đánh số thứ tự từ trên xuống dưới:
+>
+> 1. **carrier sense**: Trạm A và C thực hiện cảm nhận sóng mang (carrier sense) trên đường truyền. Các mũi tên hai chiều tại vị trí trạm A và C chỉ việc kiểm tra tín hiệu trên bus.
+> 2. **multiple access**: Trạm A và C đồng thời truyền dữ liệu. Mũi tên từ A hướng sang phải, mũi tên từ C hướng sang trái, thể hiện tín hiệu lan truyền trên bus.
+> 3. **collision ...**: Tín hiệu từ A và C va chạm tại một điểm giữa B và C (gần C hơn), được biểu diễn bằng một ngôi sao bùng nổ (xung đột).
+> 4. **detection**: Trạm A và C phát hiện xung đột. Các mũi tên tại A và C chỉ việc nhận biết xung đột. Dưới sơ đồ có chú thích:
+>    - Bên trái: "A phát hiện xung đột, hủy bỏ bức điện" và "Chờ một thời gian ngẫu nhiên và lặp lại".
+>    - Bên phải: "C phát hiện xung đột, hủy bỏ bức điện" và "Chờ một thời gian ngẫu nhiên và lặp lại".
+>
+> Sơ đồ thể hiện quy trình: cảm nhận bus → truyền đồng thời → xảy ra xung đột → phát hiện xung đột và hủy bỏ, sau đó chờ ngẫu nhiên để thử lại.
+>
+> *Ngữ cảnh trên trang:* Hình 2.25 minh họa tình huống xung đột tiêu biểu và cách khắc phục trong phương pháp CSMA/CD được mô tả trong đoạn văn bên dưới.
 ngược lại; 3. collision: xung đột tín hiệu xảy ra giữa B và C; 4. detection: A và C phát hiện xung đột, hủy bỏ bức điện và chờ một thời gian ngẫu nhiên rồi lặp lại. Chú thích dưới hình: 'A phát hiện
 xung đột, hủy bỏ bức điện. Chờ một thời gian ngẫu nhiên và lặp lại' và 'C phát hiện xung đột, hủy bỏ bức điện. Chờ một thời gian ngẫu nhiên và lặp lại'. Tiêu đề hình: 'Hình 2.25: Minh họa phương pháp
 CSMA/CD'.
@@ -2245,7 +2507,18 @@ CSMA/CA là thuật ngữ viết tắt từ *Carrier Sense Multiple Access with 
 nhiên, một phương pháp mã hóa bit thích hợp được sử dụng ở đây để trong trường hợp xảy ra xung đột, một tín hiệu sẽ lấn át tín hiệu kia. Ví dụ tương ứng với bit 0 là mức điện áp cao sẽ lấn át mức điện
 áp thấp của bit 1.
 > **[Mô tả hình minh họa — trang PDF 80]**
-> Sơ đồ minh họa phương pháp CSMA/CA với 4 dòng tín hiệu T1, R1, T2, R2. Dòng T1 (trạm 1 phát) gồm các bit 0, 1, 0*, 0, 1; dòng R1 (trạm 1 nghe) tương ứng 0, 1, 0, 0, 1. Dòng T2 (trạm 2 phát) gồm 0,
+> **Hình 2.26: Minh họa phương pháp CSMA/CA**
+>
+> Sơ đồ minh họa phương pháp CSMA/CA dưới dạng biểu đồ thời gian (timing diagram) với các chuỗi bit truyền và nhận giữa hai trạm. Sơ đồ gồm bốn hàng, từ trên xuống: T1, R1, T2, R2. Mỗi hàng là một dãy các ô vuông chứa bit, nối tiếp nhau từ trái sang phải, có mũi tên chỉ hướng truyền sang phải.
+>
+> - Hàng T1 (thông tin do trạm 1 gửi đi): các bit lần lượt là 0, 1, 0*, 0, 1. Bit thứ ba là 0* (bit 0 có dấu hoa thị). Phía trên bit 0* có một mũi tên chỉ vào kèm chú thích "Mức tín hiệu lấn át --> phát tiếp".
+> - Hàng R1 (thông tin trạm 1 nghe được phản hồi từ đường dẫn): các bit lần lượt là 0, 1, 0, 0, 1. Bit thứ ba là 0 (không có dấu hoa thị).
+> - Hàng T2 (thông tin do trạm 2 phát đi): các bit lần lượt là 0, 1, 1*. Bit thứ ba là 1* (bit 1 có dấu hoa thị). Sau bit 1* có một đường kẻ dọc đánh dấu điểm dừng, kèm chú thích "Phát hiện lỗi --> ngừng phát".
+> - Hàng R2 (thông tin trạm 2 nghe được): các bit lần lượt là 0, 1, 0. Sau bit 0 có đường kẻ dọc thẳng hàng với điểm dừng của T2.
+>
+> Các đường kẻ dọc cho thấy tại cùng một thời điểm, trạm 1 phát bit 0* trong khi trạm 2 phát bit 1*, dẫn đến xung đột. Trạm 2 phát hiện lỗi và ngừng phát (đường kẻ dọc cắt ngang T2 và R2), trong khi trạm 1 có mức tín hiệu lấn át nên tiếp tục phát các bit 0 và 1 tiếp theo.
+>
+> *Ngữ cảnh trên trang:* Hình 2.26 minh họa tình huống tiêu biểu trong phương pháp CSMA/CA được mô tả ở đoạn văn ngay bên dưới, cho thấy cách trạm 2 phát hiện xung đột và ngừng phát trong khi trạm 1 tiếp tục phát.
 1, 1*; dòng R2 (trạm 2 nghe) gồm 0, 1, 0. Mũi tên chú thích tại bit 0* của T1 ghi 'Mức tín hiệu lấn át --> phát tiếp'; tại bit 1* của T2 ghi 'Phát hiện lỗi --> ngừng phát', minh họa cơ chế lấn át tín
 hiệu và hủy phát khi xung đột.
 Hình 2.26: Minh họa phương pháp CSMA/CA
@@ -2671,11 +2944,19 @@ trở về không sau mỗi nhịp. Các khả năng thể hiện hai mức có 
 Một trong những ưu điểm của phương pháp NRZ là tín hiệu có tần số thường thấp hơn nhiều so với tần số nhịp bus. Phương pháp này không thích hợp cho việc đồng bộ hóa, bởi một dãy bit 0 hoặc 1 liên tục
 không làm thay đổi mức tín hiệu. Tín hiệu không được triệt tiêu dòng một chiều, ngay cả khi sử dụng tín hiệu lưỡng cực, nên không có khả năng đồng tải nguồn.
 > **[Mô tả hình minh họa — trang PDF 93]**
-> Sơ đồ minh họa mã hóa NRZ: Dãy bit 0 1 1 0 1 0 0 1 được biểu diễn bằng tín hiệu mức cao (1) và mức thấp (0) giữ nguyên trong suốt chu kỳ bit T. Chú thích: 'NRZ: 1 ứng với mức tín hiệu cao, 0 với
+> **NRZ: 1 ứng với mức tín hiệu cao, 0 với mức thấp trong suốt chu kỳ bit**
+>
+> Đồ thị dạng xung (waveform) minh họa mã hóa đường truyền NRZ (Non-Return To Zero) cho chuỗi bit 0 1 1 0 1 0 0 1. Trục ngang biểu diễn thời gian theo các chu kỳ bit T, trục dọc biểu diễn mức điện áp. Với mỗi bit, mức tín hiệu được giữ nguyên trong suốt chu kỳ bit T: bit 1 tương ứng với mức tín hiệu cao (mức trên), bit 0 tương ứng với mức tín hiệu thấp (mức dưới). Cụ thể, chuỗi bit 0 1 1 0 1 0 0 1 được biểu diễn bằng các mức: thấp - cao - cao - thấp - cao - thấp - thấp - cao. Tín hiệu không quay trở về mức không sau mỗi nhịp, do đó có tên gọi Non-Return To Zero.
+>
+> *Ngữ cảnh trên trang:* Hình 2.27 mô tả cách mã hóa bit 0 và 1 trong phương pháp NRZ (Non-Return To Zero) được trình bày trong mục 2.7.2.
 mức thấp trong suốt chu kỳ bit'.
 NRZ: 1 ứng với mức tín hiệu cao, 0 với mức thấp trong suốt chu kỳ bit
 > **[Mô tả hình minh họa — trang PDF 93]**
-> Sơ đồ minh họa mã hóa RZ: Dãy bit 0 1 1 0 1 0 0 1 được biểu diễn bằng tín hiệu xung. Với bit 1, tín hiệu ở mức cao trong nửa chu kỳ bit T đầu tiên rồi trở về 0; với bit 0, tín hiệu ở mức thấp trong
+> **RZ: 1 ứng với mức tín hiệu cao trong nửa chu kỳ bit T, 0 với mức thấp trong suốt chu kỳ bit**
+>
+> Đồ thị dạng xung (waveform) minh họa mã hóa đường truyền RZ (Return To Zero) cho chuỗi bit 0 1 1 0 1 0 0 1. Trục ngang biểu diễn thời gian theo các chu kỳ bit T, trục dọc biểu diễn mức điện áp. Với bit 1, tín hiệu ở mức cao trong nửa đầu chu kỳ bit T và quay trở về mức thấp (mức không) trong nửa sau chu kỳ bit. Với bit 0, tín hiệu ở mức thấp trong suốt chu kỳ bit T. Cụ thể, chuỗi bit 0 1 1 0 1 0 0 1 được biểu diễn: bit 0 (thấp suốt T), bit 1 (cao nửa đầu T, thấp nửa sau T), bit 1 (cao nửa đầu T, thấp nửa sau T), bit 0 (thấp suốt T), bit 1 (cao nửa đầu T, thấp nửa sau T), bit 0 (thấp suốt T), bit 0 (thấp suốt T), bit 1 (cao nửa đầu T, thấp nửa sau T). Đặc điểm nổi bật là tín hiệu luôn quay trở về mức không sau mỗi nửa chu kỳ bit đối với bit 1.
+>
+> *Ngữ cảnh trên trang:* Hình 2.27 mô tả cách mã hóa bit 0 và 1 trong phương pháp RZ (Return To Zero) được trình bày trong mục 2.7.2.
 suốt chu kỳ bit. Chú thích: 'RZ: 1 ứng với mức tín hiệu cao trong nửa chu kỳ bit T, 0 với mức thấp trong suốt chu kỳ bit'.
 RZ: 1 ứng với mức tín hiệu cao trong nửa chu kỳ bit T, 0 với mức thấp trong suốt chu kỳ bit
 Hình 2.27: Mã hóa bit NRZ và RZ
@@ -2694,11 +2975,19 @@ Như thấy rõ trên Hình 2.28, đặc điểm của tín hiệu là có tần
 cực, dòng một chiều sẽ bị triệt tiêu. Do đó phương pháp này thích hợp với các ứng dụng đòi hỏi khả năng đồng tải nguồn. Một điểm đáng chú ý nữa là do sử dụng sườn xung, mã Manchester rất bền vững đối
 với nhiều bên ngoài. Nhưng ngược lại, nhiều xạ của tín hiệu cũng tương đối lớn bởi tần số cao.
 > **[Mô tả hình minh họa — trang PDF 94]**
-> Sơ đồ tín hiệu minh họa mã hóa bit Manchester-II và AFP cho chuỗi bit 0 1 1 0 1 0 0 1. Phía trái là dạng sóng Manchester-II: mỗi bit được biểu diễn bằng sườn xung ở giữa chu kỳ bit, với quy ước 1
+> **Manchester-II: 1 ứng với sườn xuống, 0 ứng với sườn lên của xung ở giữa chu kỳ bit**
+>
+> Đồ thị dạng xung (waveform) biểu diễn mã hóa đường truyền Manchester-II. Phía trên là dãy bit cần mã hóa: 0 1 1 0 1 0 0 1. Bên dưới là dạng sóng tín hiệu tương ứng. Trục ngang biểu diễn thời gian theo các chu kỳ bit T, trục dọc biểu diễn mức điện áp (không ghi giá trị cụ thể). Quy tắc mã hóa: bit 1 được mã hóa bằng sườn xuống (chuyển từ mức cao xuống mức thấp) ở giữa chu kỳ bit; bit 0 được mã hóa bằng sườn lên (chuyển từ mức thấp lên mức cao) ở giữa chu kỳ bit. Dạng sóng cho thấy sự chuyển mức liên tục tại điểm giữa của mỗi chu kỳ bit tương ứng với từng bit trong dãy.
+>
+> *Ngữ cảnh trên trang:* Hình 2.28 minh họa đặc điểm của mã Manchester-II được trình bày trong mục 2.7.3 Mã Manchester, cho thấy cách mã hóa bit 1 và 0 dựa trên các sườn xung.
 ứng với sườn xuống và 0 ứng với sườn lên (hoặc ngược lại). Phía phải là dạng sóng AFP: sự thay đổi giữa 0 và 1 được đánh dấu bằng một xung xoay chiều (xung có cực tính đảo chiều so với xung trước đó).
 Manchester-II: 1 ứng với sườn xuống, 0 ứng với sườn lên của xung ở giữa chu kỳ bit
 > **[Mô tả hình minh họa — trang PDF 94]**
-> Hình 2.28: Minh họa mã hóa bit Manchester-II và AFP, gồm hai dạng sóng tương ứng với cùng chuỗi bit 0 1 1 0 1 0 0 1; dạng bên trái là Manchester-II với quy ước 1 là sườn xuống, 0 là sườn lên của
+> **AFP: Thay đổi giữa 0 và 1 được đánh dấu bằng một xung xoay chiều**
+>
+> Đồ thị dạng xung (waveform) biểu diễn mã hóa đường truyền AFP (Alternate Flanked Pulse). Phía trên là dãy bit: 0 1 1 0 1 0 0 1. Bên dưới là dạng sóng tín hiệu tương ứng. Trục ngang biểu diễn thời gian theo các chu kỳ bit T, trục dọc biểu diễn mức điện áp (không ghi giá trị cụ thể). Quy tắc mã hóa: mỗi sự thay đổi trạng thái logic (giữa 0 và 1) được đánh dấu bằng một xung có cực thay đổi luân phiên (xung xoay chiều). Cụ thể, khi bit chuyển từ 0 sang 1, tín hiệu tạo một xung sườn lên; khi chuyển từ 1 sang 0, tín hiệu tạo một xung sườn xuống (hoặc ngược lại). Dạng sóng cho thấy các xung nhọn xuất hiện tại các vị trí chuyển bit trong dãy, trong khi các bit giống nhau liên tiếp không tạo xung đánh dấu.
+>
+> *Ngữ cảnh trên trang:* Hình 2.28 minh họa phương pháp mã hóa AFP được trình bày trong mục 2.7.4 AFP, cho thấy cách dùng xung xoay chiều để đánh dấu sự thay đổi trạng thái logic.
 xung ở giữa chu kỳ bit, dạng bên phải là AFP với các chuyển đổi trạng thái logic được đánh dấu bằng xung xoay chiều.
 AFP: Thay đổi giữa 0 và 1 được đánh dấu bằng một xung xoay chiều
 Hình 2.28: Mã hóa bit Manchester-II và AFP
@@ -2723,7 +3012,11 @@ Manchester, mã AFP rất bền vững đối với tác động của nhiều t
 Trong phương pháp điều chế dịch tần số FSK (*Frequency Shift Keying*), hai tần số khác nhau được dùng để mã hóa các trạng thái logic 0 và 1, như được mô tả trên *Hình 2.29*. Đây chính là phương pháp
 điều chế tần số tín hiệu mang, hay truyền tải dải mang.
 > **[Mô tả hình minh họa — trang PDF 95]**
-> Sơ đồ minh họa mã hóa dịch tần số FSK (Hình 2.29): Phía trên là dãy bit cần truyền '0 1 1 0 1 0 0 1'. Bên dưới là dạng sóng tín hiệu hình sin tương ứng, trong đó bit 0 được biểu diễn bằng sóng có
+> **Hình 2.29: Mã hóa dịch tần số FSK**
+>
+> Đồ thị dạng sóng (waveform) biểu diễn quá trình mã hóa dịch tần số FSK (Frequency Shift Keying). Trục ngang biểu diễn thời gian, không có đơn vị cụ thể. Phía trên dạng sóng là dãy bit cần truyền, theo thứ tự từ trái sang phải: 0, 1, 1, 0, 1, 0, 0, 1. Dạng sóng là tín hiệu hình sin liên tục, trong đó mỗi bit tương ứng với một đoạn sóng có tần số khác nhau: bit 0 ứng với tần số thấp hơn (chu kỳ dài hơn), bit 1 ứng với tần số cao hơn (chu kỳ ngắn hơn). Cụ thể, đoạn ứng với bit 0 đầu tiên có khoảng 2 chu kỳ, đoạn bit 1 thứ hai có khoảng 3 chu kỳ, đoạn bit 1 thứ ba có khoảng 3 chu kỳ, đoạn bit 0 thứ tư có khoảng 2 chu kỳ, đoạn bit 1 thứ năm có khoảng 3 chu kỳ, đoạn bit 0 thứ sáu có khoảng 2 chu kỳ, đoạn bit 0 thứ bảy có khoảng 2 chu kỳ, và đoạn bit 1 thứ tám có khoảng 3 chu kỳ. Dưới dạng sóng có dòng chú thích: “FSK: 0 và 1 ứng với các tần số khác nhau”. Hình không có trục tung hay đơn vị biên độ cụ thể.
+>
+> *Ngữ cảnh trên trang:* Hình 2.29 minh họa phương pháp điều chế dịch tần số FSK được mô tả trong mục 2.7.5 FSK, trong đó hai tần số khác nhau được dùng để mã hóa các trạng thái logic 0 và 1.
 tần số thấp hơn và bit 1 là sóng có tần số cao hơn. Chú thích dưới hình ghi: 'FSK: 0 và 1 ứng với các tần số khác nhau'.
 FSK: 0 và 1 ứng với các tần số khác nhau
 *Hình 2.29:* Mã hóa dịch tần số FSK
@@ -2780,7 +3073,15 @@ bit tương ứng mang thông tin.
 Một trong những ưu điểm của phương thức truyền dẫn không đối xứng là chỉ cần một đường dây đất chung cho nhiều kênh tín hiệu trong trường hợp cần thiết, như Hình 2.30 minh họa. Nhờ vậy tiết kiệm được
 số lượng dây dẫn và các linh kiện ghép nối.
 > **[Mô tả hình minh họa — trang PDF 97]**
-> Sơ đồ minh họa truyền dẫn không đối xứng (unbalanced) với 3 kênh tín hiệu trên 4 dây dẫn: ba bộ phát (ký hiệu D - driver) ở bên trái truyền tín hiệu theo chiều mũi tên sang ba bộ thu (ký hiệu R -
+> **Hình 2.30: Truyền dẫn không đối xứng (3 kênh, 4 dây dẫn)**
+>
+> Sơ đồ khối minh họa cấu trúc truyền dẫn không đối xứng (unbalanced mode) với 3 kênh truyền thông tin và 4 dây dẫn. Sơ đồ được bố trí thành hai cột thiết bị: bên trái là các bộ phát (ký hiệu D - driver) và bộ thu (ký hiệu R - receiver), bên phải là các bộ thu và phát tương ứng. Cụ thể, từ trên xuống dưới ở cột bên trái gồm: một bộ phát D, một bộ thu R, và một bộ phát D. Ở cột bên phải tương ứng gồm: một bộ thu R, một bộ phát D, và một bộ thu R. 
+>
+> Các kết nối được thực hiện bằng các đường dây ngang nối trực tiếp giữa các cặp thiết bị: bộ phát D (trên cùng bên trái) nối với bộ thu R (trên cùng bên phải); bộ thu R (giữa bên trái) nối với bộ phát D (giữa bên phải); bộ phát D (dưới cùng bên trái) nối với bộ thu R (dưới cùng bên phải). 
+>
+> Điểm đặc trưng của sơ đồ là đường dây thứ tư đóng vai trò là đường đất (ground) chung. Đường dây này chạy dọc theo phía dưới, kết nối tất cả các thiết bị ở cả hai cột thông qua các điểm nối (nút tròn) và được nối xuống ký hiệu đất (ground) ở cả hai đầu bên trái và bên phải. Các đường dây tín hiệu từ các thiết bị D và R đều có nhánh nối xuống đường đất chung này. Sơ đồ thể hiện rõ việc 3 kênh tín hiệu riêng biệt cùng chia sẻ một đường dây đất duy nhất.
+>
+> *Ngữ cảnh trên trang:* Hình 2.30 minh họa ưu điểm của phương thức truyền dẫn không đối xứng trong mục 2.8.1, cho thấy chỉ cần một đường dây đất chung cho nhiều kênh tín hiệu để tiết kiệm số lượng dây dẫn và linh kiện ghép nối.
 receiver) ở bên phải; một kênh truyền ngược lại từ bộ phát D bên phải sang bộ thu R bên trái. Cả 4 dây tín hiệu đều tham chiếu chung về một đường dây đất (ground) duy nhất nối với hai ký hiệu tiếp đất
 ở hai đầu, thể hiện việc tiết kiệm dây dẫn nhờ dùng chung đường đất.
 Hình 2.30: Truyền dẫn không đối xứng (3 kênh, 4 dây dẫn)
@@ -2799,16 +3100,36 @@ bên ngoài sẽ làm tăng hay giảm tức thời điện áp ở cả hai dâ
 như không ảnh hưởng trực tiếp tới việc đánh giá giá trị logic của tín hiệu. Một nguyên nhân gây nhiễu khác là sự xuyên âm cũng được loại trừ đáng kể khi dùng đôi dây xoắn (twisted pair). Những ưu điểm
 trên đây dẫn đến sự phổ biến của phương thức truyền dẫn chênh lệch đối xứng trong các hệ thống truyền thông tốc độ cao và phạm vi rộng.
 > **[Mô tả hình minh họa — trang PDF 98]**
-> Sơ đồ khối minh họa truyền dẫn chênh lệch đối xứng (3 kênh, 7 dây dẫn) gồm ba nhánh song song: nhánh trên cùng có bộ phát D nối qua hai dây A và B đến bộ thu R; nhánh giữa có bộ thu R nối qua hai
+> **Hình 2.31: Truyền dẫn chênh lệch đối xứng (3 kênh, 7 dây dẫn)**
+>
+> Sơ đồ khối mô tả hệ thống truyền dẫn chênh lệch đối xứng gồm 3 kênh truyền dẫn song song, sử dụng tổng cộng 7 dây dẫn. Sơ đồ được bố trí thành ba nhánh nằm ngang, mỗi nhánh tương ứng với một kênh.
+>
+> - Nhánh trên cùng (kênh thứ nhất): Bên trái là bộ phát (khối hình tam giác có nhãn D, đầu nhọn hướng sang phải). Hai đường tín hiệu song song có nhãn A và B nối từ bộ phát sang bộ thu ở bên phải (khối tam giác có nhãn R, đầu nhọn hướng sang phải). Trên mỗi đường A và B đều có một ký hiệu hình vuông nhỏ chứa chữ T (biểu thị điểm kết nối hoặc đầu nối).
+> - Nhánh giữa (kênh thứ hai): Bên trái là bộ thu (khối R, đầu nhọn hướng sang trái). Hai đường tín hiệu song song có nhãn A' và B' nối từ bộ thu bên trái sang bộ phát ở bên phải (khối D, đầu nhọn hướng sang trái). Trên mỗi đường A' và B' đều có ký hiệu hình vuông chứa chữ T.
+> - Nhánh dưới cùng (kênh thứ ba): Tương tự nhánh trên cùng, bên trái là bộ phát (khối D, đầu nhọn hướng sang phải), hai đường tín hiệu song song có nhãn A'' và B'' nối sang bộ thu ở bên phải (khối R, đầu nhọn hướng sang phải). Trên mỗi đường A'' và B'' đều có ký hiệu hình vuông chứa chữ T.
+>
+> Về kết nối với đất: Có một đường dây nối từ phía dưới của bộ phát ở nhánh trên cùng (D) chạy xuống, sau đó rẽ ngang sang trái và nối xuống ký hiệu đất (ground) ở phía dưới bên trái sơ đồ. Tương tự, một đường dây nối từ phía dưới của bộ thu ở nhánh trên cùng (R) chạy xuống, rẽ ngang sang phải và nối xuống ký hiệu đất ở phía dưới bên phải sơ đồ. Ngoài ra, có các đường nối tắt từ bộ thu nhánh giữa (R bên trái) và bộ phát nhánh giữa (D bên phải) xuống các đường đất tương ứng, tạo thành cấu trúc liên kết đất chung cho các thiết bị.
+>
+> Các nhãn chữ cái A, B, A', B', A'', B'' đại diện cho các cặp dây dẫn chênh lệch của từng kênh. Ký hiệu T trong hình vuông xuất hiện tại các điểm giao nhau trên mỗi đường tín hiệu, có thể là các điểm đấu nối hoặc đầu cuối. Sơ đồ không hiển thị giá trị điện áp cụ thể hay mức logic, mà chỉ mô tả cấu trúc kết nối vật lý của 3 kênh truyền dẫn chênh lệch đối xứng với 7 dây dẫn (6 dây tín hiệu và 1 dây đất chung).
+>
+> *Ngữ cảnh trên trang:* Hình 2.31 minh họa phương thức truyền dẫn chênh lệch đối xứng được mô tả trong mục 2.8 Kỹ thuật truyền dẫn, sử dụng điện áp giữa hai dây dẫn A và B để biểu diễn trạng thái logic thay vì dựa vào đất.
 dây A' và B' đến bộ phát D; nhánh dưới cùng có bộ phát D nối qua hai dây A'' và B'' đến bộ thu R. Trên mỗi dây tín hiệu đều có ký hiệu T (biến áp/transformer) và các điểm nối đất ở hai đầu bộ phát và
 bộ thu.
 Hình 2.31: Truyền dẫn chênh lệch đối xứng (3 kênh, 7 dây dẫn)
 > **[Mô tả hình minh họa — trang PDF 99]**
-> Sơ đồ mạch điện minh họa điện áp chênh lệch đầu ra V_OD và điện áp lệch V_OS. Gồm bộ kích thích (hình tam giác ký hiệu D) với hai đầu ra A và B nối qua hai điện trở 27Ω. Điện áp V_OD đo giữa A và
+> **Hình 2.32: Điện áp chênh lệch đầu ra VOD và điện áp lệch VOS**
+>
+> Sơ đồ mạch điện minh họa cách xác định điện áp chênh lệch đầu ra VOD và điện áp lệch VOS của một bộ kích thích (driver). Bộ kích thích được ký hiệu bằng hình tam giác có chữ 'D' bên trong, với đầu vào ở bên trái và đầu ra ở bên phải. Đầu ra của bộ kích thích được nối với hai điện trở 27Ω mắc nối tiếp nhau. Điểm giữa của hai điện trở này được nối với một đầu của điện áp VOS, đầu còn lại của VOS nối xuống đường dây B. Đường dây A nối từ đầu ra trên của bộ kích thích qua điện trở 27Ω thứ nhất, đường dây B nối từ đầu ra dưới qua điện trở 27Ω thứ hai. Điện áp VOD được đo giữa hai đầu ra của bộ kích thích (giữa điểm trước hai điện trở). Điện áp VA được đo giữa đường dây A và đất (ký hiệu C). Điện áp VB được đo giữa đường dây B và đất. Điện áp VOS được đo giữa điểm giữa của hai điện trở và đường dây B. Ký hiệu nối đất (ground) xuất hiện ở phía dưới bên trái, nối với đường dây C. Các mũi tên chỉ chiều đo điện áp: VOD hướng xuống giữa hai đầu ra, VA hướng xuống giữa đường A và đất, VB hướng xuống giữa đường B và đất, VOS hướng xuống giữa điểm giữa hai điện trở và đường B.
+>
+> *Ngữ cảnh trên trang:* Hình 2.32 minh họa khái niệm điện áp chênh lệch đầu ra VOD và điện áp lệch VOS của bộ kích thích, được giải thích chi tiết trong đoạn văn bản ngay bên dưới.
 B; V_OS đo giữa điểm giữa hai điện trở và đầu C (nối đất). Điện áp V_A đo giữa A và C; V_B đo giữa B và C.
 Hình 2.32: Điện áp chênh lệch đầu ra $V_{OD}$ và điện áp lệch $V_{OS}$
 > **[Mô tả hình minh họa — trang PDF 99]**
-> Sơ đồ minh họa điện áp chế độ chung V_CM và chênh lệch điện áp đất V_GPD. Bộ kích thích D nối với đường dây dẫn đến bộ thu R. Trên đường dây có các điểm A, B phía phát và A', B' phía thu. Nhiễu
+> **Hình 2.33: Điện áp chế độ chung VCM và chênh lệch điện áp đất VGPD**
+>
+> Sơ đồ mạch điện minh họa điện áp chế độ chung VCM và chênh lệch điện áp đất VGPD giữa bộ kích thích (driver) và bộ thu (receiver). Bộ kích thích ký hiệu 'D' ở bên trái, bộ thu ký hiệu 'R' ở bên phải. Đầu ra của bộ kích thích được nối với hai đường dây A và B, qua các điện trở (ký hiệu '...') đến đầu vào của bộ thu tại các điểm A' và B'. Điện áp VOS được đo giữa điểm giữa của hai điện trở phía bộ kích thích và đường dây B. Điện áp VCM được đo giữa điểm giữa của hai điện trở phía bộ thu và đường dây B'. Mũi tên VNOISE chỉ nhiễu tác động lên đường truyền, hướng từ trên xuống. Điện áp VGPD được đo giữa điểm nối đất của bộ kích thích (C) và điểm nối đất của bộ thu (C'). Các ký hiệu nối đất xuất hiện ở cả hai phía. Đường dây A và B nối liền từ bộ kích thích đến bộ thu, với các điểm A, B ở phía phát và A', B' ở phía thu.
+>
+> *Ngữ cảnh trên trang:* Hình 2.33 minh họa điện áp chế độ chung VCM và chênh lệch điện áp đất VGPD trong hệ thống truyền dẫn, được đề cập trong đoạn văn bản giải thích bốn thông số quan trọng.
 V_NOISE tác động lên đường truyền. V_OS là điện áp lệch giữa B và C (đất phía phát). V_CM là điện áp chế độ chung tại phía thu (giữa điểm nối đất C' và đường tín hiệu). V_GPD là chênh lệch điện áp
 giữa hai điểm đất C và C'.
 Hình 2.33: Điện áp chế độ chung $V_{CM}$ và chênh lệch điện áp đất $V_{GPD}$
@@ -2848,7 +3169,11 @@ dẫn dài vô hạn thì sẽ không xảy ra hiện tượng phản xạ tín 
 RS-232 (tương ứng với chuẩn châu Âu là CCITT V.24) lúc đầu được xây dựng phục vụ chủ yếu trong việc ghép nối điểm-điểm giữa hai thiết bị đầu cuối (DTE, Data Terminal Equipment), ví dụ giữa hai máy
 tính (PC, PLC, v.v...), giữa máy tính và máy in, hoặc giữa một thiết bị đầu cuối và và một thiết bị truyền dữ liệu (DCE, Data Communication Equipment), ví dụ giữa máy tính và Modem (Hình 2.34).
 > **[Mô tả hình minh họa — trang PDF 100]**
-> Sơ đồ minh họa kết nối điểm-điểm RS-232 giữa hai thiết bị đầu cuối dữ liệu (DTE) qua hai modem (DCE) và mạng viễn thông. Hai máy tính (DTE) ở hai đầu được nối với modem (DCE) tương ứng; các modem
+> **Hình 2.34: Giao tiếp giữa hai máy tính thông qua Modem và RS-232**
+>
+> Sơ đồ minh họa kết nối điểm-điểm giữa hai máy tính (DTE) thông qua hai Modem (DCE) và đường truyền RS-232. Bố cục từ trái sang phải: một máy tính cá nhân được gắn nhãn "DTE" ở ngoài cùng bên trái; nối với nó là một modem nhỏ gắn nhãn "MODEM (DCE)"; ở giữa là ký hiệu đường truyền bị ngắt (hai đường chéo song song) với mũi tên hướng lên và nhãn "VIỄN THÔNG"; tiếp theo là modem thứ hai gắn nhãn "MODEM (DCE)"; và cuối cùng là máy tính thứ hai gắn nhãn "DTE" ở ngoài cùng bên phải. Một cung cong nét đứt nối từ máy tính DTE bên trái sang máy tính DTE bên phải, phía trên các modem, với nhãn "ĐƯỜNG RS-232" và hai mũi tên chỉ xuống hai đầu DTE, thể hiện đường truyền RS-232 giữa hai thiết bị đầu cuối. Sơ đồ cho thấy RS-232 kết nối trực tiếp DTE với DCE, còn liên lạc giữa hai DCE diễn ra qua mạng viễn thông.
+>
+> *Ngữ cảnh trên trang:* Hình 2.34 minh họa đoạn văn trong mục 2.8.2 RS-232 mô tả việc sử dụng chuẩn RS-232 để ghép nối điểm-điểm giữa thiết bị đầu cuối DTE (ví dụ máy tính) và thiết bị truyền dữ liệu DCE (ví dụ Modem).
 được kết nối với nhau qua "VIỄN THÔNG" (đường truyền dài, ký hiệu bằng hai gạch chéo). Mũi tên cong phía trên, có nhãn "ĐƯỜNG RS-232", chỉ luồng truyền giữa hai DTE qua các modem. Tiêu đề hình: "Hình
 2.34: Giao tiếp giữa hai máy tính thông qua Modem và RS-232".
 Hình 2.34: Giao tiếp giữa hai máy tính thông qua Modem và RS-232
@@ -2868,7 +3193,21 @@ Chính vì từ -3V tới 3V là phạm vi không được định nghĩa, trong
 lý. Ví dụ, tiêu chuẩn DIN 66259 phần 2 qui định độ dốc tối thiểu của một tín hiệu phải là 6V/ms hoặc 3% nhịp xung, tùy theo giá trị nào nhỏ hơn. Điều này dẫn đến việc phải hạn chế về điện dung của các
 thiết bị tham gia và của cả đường truyền.
 > **[Mô tả hình minh họa — trang PDF 101]**
-> Hình 2.35 mô tả quy định trạng thái logic của tín hiệu RS-232, gồm hai phần: bên trái là sơ đồ khối giao diện RS-232 với bộ phát D và bộ thu R được nối với nhau qua hai đường tín hiệu vi sai có mũi
+> **Hình 2.35: Qui định trạng thái logic của tín hiệu RS-232**
+>
+> Hình 2.35 là sơ đồ kết hợp giữa mô hình kết nối thiết bị và đồ thị dạng sóng tín hiệu, mô tả quy định trạng thái logic của tín hiệu RS-232.
+>
+> Phần bên trái là sơ đồ khối kết nối giữa hai thiết bị: một khối phát có nhãn 'D' (Driver) và một khối thu có nhãn 'R' (Receiver). Hai khối được nối với nhau qua hai đường tín hiệu vi sai, đi qua một vùng được đánh dấu bằng nét đứt có nhãn 'Giao diện RS-232'. Các đường tín hiệu này được nối đất (ground) ở cả hai phía thiết bị.
+>
+> Phần bên phải là đồ thị dạng sóng tín hiệu theo thời gian (trục ngang) và mức điện áp (trục dọc). Các mức điện áp được ghi chú trên trục dọc bao gồm: +25V, +15V, +3V, -3V, -15V, -25V. Đồ thị thể hiện một xung tín hiệu chuyển đổi giữa hai trạng thái:
+> - Trạng thái logic '0': Điện áp nằm trong khoảng từ +3V đến +15V.
+> - Trạng thái logic '1': Điện áp nằm trong khoảng từ -3V đến -15V.
+> - Vùng điện áp từ -3V đến +3V được đánh dấu là 'Khu vực quá độ' (vùng không được định nghĩa).
+> - Toàn bộ dải điện áp từ -25V đến +25V được chú thích là 'Phạm vi làm việc cho phép'.
+>
+> Các mũi tên chỉ ra sự chuyển đổi trạng thái từ 0 xuống 1 và ngược lại, đều phải đi qua vùng quá độ từ -3V đến +3V.
+>
+> *Ngữ cảnh trên trang:* Hình 2.35 minh họa đoạn văn giải thích đặc tính điện học của RS-232, cụ thể là quy định mức điện áp cho các trạng thái logic 0 và 1.
 tên chỉ chiều truyền từ D sang R, các điểm nối được tham chiếu xuống đất (ground); bên phải là biểu đồ mức điện áp theo thời gian, trong đó trục dọc ghi các mức +25V, +15V, +3V, -3V, -15V, -25V. Vùng
 từ +3V đến +15V tương ứng mức logic 0, vùng từ -15V đến -3V tương ứng mức logic 1, còn khoảng từ -3V đến +3V là vùng không được định nghĩa (vùng chuyển tiếp) và được ghi chú 'Vùng không được định
 nghĩa'. Phía ngoài cùng bên phải có chú thích 'Phạm vi làm việc cho phép' kéo dài từ -15V đến +15V.
@@ -2908,7 +3247,48 @@ trong EIA/TIA-574. Trên Hình 2.36 là sơ đồ giắc cắm loại 9 chân c�
 chế độ "tự trả lời" chấp nhận lời gọi không yêu cầu. Mạch DTR ở trạng thái OFF chỉ khi thiết bị đầu cuối không muốn DCE của nó chấp nhận lời gọi từ xa (chế độ cục bộ).
 - DSR (Data Set Ready, DCE Ready): Cả hai modem chuyển mạch DSR sang ON khi một đường truyền thông đã được thiết lập giữa hai bên.
 > **[Mô tả hình minh họa — trang PDF 103]**
-> Hình 2.36 gồm hai phần: (a) Sơ đồ giắc cắm RS-232 loại DB-9 với các chân được bố trí thành hai hàng (hàng trên: 1, 2, 3, 4, 5; hàng dưới: 6, 7, 8, 9) và các nhãn tín hiệu tương ứng: DCD (chân 1),
+> **Hình 2.36: Sơ đồ giắc cắm và chiều tín hiệu RS-232 loại DB-9**
+>
+> Hình 2.36 là sơ đồ kỹ thuật gồm hai phần (a) và (b) mô tả chuẩn giao tiếp RS-232 loại giắc DB-9, kèm theo bảng chú giải thuật ngữ ở phía dưới.
+>
+> **Phần (a) Sơ đồ giắc cắm:**
+> Mô tả đầu nối DB-9 nhìn từ phía mặt trước, có dạng hình chữ nhật bo tròn với hai lỗ bắt vít ở trên và dưới. Bên trong là khối đen chứa 9 chân được đánh số từ 1 đến 9, bố trí thành hai hàng: hàng trên (5 chân) gồm các chân 1, 2, 3, 4, 5 từ phải sang trái; hàng dưới (4 chân) gồm các chân 6, 7, 8, 9 từ phải sang trái. Các đường chỉ dẫn nối từ các chân ra ngoài với nhãn tín hiệu tương ứng:
+> - Chân 1: DCD
+> - Chân 2: RxD
+> - Chân 3: TxD
+> - Chân 4: DTR
+> - Chân 5: GND
+> - Chân 6: DSR
+> - Chân 7: RTS
+> - Chân 8: CTS
+> - Chân 9: RI
+>
+> **Phần (b) Sơ đồ chiều tín hiệu:**
+> Mô tả hai khối hình chữ nhật đứng đại diện cho thiết bị đầu cuối dữ liệu DTE (bên trái) và thiết bị truyền dữ liệu DCE (bên phải). Các mũi tên chỉ chiều truyền tín hiệu giữa hai khối như sau:
+> - DCD: mũi tên hướng từ DCE sang DTE (trái).
+> - RxD: mũi tên hướng từ DCE sang DTE (trái).
+> - TxD: mũi tên hướng từ DTE sang DCE (phải).
+> - DTR: mũi tên hướng từ DTE sang DCE (phải).
+> - GND: đường nối hai chiều không có mũi tên (kết nối đất chung).
+> - DSR: mũi tên hướng từ DCE sang DTE (trái).
+> - RTS: mũi tên hướng từ DTE sang DCE (phải).
+> - CTS: mũi tên hướng từ DCE sang DTE (trái).
+> - RI: mũi tên hướng từ DCE sang DTE (trái).
+>
+> **Bảng chú giải thuật ngữ:**
+> | Viết tắt | Tiếng Anh | Ý nghĩa tiếng Việt (ngữ cảnh) |
+> | :--- | :--- | :--- |
+> | DSR | Data Set Ready | Thiết bị dữ liệu sẵn sàng |
+> | RTS | Request To Send | Yêu cầu gửi |
+> | CTS | Clear To Send | Xóa để gửi (Sẵn sàng gửi) |
+> | RI | Ring Indicator | Chỉ thị chuông |
+> | DCD | Data Carrier Detect | Phát hiện sóng mang dữ liệu |
+> | RxD | Receive Data | Nhận dữ liệu |
+> | TxD | Transmit Data | Truyền dữ liệu |
+> | DTR | Data Terminal Ready | Thiết bị đầu cuối sẵn sàng |
+> | GND | Ground | Đất (nối đất) |
+>
+> *Ngữ cảnh trên trang:* Hình 2.36 minh họa sơ đồ giắc cắm và chiều tín hiệu RS-232 loại DB-9, làm cơ sở cho phần giải thích chi tiết về các chân tín hiệu DCD, RTS, CTS và RI trong đoạn văn bản ngay bên dưới.
 RxD (chân 2), TxD (chân 3), DTR (chân 4), GND (chân 5), DSR (chân 6), RTS (chân 7), CTS (chân 8), RI (chân 9). Phần (b) là sơ đồ chiều tín hiệu giữa hai thiết bị DTE và DCE, với các mũi tên chỉ hướng:
 DCD, RxD, DSR, CTS, RI hướng từ DCE sang DTE; TxD, DTR, RTS hướng từ DTE sang DCE; GND nối chung giữa hai thiết bị. Bên dưới hình có bảng chú thích: DSR (Data Set Ready), RTS (Request To Send), CTS
 (Clear To Send), RI (Ring Indicator), DCD (Data Carrier Detect), RxD (Receive Data), TxD (Transmit Data), DTR (Data Terminal Ready), GND (Ground).
@@ -2921,7 +3301,42 @@ xa.
 - RI (Ring Indicator): Khi modem nhận được một lời gọi, mạch RI chuyển ON/OFF một cách tuần tự với chuông điện thoại để báo hiệu cho trạm đầu cuối. Tín hiệu này chỉ thị rằng một modem xa yêu cầu
 thiết lập liên kết dial-up.
 > **[Mô tả hình minh họa — trang PDF 104]**
-> Sơ đồ giắc cắm RS-232 loại DB-25 (Hình 2.37) minh họa 25 chân tín hiệu xếp thành hai hàng trong đầu nối hình chữ D. Các nhãn bên trái (từ trên xuống) gồm: TxD thứ cấp (chân 14), Định thời phần tử
+> **Hình 2.37: Sơ đồ giắc cắm RS-232 loại DB-25**
+>
+> Hình 2.37 là sơ đồ bố trí chân (pinout) của giắc cắm RS-232 loại DB-25, dạng hình vẽ mặt trước đầu nối với các chân được đánh số và chú thích chức năng tương ứng. Đầu nối có vỏ hình chữ nhật bo tròn, phía trên và dưới có hai lỗ bắt vít; bên trong là khối đen chứa 25 chân tròn xếp thành hai hàng: hàng phải (trong hình) gồm các chân 1–13 từ trên xuống, hàng trái gồm các chân 14–25 từ trên xuống. Mỗi chân có một đường kẻ ngang nối ra chú thích chức năng ở hai bên.
+>
+> Chú thích bên phải (tương ứng các chân 1–13, từ trên xuống):
+> - Chân 1: Shield
+> - Chân 2: TxD
+> - Chân 3: RxD
+> - Chân 4: RTS
+> - Chân 5: CTS
+> - Chân 6: DSR
+> - Chân 7: GND
+> - Chân 8: DCD
+> - Chân 9: Dự trữ
+> - Chân 10: Dự trữ
+> - Chân 11: Không sử dụng
+> - Chân 12: DCD thứ cấp
+> - Chân 13: CTS thứ cấp
+>
+> Chú thích bên trái (tương ứng các chân 14–25, từ trên xuống):
+> - Chân 14: TxD thứ cấp
+> - Chân 15: Định thời phần tử tín hiệu phát
+> - Chân 16: RxD thứ cấp
+> - Chân 17: Định thời phần tử tín hiệu thu
+> - Chân 18: Loopback cục bộ
+> - Chân 19: RTS thứ cấp
+> - Chân 20: DTR
+> - Chân 21: Loopback xa/ Phát hiện c. lượng tín hiệu
+> - Chân 22: RI
+> - Chân 23: Chọn tốc độ truyền
+> - Chân 24: Định thời phần tử tín hiệu thu
+> - Chân 25: Chế độ thử
+>
+> Sơ đồ cho thấy các tín hiệu truyền/nhận chính (TxD, RxD), các đường điều khiển handshake (RTS, CTS, DSR, DTR, DCD, RI), đường đất GND, cùng các chân thứ cấp và chân dự trữ/không sử dụng của chuẩn RS-232 DB-25.
+>
+> *Ngữ cảnh trên trang:* Hình 2.37 minh họa sơ đồ chân (pinout) của giắc cắm RS-232 loại DB-25, làm cơ sở cho phần mô tả chế độ làm việc full-duplex và các đường tín hiệu điều khiển (DTR, DSR, RTS, CTS) trong giao tiếp nối tiếp.
 tín hiệu phát (15), RxD thứ cấp (16), Định thời phần tử tín hiệu thu (17), Loopback cục bộ (18), RTS thứ cấp (19), DTR (20), Loopback xa/Phát hiện c.lượng tín hiệu (21), RI (22), Chọn tốc độ truyền
 (23), Định thời phần tử tín hiệu thu (24), Chế độ thử (25). Các nhãn bên phải (từ trên xuống) gồm: Shield (1), TxD (2), RxD (3), RTS (4), CTS (5), DSR (6), GND (7), DCD (8), Dự trữ (9), Dự trữ (10),
 Không sử dụng (11), DCD thứ cấp (12), CTS thứ cấp (13).
@@ -2939,7 +3354,17 @@ trách nhiệm của phần mềm.
 Hình 2.38b minh họa một ví dụ ghép nối trực tiếp giữa hai thiết bị thực hiện chế độ bắt tay (*handshake mode*) không thông qua modem. Qua việc sử dụng các dây dẫn DTR và DSR, độ an toàn giao tiếp sẽ
 được đảm bảo. Trong trường hợp này, các chân RTS và CTS được nối ngắn. Lưu ý rằng, trong trường hợp truyền thông qua modem, cấu hình ghép nối sẽ khác một chút.
 > **[Mô tả hình minh họa — trang PDF 105]**
-> Hình 2.38 gồm hai sơ đồ đấu dây RS-232: a) Cấu hình ghép nối tối thiểu, trong đó các đường TxD nối chéo sang RxD của thiết bị đối diện, RxD nối chéo sang TxD, còn RTS, CTS, DTR, DSR để hở và GND
+> **Hình 2.38: Một số ví dụ ghép nối với RS-232**
+>
+> Hình 2.38 là sơ đồ khối mô tả hai kiểu ghép nối giữa hai thiết bị qua chuẩn RS-232, gồm hai phần a) và b) đặt cạnh nhau. Ở giữa hai phần là danh sách chú thích tên tín hiệu bằng tiếng Anh: Transmit Data, Receive Data, Request To Send, Clear To Send, Data Terminal Ready, Data Set Ready, Ground.
+>
+> Phần a) Cấu hình ghép nối tối thiểu: Hai khối hình chữ nhật đại diện cho hai thiết bị, mỗi khối có danh sách tín hiệu từ trên xuống: TxD, RxD, RTS, CTS, DTR, DSR, GND. Đường nối giữa hai khối: TxD của thiết bị trái nối chéo sang RxD của thiết bị phải; RxD của thiết bị trái nối chéo sang TxD của thiết bị phải; GND nối thẳng với GND. Các tín hiệu RTS, CTS, DTR, DSR không được nối (bỏ trống).
+>
+> Phần b) Chế độ bắt tay: Hai khối tương tự với các tín hiệu TxD, RxD, RTS, CTS, DTR, DSR, GND. Đường nối: TxD trái nối chéo sang RxD phải; RxD trái nối chéo sang TxD phải; RTS trái nối vòng (loopback) về CTS trái; RTS phải nối vòng về CTS phải; DTR trái nối chéo sang DSR phải; DSR trái nối chéo sang DTR phải; GND nối thẳng GND.
+>
+> Các mũi tên trên sơ đồ chỉ hướng tín hiệu, nhưng trong ảnh một số mũi tên bị mờ/không rõ hướng. Sơ đồ không có số liệu đo lường hay bảng biểu kèm theo.
+>
+> *Ngữ cảnh trên trang:* Hình 2.38 minh họa các kiểu ghép nối RS-232 được nhắc đến trong Mục 2.8.3 RS-422, cho thấy cách đấu dây tối thiểu và chế độ bắt tay.
 nối thẳng; b) Chế độ bắt tay, trong đó TxD nối chéo sang RxD và ngược lại, RTS nối vòng sang CTS tại mỗi đầu, DTR nối chéo sang DSR và ngược lại, GND nối thẳng. Kèm theo là chú thích nghĩa các tín
 hiệu: TxD - Transmit Data, RxD - Receive Data, RTS - Request To Send, CTS - Clear To Send, DTR - Data Terminal Ready, DSR - Data Set Ready, GND - Ground.
 a) Cấu hình ghép nối tối thiểu
@@ -3016,11 +3441,23 @@ bộ kích thích ở các trạm khác tham gia. Chế độ này được gọ
 điều khiển truyền thông. Trong mạch của bộ kích thích RS-485 có một tín hiệu vào "Enable" được dùng cho mục đích chuyển bộ kích thích về trạng thái phát tín hiệu hoặc tri-state. Sơ đồ mạch cho bộ kích
 thích và bộ thu RS-485 được biểu diễn trên *Hình 2.39*.
 > **[Mô tả hình minh họa — trang PDF 107]**
-> Sơ đồ khối bộ kích thích (driver) RS-485: gồm một bộ đệm tam giác có nhãn D, đầu vào tín hiệu Enable, đầu ra vi sai gồm hai đường A và B (B có ký hiệu đảo), chân C nối đất. Sơ đồ minh họa cấu trúc
+> **Hình 2.39: Sơ đồ bộ kích thích (driver) và bộ thu (receiver) RS-485**
+>
+> Hình 2.39 là sơ đồ mạch điện minh họa cấu trúc của bộ kích thích (driver) và bộ thu (receiver) trong chuẩn RS-485, được bố trí song song từ trái sang phải.
+>
+> Bên trái là sơ đồ 'RS-485 Driver': Một khối tam giác lớn có ký hiệu 'D' ở giữa đại diện cho bộ kích thích. Khối này có hai đầu ra nằm bên phải, được dán nhãn lần lượt là 'A' (trên) và 'B' (dưới). Đầu ra 'B' có một vòng tròn nhỏ (biểu thị đảo pha). Ở phía dưới bên trái của khối D là một chân tín hiệu vào được dán nhãn 'Enable'. Chân 'Enable' được nối với một đường dây dẫn đi xuống và nối đất (ký hiệu ground).
+>
+> Bên phải là sơ đồ 'RS-485 Receiver': Một khối tam giác lớn có ký hiệu 'R' ở giữa đại diện cho bộ thu. Khối này có các đầu vào nằm bên trái, được dán nhãn từ trên xuống dưới lần lượt là 'A', 'B' và 'C'. Phía trước mỗi đầu vào này có các ký hiệu nguồn điện áp: đầu vào 'A' nối với nguồn '(1/2V)', đầu vào 'B' nối với nguồn '(-1/2V)', và đầu vào 'C' nối với nguồn 'V_CM'. Các nguồn điện áp này được kết nối với nhau thành một mạch vòng kín. Chân 'C' của khối R được nối xuống đất.
+>
+> *Ngữ cảnh trên trang:* Đoạn văn bản mô tả cơ chế hoạt động của bộ kích thích RS-485 với tín hiệu 'Enable' để chuyển sang trạng thái trở kháng cao (tri-state), được minh họa bởi Hình 2.39.
 phát tín hiệu vi sai của RS-485.
 RS-485 Driver
 > **[Mô tả hình minh họa — trang PDF 107]**
-> Sơ đồ khối bộ thu (receiver) RS-485: gồm bộ đệm tam giác có nhãn R, hai đầu vào A và B được nối qua các nguồn điện áp tương ứng (1/2V) và (-1/2V), chân C nối với nguồn VCM và nối đất. Sơ đồ thể
+> **Hình 2.40**
+>
+> Lưu ý: Hình ảnh minh họa cho Hình 2.40 không xuất hiện trong phạm vi trang này (chỉ có phần văn bản mô tả nằm ở phía trên). Dựa trên nội dung văn bản, Hình 2.40 được mô tả là minh họa cho phạm vi điện áp và trạng thái logic của tín hiệu RS-485: phạm vi làm việc tối đa từ -6V đến 6V (trong trường hợp hở mạch), trạng thái logic của tín hiệu được định nghĩa trong khoảng từ ±1,5V đến ±5V đối với đầu ra (bên phát) và từ ±0,2V đến ±5V đối với đầu vào (bên thu).
+>
+> *Ngữ cảnh trên trang:* Đoạn văn bản ngay trên Hình 2.40 giải thích về phạm vi làm việc tối đa từ -6V đến 6V và trạng thái logic của tín hiệu được định nghĩa trong khoảng ±1,5V đến ±5V ở đầu ra và ±0,2V đến ±5V ở đầu vào.
 hiện cấu trúc thu tín hiệu vi sai với các mức điện áp offset.
 RS-485 Receiver
 *Hình 2.39*: Sơ đồ bộ kích thích (driver) và bộ thu (receiver) RS-485
@@ -3038,7 +3475,11 @@ RS-485 cho phép nối mạng 32 tải đơn vị (*unit load*, UL), ứng với
 lần, với mục đích tăng số trạm lên 64 hoặc 128. Tuy nhiên, tăng số trạm theo cách này sẽ gắn với việc
 phải giảm tốc độ truyền thông, vì các trạm có trở kháng lớn sẽ hoạt động chậm hơn.
 > **[Mô tả hình minh họa — trang PDF 108]**
-> Đồ thị dạng xung mô tả quy định trạng thái logic của tín hiệu RS-485 (Hình 2.40). Trục dọc biểu diễn mức điện áp với các ngưỡng +6V, +5V, +1.5V/+0.2V, -1.5V/-0.2V, -5V, -6V. Đường tín hiệu dạng
+> **Hình 2.40: Qui định trạng thái logic của tín hiệu RS-485**
+>
+> Đồ thị dạng sóng (waveform) mô tả quy định mức điện áp cho các trạng thái logic của tín hiệu RS-485 theo thời gian. Trục tung biểu diễn điện áp với các mức được ghi nhãn từ trên xuống: +6V, +5V, +1.5V/+0.2V, -1.5V/-0.2V, -5V, -6V. Đường tín hiệu dạng xung vuông chuyển đổi giữa hai trạng thái: trạng thái logic '0' nằm ở mức điện áp cao (xấp xỉ +5V) và trạng thái logic '1' nằm ở mức điện áp thấp (xấp xỉ -5V). Có hai đường nét đứt nằm ngang tại các mức +1.5V/+0.2V và -1.5V/-0.2V, tạo thành một vùng ở giữa được chú thích là 'Khu vực quá độ'. Một mũi tên hai đầu nằm dọc bên phải từ mức +6V xuống -6V được ghi chú là 'Phạm vi làm việc cho phép'. Hình vẽ thể hiện rằng tín hiệu logic 0 và 1 phải nằm ngoài khu vực quá độ và nằm trong phạm vi làm việc cho phép từ -6V đến +6V.
+>
+> *Ngữ cảnh trên trang:* Hình 2.40 minh họa quy định trạng thái logic của tín hiệu RS-485 trong phần nội dung về kỹ thuật truyền dẫn, cụ thể là việc giảm tốc độ truyền thông khi các trạm có trở kháng lớn.
 xung vuông chuyển giữa hai trạng thái: mức cao (logic 0) nằm trong dải +1.5V đến +5V và mức thấp (logic 1) nằm trong dải -1.5V đến -5V. Vùng giữa +1.5V/+0.2V và -1.5V/-0.2V được chú thích là 'Khu vực
 quá độ' (vùng chuyển tiếp không xác định logic). Mũi tên bên phải biểu thị 'Phạm vi làm việc cho phép' kéo dài từ -6V đến +6V.
 Hình 2.40: Qui định trạng thái logic của tín hiệu RS-485
@@ -3047,7 +3488,11 @@ Giới hạn 32 tải đơn vị xuất phát từ đặc tính kỹ thuật c�
 - Hai trở đầu cuối mắc song song tương ứng tải 60Ω (120Ω tại mỗi đầu) với điện áp tối thiểu 1,5V, tạo dòng tương đương với 25mA
 - 32 tải đơn vị mắc song song với dòng 1mA qua mỗi tải (trường hợp xấu nhất), tạo dòng tương đương với 32mA.
 > **[Mô tả hình minh họa — trang PDF 108]**
-> Đồ thị đặc tuyến V-A mô tả định nghĩa một tải đơn vị (Hình 2.41). Trục hoành biểu diễn điện áp với các mốc -7V, -3V, 5V, 12V; trục tung biểu diễn dòng điện với các mốc 1mA và -0.8mA. Vùng đặc tuyến
+> **Hình 2.41: Định nghĩa một tải đơn vị**
+>
+> Đồ thị biểu diễn mối quan hệ giữa điện áp và dòng điện để định nghĩa một tải đơn vị (unit load). Trục hoành biểu diễn điện áp với các mốc -7V, -3V, 5V và 12V. Trục tung biểu diễn dòng điện với các mốc 1mA và -0.8mA. Đồ thị bao gồm một vùng hình bình hành được tô đậm (gạch chéo) giới hạn bởi các đường biên. Đường biên trên đi từ điểm (-7V, 0) đến (12V, 1mA). Đường biên dưới đi từ điểm (-7V, -0.8mA) đến (12V, 0). Vùng gạch chéo thể hiện dải dòng điện và điện áp hoạt động của một tải đơn vị, với dòng điện thay đổi từ -0.8mA đến 1mA tương ứng với điện áp từ -7V đến 12V.
+>
+> *Ngữ cảnh trên trang:* Hình 2.41 minh họa định nghĩa một tải đơn vị trong đoạn văn bản giải thích về giới hạn 32 tải đơn vị và dòng điện tổng cộng 60mA của bộ kích thích tín hiệu RS-485.
 (phần tô đậm) thể hiện mối quan hệ phi tuyến giữa dòng và áp: khi điện áp trong khoảng -7V đến -3V, dòng điện đạt khoảng -0.8mA; khi điện áp từ 5V đến 12V, dòng điện đạt khoảng 1mA.
 Hình 2.41: Định nghĩa một tải đơn vị
 
@@ -3064,7 +3509,11 @@ tốc độ 10MBd. Quan hệ giữa chúng phụ thuộc nhiều vào chất lư
 Tốc độ truyền tối đa cũng phụ thuộc vào chất lượng cáp mạng, cụ thể là đôi dây xoắn kiểu STP có khả năng chống nhiễu tốt hơn loại UTP và vì thế có thể truyền với tốc độ cao hơn. Có thể sử dụng các bộ
 lặp để tăng số trạm trong một mạng, cũng như chiều dài dây dẫn lên nhiều lần, đồng thời đảm bảo được chất lượng tín hiệu.
 > **[Mô tả hình minh họa — trang PDF 109]**
-> Đồ thị Hình 2.42 biểu diễn quan hệ giữa tốc độ truyền tải (trục hoành, đơn vị bit/s, thang logarit từ 100 đến 10M) và chiều dài dây dẫn tối đa (trục tung, đơn vị m, thang logarit từ 3 đến 3000)
+> **Hình 2.42: Quan hệ giữa tốc độ truyền và chiều dài dây dẫn tối đa trong RS-422/RS-485 sử dụng đôi dây xoắn AWG 24.**
+>
+> Đồ thị dạng đường cong suy giảm (line chart) thể hiện mối quan hệ nghịch biến giữa tốc độ truyền tải và chiều dài dây dẫn tối đa trong chuẩn RS-422/RS-485 sử dụng cáp xoắn AWG 24. Trục tung (y-axis) biểu diễn 'Chiều dài dây (m)' với các mốc giá trị logarit: 3, 12, 30, 300, 1200, 3000. Trục hoành (x-axis) biểu diễn 'Tốc độ truyền tải (bit/s)' với các mốc giá trị logarit: 100, 1k, 10k, 100k, 1M, 10M. Đường cong bắt đầu từ mức chiều dài tối đa 1200m tại tốc độ 100 kbit/s, sau đó giảm dần khi tốc độ tăng lên. Tại tốc độ 1 Mbit/s, chiều dài dây tối đa cho phép giảm xuống khoảng 120m. Tại tốc độ 10 Mbit/s, chiều dài dây tối đa chỉ còn khoảng 12m. Đồ thị cho thấy để đạt được tốc độ truyền dẫn cao hơn, chiều dài dây dẫn phải được rút ngắn lại.
+>
+> *Ngữ cảnh trên trang:* Hình 2.42 minh họa mối quan hệ giữa tốc độ truyền dẫn tối đa và chiều dài dây dẫn cho phép trong một mạng RS-422/RS-485, như được đề cập trong phần 'Tốc độ truyền tải và chiều dài dây dẫn'.
 trong RS-422/RS-485 sử dụng đôi dây xoắn AWG 24. Đường biểu diễn dốc xuống thể hiện sự ràng buộc: ở tốc độ thấp (100 bit/s đến 100k bit/s) chiều dài tối đa đạt 1200 m, sau đó giảm dần khi tốc độ tăng,
 và tại 10M bit/s chiều dài chỉ còn khoảng 12 m.
 *Hình 2.42:* Quan hệ giữa tốc độ truyền và chiều dài dây dẫn tối đa trong RS-422/RS-485 sử dụng đôi dây xoắn AWG 24.
@@ -3081,7 +3530,11 @@ Cấu hình phổ biến nhất là sử dụng hai dây dẫn cho việc truy�
 (*half-duplex*) và các trạm có thể nhận quyền bình đẳng trong việc truy nhập đường dẫn. Chú ý rằng
 đường dẫn được kết thúc bằng hai trở tại hai đầu chứ không được phép ở giữa đường dây. Vì mục đích đơn giản, dây đất không được vẽ ở đây, tuy nhiên trong thực tế việc nối dây đất là rất cần thiết.
 > **[Mô tả hình minh họa — trang PDF 110]**
-> Sơ đồ khối minh họa cấu hình mạng RS-485 hai dây (Hình 2.43): Gồm hai khối trạm ở hai đầu (mỗi khối chứa cặp tam giác ký hiệu driver D và receiver R, có các điểm nối với đường dây) và hai khối trạm
+> **Hình 2.43: Cấu hình mạng RS-485 hai dây**
+>
+> Sơ đồ khối mô tả cấu hình mạng RS-485 hai dây (2-wire) với các trạm được kết nối song song trên một bus truyền dẫn. Sơ đồ bố trí từ trái sang phải: một khối trạm (node) ngoài cùng bên trái, hai khối trạm ở giữa, và một khối trạm ngoài cùng bên phải. Mỗi khối trạm chứa hai bộ đệm (buffer) hình tam giác: một bộ đệm phát có nhãn 'D' (Driver) hướng sang phải và một bộ đệm thu có nhãn 'R' (Receiver) hướng sang trái. Các bộ đệm này được kết nối với hai đường dây tín hiệu song song chạy ngang qua sơ đồ. Tại hai đầu của bus (khối trạm trái và phải), có các điện trở đầu cuối ký hiệu là 'Rt' được mắc nối tiếp trên mỗi đường dây. Các khối trạm ở giữa được kết nối vào hai đường dây chính thông qua các nhánh rẽ (stub) và cũng chứa các bộ đệm D và R tương tự. Các điểm kết nối trên đường dây được đánh dấu bằng các chấm tròn đen. Sơ đồ không hiển thị đường dây đất (ground) để đơn giản hóa, mặc dù văn bản đi kèm ghi chú rằng việc nối đất là rất cần thiết trong thực tế.
+>
+> *Ngữ cảnh trên trang:* Hình 2.43 minh họa cấu hình mạng RS-485 hai dây được nhắc đến trong đoạn văn bản về kỹ thuật truyền dẫn, giải thích cách các trạm được kết nối trên một bus chung với các trở đầu cuối.
 ở giữa (mỗi khối chứa cặp D và R). Hai đường dây tín hiệu chạy ngang nối các trạm; tại hai đầu đường dây có các điện trở đầu cuối ký hiệu R_t mắc giữa hai dây. Các điểm nối trên đường dây thể hiện các
 trạm được đấu song song vào bus hai dây.
 Hình 2.43: Cấu hình mạng RS-485 hai dây
@@ -3111,7 +3564,21 @@ tác hại nghiêm trọng trong thực tế là dùng trở đầu cuối tại
 thông thường. Chú ý rằng tải của các trở đầu cuối chiếm phần lớn trong toàn mạch, nên trong trường hợp này hậu quả gây ra là dòng qua các trở đầu cuối sẽ lấn át, các tín hiệu mang thông tin tới các bộ
 thu sẽ suy yếu mạnh dẫn tới sai lệch hoàn toàn. Một số bộ nối có tích hợp sẵn trở đầu cuối, có thể dùng jumper để chọn chế độ thích hợp tùy theo vị trí của trạm trong mạng.
 > **[Mô tả hình minh họa — trang PDF 111]**
-> Sơ đồ mạng RS-485 sử dụng 4 dây (Hình 2.44) mô tả kết nối giữa một nút Master (bên trái) và ba nút Slave (một bên phải, hai bên dưới). Master gồm hai bộ đệm: bộ phát D (tam giác chỉ sang phải) nối
+> **Hình 2.44: Cấu hình mạng RS-485 sử dụng 4 dây**
+>
+> Sơ đồ khối mô tả cấu hình mạng RS-485 sử dụng 4 dây, kết nối một thiết bị Master với ba thiết bị Slave. Sơ đồ bố trí theo chiều ngang: khối Master ở bên trái, khối Slave ở bên phải, và hai khối Slave ở phía dưới. Mỗi khối Master và Slave đều chứa các bộ đệm đường truyền (line driver/transceiver) ký hiệu là D (Driver) và R (Receiver).
+>
+> Các kết nối và thành phần:
+> - Khối Master (trái) gồm hai cặp driver/receiver: một cặp D-R ở phía trên và một cặp R-D ở phía dưới. Đầu ra của D và đầu vào của R được nối với các đường bus.
+> - Khối Slave (phải) gồm hai cặp: một cặp R-D ở phía trên và một cặp D-R ở phía dưới.
+> - Hai khối Slave (dưới) mỗi khối gồm một cặp D-R.
+> - Bốn đường bus ngang nối từ Master đến Slave phải, với các điểm kết nối (nút) đến hai Slave dưới.
+> - Điện trở đầu cuối (termination resistor) ký hiệu là R_T được mắc giữa các cặp đường dây tại cả hai đầu: tại Master, hai điện trở R_T nối giữa hai đường của cặp trên và hai đường của cặp dưới; tại Slave phải, hai điện trở R_T cũng được mắc tương tự.
+> - Các đường bus được vẽ dạng đường thẳng ngang, các điểm kết nối được biểu diễn bằng dấu chấm tròn. Các đường từ bus xuống hai Slave dưới được vẽ thẳng đứng.
+>
+> Sơ đồ không hiển thị giá trị điện trở cụ thể, chỉ thể hiện vị trí lắp đặt trở đầu cuối R_T ở hai đầu mạng. Các ký hiệu D và R thể hiện hướng truyền/nhận dữ liệu trên từng cặp dây.
+>
+> *Ngữ cảnh trên trang:* Hình 2.44 minh họa cấu hình mạng RS-485 sử dụng 4 dây, được đề cập trong đoạn văn bản giải thích về ảnh hưởng của trở đầu cuối (termination resistor) trong mạng bus nhiều trạm.
 với đường dây trên và bộ thu R (tam giác chỉ sang trái) nối với đường dây dưới. Mỗi đường dây có điện trở đầu cuối Rt nối xuống đường tham chiếu chung. Nút Slave bên phải có bộ thu R nối với đường
 trên và bộ phát D nối với đường dưới, cũng có các điện trở Rt tương ứng. Hai nút Slave phía dưới được đấu song song vào cùng cặp đường truyền, mỗi nút chứa cặp bộ phát D và bộ thu R. Các đường nối
 ngang thể hiện bus 4 dây gồm hai dây tín hiệu vi sai và hai dây tham chiếu, với các điểm nối (nút tròn) tại các nhánh rẽ xuống Slave.
@@ -3123,7 +3590,27 @@ Phương pháp được dùng phổ biến nhất là chỉ dùng một điện 
 trở kháng đặc trưng (trở kháng sóng) của cáp nối. Như vậy sẽ không có tín hiệu phản xạ và chất lượng tín hiệu mang thông tin sẽ được đảm bảo. Nhược điểm của phương pháp này là sự hao tổn nguồn tại hai
 điện trở.
 > **[Mô tả hình minh họa — trang PDF 112]**
-> Hình 2.45 minh họa 4 sơ đồ mạch điện tương ứng với các phương pháp chặn đầu cuối RS-485/RS-422, kèm bảng so sánh các thông số. Sơ đồ thứ nhất (Không chặn): hai đường dây A và B nối trực tiếp, không
+> **Hình 2.45: Các phương pháp chặn đầu cuối RS-485/RS-422**
+>
+> Hình 2.45 là sơ đồ minh họa 4 phương pháp chặn đầu cuối (termination) khác nhau cho cặp dây tín hiệu vi sai A và B trong hệ thống RS-485/RS-422, được bố trí thành 4 cột từ trái sang phải. Mỗi cột gồm hai đường dây song song nằm ngang: dây A ở trên và dây B ở dưới.
+>
+> - Cột 1 (ngoài cùng bên trái): Phương pháp "Không chặn". Hai dây A và B kết thúc hở, không có linh kiện nào được nối giữa chúng.
+> - Cột 2: Phương pháp "Song song". Một điện trở R (ký hiệu hình chữ nhật) được mắc nối tiếp giữa hai đầu dây A và B.
+> - Cột 3: Phương pháp "RC". Một điện trở R mắc nối tiếp với một tụ điện C (ký hiệu hai bản cực song song) tạo thành nhánh RC, nhánh này được nối giữa hai dây A và B.
+> - Cột 4 (ngoài cùng bên phải): Phương pháp "Tin cậy". Đây là một mạch phân áp gồm ba điện trở mắc nối tiếp từ nguồn V+ xuống đất (GND). Điện trở trên cùng nối từ V+ đến một nút, nút này nối với dây A; điện trở giữa nối từ nút dây A xuống nút dây B; điện trở dưới cùng nối từ nút dây B xuống ký hiệu nối đất. Các nút kết nối với dây A và B được biểu diễn bằng các chấm tròn đậm.
+>
+> Phía dưới 4 sơ đồ là một bảng so sánh đặc tính của 4 phương pháp, gồm 4 hàng:
+>
+> | Tiêu chí | Không chặn | Song song | RC | Tin cậy |
+> |---|---|---|---|---|
+> | PHƯƠNG PHÁP | Không chặn | Song song | RC | Tin cậy |
+> | TỐC ĐỘ | Thấp | Cao | Trung bình | Cao |
+> | C. LƯỢNG (Chất lượng) | Kém | Tốt | Hạn chế | Tốt |
+> | TỔN HAO NGUỒN | Thấp | Cao | Thấp | Cao |
+>
+> Chú thích: Dòng đầu tiên trong bảng ghi nhãn "PHƯƠNG PHÁP" tương ứng với tên gọi của từng phương pháp; các dòng tiếp theo đánh giá TỐC ĐỘ, C. LƯỢNG và TỔN HAO NGUỒN. Toàn bộ sơ đồ và bảng nằm ngay trên dòng chú thích "Hình 2.45: Các phương pháp chặn đầu cuối RS-485/RS-422".
+>
+> *Ngữ cảnh trên trang:* Hình 2.45 minh họa các phương pháp chặn đầu cuối (termination) cho đường truyền RS-485/RS-422 được trình bày trong mục 2.8 Kỹ thuật truyền dẫn, làm cơ sở cho đoạn văn phân tích phương pháp chặn RC và chặn tín cực ở bên dưới.
 có linh kiện. Sơ đồ thứ hai (Song song): một điện trở mắc song song giữa hai đường A và B. Sơ đồ thứ ba (RC): một điện trở nối tiếp với một tụ điện, cả cụm mắc song song giữa A và B. Sơ đồ thứ tư (Tin
 cậy): đường A nối qua điện trở lên nguồn V+, đường B nối qua điện trở xuống đất (GND), đồng thời có một điện trở mắc giữa A và B. Bảng so sánh bên dưới gồm các hàng: PHƯƠNG PHÁP (Không chặn, Song
 song, RC, Tin cậy); TỐC ĐỘ (Thấp, Cao, Trung bình, Cao); C.LƯỢNG (Kém, Tốt, Hạn chế, Tốt); TỔN HAO NGUỒN (Thấp, Cao, Thấp, Cao).
@@ -3299,7 +3786,21 @@ Trong kỹ thuật truyền thông nói chung cũng như truyền thông công n
 - Vô tuyến: Sóng truyền thanh (radio AM, FM), sóng truyền hình (TV), vi sóng (microwave), tia hồng ngoại (UV).
 Dải tần của một số phương tiện truyền dẫn tiêu biểu được mô tả trên Hình 3.1.
 > **[Mô tả hình minh họa — trang PDF 118]**
-> Biểu đồ trục ngang biểu diễn dải tần số f(Hz) theo thang logarit từ 10^4 đến 10^16, phân chia thành các dải tần LF, MF, HF, VHF, UHF, SHF, EHF, THF. Trên biểu đồ có các mũi tên chỉ phạm vi tần số
+> **Hình 3.1: Dải tần của các phương tiện truyền dẫn tiêu biểu**
+>
+> Hình 3.1 là biểu đồ trục ngang (không phải biểu đồ cột) biểu diễn dải tần số f(Hz) của các phương tiện truyền dẫn tiêu biểu, trải từ 10^4 Hz đến 10^16 Hz. Trục ngang có các vạch chia theo lũy thừa cơ số 10: 10^4, 10^5, 10^6, 10^7, 10^8, 10^9, 10^10, 10^11, 10^12, 10^13, 10^14, 10^15, 10^16. Bên dưới trục tần số là các nhãn dải tần tương ứng: LF, MF, HF, VHF, UHF, SHF, EHF, THF. Trên biểu đồ có các mũi tên hai chiều (hoặc một chiều) chỉ phạm vi tần số của từng phương tiện:
+> - Đôi dây xoắn: mũi tên từ khoảng 10^4 Hz đến khoảng 10^6 Hz.
+> - Cáp đồng trục: mũi tên từ khoảng 10^5 Hz đến khoảng 10^8 Hz.
+> - AM radio: mũi tên trong khoảng 10^5–10^6 Hz (dải MF).
+> - FM radio: mũi tên trong khoảng 10^7–10^8 Hz (dải VHF).
+> - TV: mũi tên từ khoảng 10^7 Hz đến khoảng 10^9 Hz (dải VHF–UHF).
+> - Vệ tinh: mũi tên trong khoảng 10^9–10^11 Hz (dải SHF).
+> - Vi sóng mặt đất: mũi tên trong khoảng 10^9–10^11 Hz (dải SHF).
+> - Sợi quang: mũi tên trong khoảng 10^14–10^15 Hz.
+> - Hồng ngoại: mũi tên trong khoảng 10^13–10^14 Hz.
+> Các nhãn và mũi tên được bố trí xen kẽ theo chiều dọc để tránh chồng chéo, giúp so sánh trực quan phạm vi tần số của từng phương tiện truyền dẫn.
+>
+> *Ngữ cảnh trên trang:* Hình 3.1 minh họa dải tần số của các phương tiện truyền dẫn tiêu biểu được liệt kê trong đoạn văn ngay trước đó (cáp điện, cáp quang, vô tuyến).
 của các phương tiện truyền dẫn: Đôi dây xoắn (khoảng 10^4-10^6 Hz), Cáp đồng trục (khoảng 10^5-10^10 Hz), AM radio (khoảng 10^5-10^6 Hz), FM radio (khoảng 10^7-10^8 Hz), TV (khoảng 10^8-10^9 Hz), Vệ
 tinh (khoảng 10^9-10^11 Hz), Vi sóng mặt đất (khoảng 10^9-10^11 Hz), Sợi quang (khoảng 10^14-10^15 Hz), Hồng ngoại (khoảng 10^12-10^14 Hz).
 Hình 3.1: Dải tần của các phương tiện truyền dẫn tiêu biểu
@@ -3324,7 +3825,11 @@ do xuyên âm sẽ được giảm thiểu. Hiện tượng nhiễu xuyên âm (
 chồng chéo làm méo tiếng nói do tác động qua lại giữa hai dây dẫn. Nếu kích thước, độ xoắn của đôi dây được thiết kế, tính toán phù hợp, trường điện từ do chúng gây ra sẽ tự triệt tiêu lẫn nhau và hầu
 như không làm ảnh hưởng tới chất lượng tín hiệu.
 > **[Mô tả hình minh họa — trang PDF 119]**
-> Sơ đồ minh họa đôi dây xoắn (Twisted Pair) gồm hai sợi dây dẫn được quấn chéo vào nhau tạo thành các vòng xoắn đều đặn. Các mũi tên cong chỉ hướng đường sức từ trường của từng sợi dây; do hai dây
+> **Hình 3.2: Đôi dây xoắn và tác dụng trung hòa trường điện từ**
+>
+> Hình vẽ minh họa cấu trúc của một đôi dây xoắn (Twisted Pair) gồm hai sợi dây dẫn được quấn chéo vào nhau theo dạng sóng hình sin. Trên hình có các mũi tên chỉ hướng của các đường sức trường điện từ. Các mũi tên này xuất phát từ sợi dây này và hướng về phía sợi dây kia, đan xen và ngược chiều nhau tại các điểm xoắn. Sự sắp xếp này thể hiện tác dụng trung hòa trường điện từ: các trường điện từ sinh ra bởi hai dây dẫn có xu hướng triệt tiêu lẫn nhau, giúp giảm thiểu nhiễu xuyên âm (crosstalk) và nhiễu từ môi trường bên ngoài.
+>
+> *Ngữ cảnh trên trang:* Hình 3.2 minh họa nội dung trong đoạn văn giải thích về cấu tạo và tác dụng của đôi dây xoắn (Twisted Pair) trong việc trung hòa trường điện từ và giảm nhiễu xuyên âm.
 xoắn lại, các vector từ trường có chiều ngược nhau và triệt tiêu lẫn nhau ở vùng không gian xung quanh, thể hiện tác dụng trung hòa trường điện từ và giảm nhiễu xuyên âm (crosstalk).
 *Hình 3.2:* Đôi dây xoắn và tác dụng trung hòa trường điện từ
 
@@ -3349,11 +3854,38 @@ xung quanh.
 Nhìn chung, đối với các hệ thống bus trường với chuẩn truyền dẫn RS-485 thì STP được sử dụng phổ biến nhất. Cũng chính vì khả năng kháng nhiễu tốt mà STP cho phép truyền với tốc độ tương đối cao
 (1..10Mbit/s).
 > **[Mô tả hình minh họa — trang PDF 120]**
-> Hai hình vẽ mặt cắt ngang của cáp xoắn đôi: bên trái là 'a) STP' với 4 lõi dây dẫn được bọc bởi lớp vỏ chung và có vỏ giáp kim loại bao quanh từng cặp; bên phải là 'b) UTP' với 4 lõi dây dẫn không
+> **Hình 3.3: Hai kiểu cáp đôi dây xoắn - STP và UTP**
+>
+> Hình ảnh minh họa mặt cắt ngang của hai loại cáp xoắn đôi, được bố trí song song từ trái sang phải. 
+>
+> - Bên trái là hình vẽ có nhãn "a) STP": Mô tả một sợi cáp có lớp vỏ bọc ngoài dày, bên trong chứa hai lõi dây dẫn (màu đen) được bọc trong một lớp chống nhiễu (shielding) dạng lá hoặc lưới, và mỗi lõi dây dẫn được bọc trong một lớp cách điện riêng (màu trắng).
+> - Bên phía phải là hình vẽ có nhãn "b) UTP": Mô tả một sợi cáp có lớp vỏ bọc ngoài mỏng hơn, bên trong chứa bốn lõi dây dẫn (màu đen) xếp thành hai hàng, mỗi lõi được bọc trong một lớp cách điện riêng (màu trắng), không có lớp chống nhiễu bên trong.
+>
+> Cả hai hình đều là các hình vẽ đơn giản, không có chú thích chi tiết nào khác ngoài nhãn a) và b).
+>
+> *Ngữ cảnh trên trang:* Đoạn văn bản phía trên Hình 3.3 thảo luận về việc sử dụng phổ biến của cáp STP trong các hệ thống bus trường với chuẩn RS-485 nhờ khả năng kháng nhiễu tốt, cho phép truyền tốc độ cao (1...10Mbit/s).
 có lớp vỏ giáp kim loại bảo vệ. Chú thích bên dưới: 'Hình 3.3: Hai kiểu cáp đôi dây xoắn - STP và UTP'.
 a) STP
 > **[Mô tả hình minh họa — trang PDF 120]**
-> Bảng 'Bảng 3.1: Một số kiểu cáp STP theo qui chuẩn AWG' gồm 4 hàng: Hàng tiêu đề AWG với các giá trị 28, 26, 24, 22, 20; Hàng 'Tiết diện dây (mm²)' tương ứng 0.08, 0.13, 0.2, 0.32, 0.50; Hàng
+> **Bảng 3.1: Một số kiểu cáp STP theo qui chuẩn AWG**
+>
+> Bảng 3.1 là một bảng dữ liệu kỹ thuật liệt kê các thông số của một số kiểu cáp STP theo tiêu chuẩn AWG (American Wire Gauge). Bảng có 5 cột tương ứng với các chỉ số AWG khác nhau và 3 hàng mô tả các đặc tính kỹ thuật.
+>
+> Cấu trúc bảng như sau:
+> - Hàng tiêu đề (cột): AWG, 28, 26, 24, 22, 20.
+> - Hàng 1: Tiết diện dây (mm²) với các giá trị tương ứng: 0.08, 0.13, 0.2, 0.32, 0.50.
+> - Hàng 2: Đường kính dây (mm) với các giá trị tương ứng: 0.32, 0.40, 0.51, 0.64, 0.80.
+> - Hàng 3: Điện trở ΔR (Ω/m) với các giá trị tương ứng: 0.436, 0.280, 0.178, 0.106, 0.070.
+>
+> Dưới đây là bảng chi tiết:
+>
+> | AWG | 28 | 26 | 24 | 22 | 20 |
+> |---|---|---|---|---|---|
+> | Tiết diện dây (mm²) | 0.08 | 0.13 | 0.2 | 0.32 | 0.50 |
+> | Đường kính dây (mm) | 0.32 | 0.40 | 0.51 | 0.64 | 0.80 |
+> | Điện trở ΔR (Ω/m) | 0.436 | 0.280 | 0.178 | 0.106 | 0.070 |
+>
+> *Ngữ cảnh trên trang:* Đoạn văn bản ngay trước Bảng 3.1 giải thích về mối quan hệ giữa chất lượng cáp, chiều dài dây dẫn tối đa và tốc độ truyền, đồng thời giới thiệu bảng liệt kê các kiểu cáp theo qui chuẩn AWG (American Wire Gauge).
 'Đường kính dây (mm)' tương ứng 0.32, 0.40, 0.51, 0.64, 0.80; Hàng 'Điện trở ΔR (Ω/m)' tương ứng 0.436, 0.280, 0.178, 0.106, 0.070.
 b) UTP
 Hình 3.3: Hai kiểu cáp đôi dây xoắn - STP và UTP
@@ -3388,7 +3920,11 @@ hầu hết các hệ thống bus trường. Trên Hình 3.4 là một ví dụ 
 Hình 3.4: Cáp đôi dây xoắn
 STP (Siemens)
 > **[Mô tả hình minh họa — trang PDF 121]**
-> Ảnh chụp một đoạn cáp đôi dây xoắn STP (Siemens) có vỏ bọc màu xám, in dòng chữ "SIEMENS STPEC L2 04x2x0.6 PIMF" và đầu cáp đã bóc vỏ lộ ra các lõi dây xoắn bên trong.
+> **Hình 3.4: Cáp đôi dây xoắn STP (Siemens)**
+>
+> Hình ảnh chụp một đoạn cáp đôi dây xoắn STP (Shielded Twisted Pair) do Siemens sản xuất. Cáp có vỏ ngoài màu xám, trên vỏ in dòng chữ 'SIEMENS SIMEC 12 6XV 1830-0 AH-10'. Đầu cáp bị bóc vỏ để lộ phần dây dẫn xoắn bên trong và lớp chống nhiễu. Hình ảnh mang tính minh họa trực quan cho loại cáp xoắn có lớp bảo vệ.
+>
+> *Ngữ cảnh trên trang:* Hình 3.4 minh họa một đoạn cáp đôi dây xoắn STP (Siemens) được nhắc đến trong đoạn văn về các hạng cáp xoắn và chuẩn IEC 61158.
 Đến nay, cáp đôi dây xoắn cũng được thiết kế, chế tạo với nhiều cải tiến khác nhau. Tùy theo kiểu cách và chất lượng của sản phẩm, người ta cũng chia thành các hạng từ 1-5. Loại cáp dùng trong công
 nghiệp điện thoại hoặc trong mạng thường thuộc hạng 3, cho phép truyền tới tốc độ 12Mbit/s. Hạng 5 cho phép truyền tới tốc độ 100Mbit/s, được dùng trong Fast Ethernet (100BASE-TX). Chuẩn IEC 61158
 cũng đưa ra 4 loại đôi dây xoắn xếp hạng từ A tới D với chất lượng cao nhất thuộc hạng A.
@@ -3402,7 +3938,16 @@ cũng đưa ra 4 loại đôi dây xoắn xếp hạng từ A tới D với ch�
 Một loại cáp truyền thông dụng khác là cáp đồng trục (coaxial cable hay coax). Như trên Hình 3.5 minh họa, một cáp đồng trục bao gồm một dây lõi bên trong và một dây (kiểu ống) bao bọc phía ngoài,
 được ngăn cách bởi một lớp cách ly (điện môi). Cũng như đôi dây xoắn, chất liệu được sử dụng cho dây dẫn ở đây là đồng. Lớp cách ly thường là polyethylen (PE), trong khi vỏ bọc là nhựa PVC.
 > **[Mô tả hình minh họa — trang PDF 121]**
-> Sơ đồ mặt cắt cấu tạo cáp đồng trục gồm các lớp từ ngoài vào trong: Vỏ bọc (PVC), Lớp dẫn ngoài (Cu), Lớp cách ly (PE) và Dây dẫn lõi (Cu) ở tâm, kèm các đường chỉ dẫn chú thích tương ứng cho từng
+> **Hình 3.5: Cấu tạo cáp đồng trục**
+>
+> Hình vẽ mặt cắt ngang của một cáp đồng trục, minh họa cấu trúc nhiều lớp đồng tâm. Từ trong ra ngoài, các lớp được chú thích bằng tiếng Việt như sau:
+> - Tâm trong cùng là một chấm đen, được chú thích là 'Dây dẫn lõi (Cu)'.
+> - Bao quanh lõi là một vòng tròn màu xám nhạt, chú thích là 'Lớp cách ly (PE)'.
+> - Tiếp theo là một vòng tròn màu xám đậm hơn, chú thích là 'Lớp dẫn ngoài (Cu)'.
+> - Lớp ngoài cùng là một vòng tròn mảnh, chú thích là 'Vỏ bọc (PVC)'.
+> Các đường chỉ dẫn từ các chú thích trỏ trực tiếp vào từng lớp tương ứng trong hình vẽ.
+>
+> *Ngữ cảnh trên trang:* Hình 3.5 minh họa cấu tạo của cáp đồng trục (coaxial cable) được mô tả trong mục 3.1.2, bao gồm dây lõi bên trong và dây bao bọc phía ngoài.
 thành phần.
 Hình 3.5: Cấu tạo cáp đồng trục
 Cáp đồng trục thích hợp cho cả truyền tín hiệu tương tự và tín hiệu số. Người ta phân biệt hai loại cáp đồng trục là cáp dải cơ sở (baseband coax) và cáp dải rộng (broadband coax). Loại thứ nhất có
@@ -3414,7 +3959,11 @@ trục so sánh với đôi dây xoắn. Về đặc tính động học, cáp �
 có thể tới 1-2 Gbit/s. Với tốc độ thấp, khoảng cách truyền có thể tới vài nghìn mét mà không cần bộ lặp. Tuy nhiên, bên cạnh giá thành cao hơn đôi dây xoắn thì việc lắp đặt, đấu dây phức tạp cũng là
 một nhược điểm của chúng. Vì vậy trong truyền thông công nghiệp, cáp đồng trục chủ yếu được dùng ở các cấp trên (bus hệ thống, bus xí nghiệp) như ControlNet và Ethernet.
 > **[Mô tả hình minh họa — trang PDF 122]**
-> Đồ thị biểu diễn suy giảm đường truyền của cáp đồng trục (Coax) và cáp đôi dây xoắn (STP) theo tần số. Trục tung là Suy giảm (dB/100m) thang đo logarit từ 1 đến 100, trục hoành là Tần số (MHz)
+> **Hình 3.6: Suy giảm đường truyền của đôi dây xoắn và cáp đồng trục**
+>
+> Đồ thị dạng đường thẳng trên hệ trục tọa độ logarit kép (log-log) so sánh mức suy giảm tín hiệu theo tần số của hai loại cáp truyền dẫn. Trục tung biểu diễn "Suy giảm (dB/100m)" với các vạch chia 1, 10, 100. Trục hoành biểu diễn "Tần số (MHz)" với các vạch chia 1, 10, 100, 1000. Chú giải (legend) nằm bên phải đồ thị gồm hai mục: đường nét đậm có nhãn "STP" và đường nét mảnh có nhãn "Coax". Trên đồ thị, đường biểu diễn STP nằm phía trên đường biểu diễn Coax trên toàn bộ dải tần số từ 1 MHz đến 1000 MHz, cho thấy STP có mức suy giảm cao hơn Coax tại cùng một tần số. Cả hai đường đều có xu hướng tăng khi tần số tăng.
+>
+> *Ngữ cảnh trên trang:* Hình 3.6 minh họa sự suy giảm đường truyền của cáp đồng trục so với đôi dây xoắn được đề cập trong đoạn văn về cấu trúc và đặc tính của cáp đồng trục.
 thang đo logarit từ 1 đến 1000. Đường đặc tuyến của Coax nằm phía trên, có độ dốc lớn hơn, biểu thị suy giảm tăng nhanh hơn theo tần số so với đường STP nằm phía dưới. Chú thích: đường đậm là STP,
 đường mảnh là Coax.
 *Hình 3.6:* Suy giảm đường truyền của đôi dây xoắn và cáp đồng trục
@@ -3444,7 +3993,11 @@ Nguyên tắc làm việc của cáp quang dựa trên hiện tượng phản x�
 $$\alpha \geq \arctan \left( \frac{n_1}{n_2} \right)$$
 với $\alpha$ là góc lệch của tia ánh sáng tới so với đường trực giao, như *Hình 3.7* minh họa. Thông thường $n_1$ được chọn lớn hơn $n_2$ khoảng 1%.
 > **[Mô tả hình minh họa — trang PDF 123]**
-> Hình 3.7 minh họa nguyên lý phản xạ toàn phần trong sợi quang: một tia sáng truyền trong môi trường có chiết suất n1 tới mặt tiếp giáp với môi trường chiết suất n2 (với n1 > n2). Tia tới hợp với
+> **Hình 3.7: Nguyên tắc phản xạ toàn phần (n₁ > n₂)**
+>
+> Hình vẽ minh họa hiện tượng phản xạ toàn phần tại mặt phân cách giữa hai môi trường có chiết suất khác nhau. Hình gồm hai vùng hình chữ nhật xếp chồng lên nhau: vùng phía trên (trong suốt) được ghi nhãn n₁, vùng phía dưới (có chấm nền) được ghi nhãn n₂. Một đường nét đứt thẳng đứng đi qua điểm tới, đóng vai trò pháp tuyến. Một tia sáng đi từ môi trường n₁ tới mặt phân cách, tạo với pháp tuyến một góc α (góc tới). Tại mặt phân cách, tia sáng bị phản xạ toàn phần trở lại môi trường n₁, tia phản xạ tạo với pháp tuyến một góc bằng α và được biểu diễn bằng mũi tên chỉ lên trên. Hình vẽ thể hiện điều kiện n₁ > n₂ để xảy ra phản xạ toàn phần, tương ứng với công thức α ≥ arctan(n₁/n₂) được nêu trong đoạn văn.
+>
+> *Ngữ cảnh trên trang:* Hình 3.7 minh họa nguyên tắc làm việc của cáp quang dựa trên hiện tượng phản xạ toàn phần của ánh sáng tại bề mặt tiếp xúc giữa hai vật liệu có hệ số khúc xạ n₁ và n₂ khác nhau.
 pháp tuyến (đường nét đứt thẳng đứng) một góc α; khi α lớn hơn hoặc bằng góc tới hạn arctan(n1/n2), tia sáng bị phản xạ toàn phần trở lại môi trường n1 (mũi tên chỉ hướng tia phản xạ).
 *Hình 3.7:* Nguyên tắc phản xạ toàn phần ($n_1 > n_2$)
 
@@ -3458,7 +4011,11 @@ chiều dọc cáp dẫn - tính theo công thức sau - sẽ được nắn đi
 $$\sin \phi = \sqrt{n_1^2 - n_2^2}$$
 Nguyên tắc làm việc của cáp quang được minh họa trên *Hình 3.8*.
 > **[Mô tả hình minh họa — trang PDF 124]**
-> Sơ đồ minh họa nguyên lý truyền ánh sáng trong sợi quang: một tia sáng đi vào lõi sợi quang từ môi trường ngoài với góc tới φ, sau đó phản xạ toàn phần liên tiếp tại mặt phân cách giữa lõi có chiết
+> **Hình 3.8: Nguyên tắc làm việc của cáp quang**
+>
+> Sơ đồ minh họa nguyên lý truyền ánh sáng trong sợi quang (cáp quang) dạng ống trụ nằm ngang. Cấu trúc gồm hai lớp đồng tâm: lớp lõi bên trong có ký hiệu chiết suất n1 và lớp bọc ngoài có ký hiệu chiết suất n2. Một tia sáng từ bên trái đi vào đầu sợi quang với góc tới φ (ký hiệu φ nằm giữa tia tới và pháp tuyến/trục ngang). Sau khi vào sợi, tia sáng bị phản xạ toàn phần liên tiếp tại mặt tiếp giáp giữa lõi và lớp bọc, tạo thành đường zíc-zắc (dạng sóng tam giác) chạy dọc theo trục ống từ trái sang phải. Các điểm phản xạ được đánh dấu bằng các chấm tròn trên thành trong của ống. Đường nét đứt nằm ngang giữa ống biểu thị trục tâm của sợi quang. Sơ đồ thể hiện ánh sáng lan truyền trong lõi nhờ hiện tượng phản xạ toàn phần tại ranh giới lõi (n1) và lớp bọc (n2).
+>
+> *Ngữ cảnh trên trang:* Hình 3.8 minh họa nguyên tắc làm việc của cáp quang, được giải thích ngay sau đó trong đoạn văn về ảnh hưởng của tỉ lệ hệ số khúc xạ và đường kính sợi lõi/lớp bọc đến đặc tính đường đi của tia ánh sáng.
 suất n1 và lớp bọc có chiết suất n2 (với n1 > n2), tạo thành đường ziczac bên trong sợi quang.
 Hình 3.8: Nguyên tắc làm việc của cáp quang
 Tỉ lệ của các hệ số khúc xạ cũng như đường kính của sợi lõi và lớp bọc ảnh hưởng tới đặc tính đường đi của tia ánh sáng. Người ta phân loại cáp quang sợi thủy tinh thành hai nhóm chính sau:
@@ -3500,7 +4057,11 @@ Bảng 3.2: Các loại sợi thủy tinh
 > Bảng 3.2 phân loại sợi thủy tinh trong cáp quang thành Sợi đa chế độ (multimode, gồm Hệ số bước và Hệ số dốc) và Sợi đơn chế độ (single-mode), với các cột mô tả đường đặc tính hệ số khúc xạ, đường đi tia sáng, đường kính trong/ngoài, độ suy giảm theo tần số, bộ phát/bộ thu, tốc độ truyền × khoảng cách và giá thành. Sợi đa chế độ hệ số bước có đường kính 50 µm/250 µm, suy giảm 1dB/100m ở 100 MHz, dùng LED với điột PIN hoặc APD, tốc độ ~1Gbit/s·km và giá cao; sợi đơn chế độ có 9 µm/125 µm, suy giảm ở 100GHz, dùng điột laze/APD, đạt ~100Gbit/s·km với giá thấp. Bảng giúp tra cứu kỹ thuật để chọn loại sợi phù hợp với yêu cầu suy giảm, tốc độ và khoảng cách truyền.
 $^{1}$ LED: Light-emitting Diode, APD: Avalanche Photodiode
 > **[Mô tả hình minh họa — trang PDF 125]**
-> Bảng 3.2 so sánh các loại sợi thủy tinh (sợi đa chế độ và sợi đơn chế độ) với các cột: Đường đặc tính của hệ số khúc xạ (minh họa dạng bậc thang cho sợi đa chế độ hệ số bước, dạng gradient cho sợi
+> **Hình 3.9: Ví dụ một sản phẩm cáp sợi thủy tinh**
+>
+> Hình ảnh là một bức ảnh chụp cận cảnh một đoạn cáp sợi thủy tinh đã được bóc vỏ để lộ cấu trúc bên trong. Cáp có dạng ống trụ dài, màu đen, được đặt chéo từ góc dưới bên trái lên góc trên bên phải. Phần đầu bên trái của cáp được tách ra thành nhiều lớp: lớp vỏ ngoài cùng màu đen bị bóc ra, để lộ lớp gia cường màu trắng (có thể là sợi aramid) và các sợi quang mảnh ở giữa. Có thể thấy rõ một sợi quang màu trắng nổi bật chạy dọc theo trục cáp, cùng với một số sợi mảnh khác. Hình ảnh mang tính minh họa cấu tạo vật lý của cáp quang, không có nhãn hoặc thông số kỹ thuật nào được in trên hình.
+>
+> *Ngữ cảnh trên trang:* Hình 3.9 minh họa một sản phẩm cáp sợi thủy tinh thực tế, tương ứng với nội dung về các loại sợi thủy tinh được trình bày trong Bảng 3.2 ở phía trên.
 đa chế độ hệ số dốc và dạng bậc thang hẹp cho sợi đơn chế độ); Đường đi của tia sáng (phản xạ toàn phần zig-zag, uốn cong liên tục và truyền thẳng song song); Đường kính trong (50 µm, 50 µm, 9 µm);
 Đường kính ngoài (250 µm, 125 µm, 125 µm); Độ suy giảm 1dB/100m ở tần số (100 MHz, 1GHz, 100GHz); Bộ phát / bộ thu (LED / Điốt PIN hoặc APD¹, LED / Điốt PIN hoặc APD¹, Điốt laze / APD); Tốc độ truyền
 * Khoảng cách (~ 1Gbit/s * km, ~ 1Gbit/s * km, ~ 100Gbit/s * km); Giá thành (Cao, Cao, Thấp). Chú thích ¹: LED: Light-emitting Diode, APD: Avalanche Photodiode.
@@ -3561,7 +4122,28 @@ có thể một phần hoặc toàn bộ chức năng của các lớp liên k�
 các lý do về tính năng thời gian trong vấn đề tạo xung nhịp, đồng bộ nhịp, trích mẫu tín hiệu và mã hóa bit, lớp vật lý bắt buộc phải do các vi mạch cứng đảm nhiệm. Phần mềm có thể thực hiện dưới dạng
 phần dẻo (*firmware*) để cứng trong vi xử lý, phần mềm giao thức tích hợp trong hệ điều hành (hiểu với nghĩa rộng) hoặc dưới dạng các hàm thư viện được gọi trong chương trình ứng dụng.
 > **[Mô tả hình minh họa — trang PDF 128]**
-> Sơ đồ minh họa mối quan hệ giữa Mô hình OSI (cột trái) và Thành phần thực hiện (cột phải). Cột trái liệt kê 7 lớp từ trên xuống: Lớp ứng dụng, Lớp biểu diễn dữ liệu, Lớp kiểm soát nối, Lớp vận
+> **Hình 3.10: Phạm vi chức năng của các thành phần giao diện mạng**
+>
+> Sơ đồ khối so sánh mô hình OSI với các thành phần thực hiện (phần cứng, phần mềm, hệ điều hành, chương trình ứng dụng).
+>
+> Sơ đồ gồm hai cột chính:
+> - Cột bên trái: "Mô hình OSI" gồm 7 tầng xếp chồng từ trên xuống dưới:
+>   1. Lớp ứng dụng
+>   2. Lớp biểu diễn dữ liệu
+>   3. Lớp kiểm soát nối
+>   4. Lớp vận chuyển
+>   5. Lớp mạng
+>   6. Lớp liên kết dữ liệu
+>   7. Lớp vật lý
+> - Cột bên phải: "Thành phần thực hiện" với các mũi tên chỉ phạm vi tương ứng:
+>   - Mũi tên hai chiều ngoài cùng bên trái (nhãn "Phần cứng") bao trùm từ tầng "Lớp vật lý" đến hết tầng "Lớp mạng".
+>   - Mũi tên hai chiều ở giữa (nhãn "Phần mềm") bao trùm từ tầng "Lớp vận chuyển" đến hết tầng "Lớp ứng dụng".
+>   - Mũi tên hai chiều bên phải (nhãn "Hệ điều hành") bao trùm từ tầng "Lớp liên kết dữ liệu" đến hết tầng "Lớp vận chuyển".
+>   - Mũi tên hai chiều ngoài cùng bên phải (nhãn "Chương trình ứng dụng") bao trùm từ tầng "Lớp kiểm soát nối" đến hết tầng "Lớp ứng dụng".
+>
+> Các mũi tên thể hiện sự phân chia phạm vi chức năng giữa các thành phần thực hiện so với các tầng trong mô hình OSI.
+>
+> *Ngữ cảnh trên trang:* Hình 3.10 minh họa phạm vi chức năng của các thành phần giao diện mạng, so sánh mô hình OSI với các thành phần thực hiện tương ứng trong hệ thống.
 chuyển, Lớp mạng, Lớp liên kết dữ liệu, Lớp vật lý. Cột phải biểu diễn sự phân chia thành Phần mềm (bao gồm Chương trình ứng dụng và Hệ điều hành) và Phần cứng. Các mũi tên hai chiều chỉ ra rằng: Phần
 mềm tương ứng với các lớp từ Lớp ứng dụng đến Lớp vận chuyển; Phần cứng tương ứng với các lớp từ Lớp mạng đến Lớp vật lý. Trong phần mềm, Chương trình ứng dụng ánh xạ tới các lớp trên (Lớp ứng dụng,
 Lớp biểu diễn dữ liệu, Lớp kiểm soát nối), còn Hệ điều hành ánh xạ tới Lớp vận chuyển.
@@ -3589,7 +4171,33 @@ hiệu năng và giá thành. Một số ASIC thậm chí còn được tích h�
 tán các chức năng tự động hóa
 xuống các thiết bị trường được nối mạng không những giảm tải cho máy tính điều khiển cấp trên, mà còn cải thiện tính năng thời gian thực của hệ thống.
 > **[Mô tả hình minh họa — trang PDF 129]**
-> Sơ đồ khối kiến trúc một bảng mạch giao diện bus (Hình 3.11), mô tả luồng tín hiệu từ trên xuống: Bus kết nối qua Giắc cắm, đến Bộ thu phát (Ví dụ RS-485), qua khối Cách ly, rồi vào khối UART nằm
+> **Hình 3.11: Cấu trúc tiêu biểu một bảng mạch giao diện bus**
+>
+> Sơ đồ khối mô tả cấu trúc tiêu biểu của một bảng mạch giao diện bus (bus interface board). Sơ đồ được bao bởi một khung lớn, thể hiện các thành phần bên trong và các kết nối với bên ngoài.
+>
+> **Các khối chức năng chính (từ trên xuống):**
+> - **Giắc cắm** (connector): nằm ở trên cùng, kết nối với **Bus** bên ngoài thông qua một mũi tên hai chiều.
+> - **Bộ thu phát (Ví dụ RS-485)**: kết nối với Giắc cắm qua một đường tín hiệu hai chiều.
+> - **Cách ly** (isolation): kết nối với Bộ thu phát qua một đường tín hiệu hai chiều.
+> - **UART**: kết nối với khối Cách ly qua một đường tín hiệu hai chiều.
+> - **Vi xử lý (Xử lý giao thức)**: kết nối với UART qua một đường tín hiệu hai chiều.
+> - **Giao diện với vi mạch thiết bị hoặc I/O-Driver**: kết nối với Vi xử lý qua một đường tín hiệu hai chiều.
+>
+> **Các khối bộ nhớ và giao diện phụ:**
+> - **EPROM/EEPROM/Flash**: nằm bên trái Vi xử lý, kết nối với Vi xử lý qua một mũi tên hai chiều.
+> - **RAM**: nằm bên dưới EPROM/EEPROM/Flash, kết nối với Vi xử lý qua một mũi tên hai chiều.
+> - **Timer, Watchdog**: nằm bên phải Vi xử lý, kết nối với Vi xử lý qua một đường tín hiệu hai chiều.
+> - **Giao diện sử dụng (Công tắc, jumper, LED)**: nằm bên dưới Timer/Watchdog, kết nối với Vi xử lý qua một đường tín hiệu hai chiều.
+>
+> **Khối nguồn:**
+> - **Nguồn**: nằm ở phía bên phải, cung cấp nguồn cho các khối. Có các đường kết nối từ khối Nguồn đến các khối: Bộ thu phát, Cách ly, UART, Vi xử lý, Timer/Watchdog và Giao diện sử dụng. Bên ngoài khối Nguồn có ghi chú **Ví dụ +24VDC** và **Đất** (ground).
+>
+> **Đường bao và kết nối đặc biệt:**
+> - Một đường nét đứt bao quanh các khối: Vi xử lý, EPROM/EEPROM/Flash, RAM, Giao diện với vi mạch thiết bị hoặc I/O-Driver, UART, Cách ly, Bộ thu phát và Giắc cắm. Đường nét đứt này được chú thích là **Vi mạch chuyên dụng (ASIC)** ở phía trên bên trái.
+> - Ở phía dưới cùng của khung lớn, có một mũi tên hai chiều kết nối với bên ngoài, được chú thích là **Vi mạch thiết bị** (device chip).
+> - Các đường kết nối giữa các khối bên trong được thể hiện bằng các mũi tên hai chiều, cho thấy luồng dữ liệu và tín hiệu qua lại.
+>
+> *Ngữ cảnh trên trang:* Hình 3.11 minh họa cấu trúc tiêu biểu của một bảng mạch giao diện bus, bao gồm các khối chức năng như bộ thu phát, cách ly, UART, vi xử lý và các bộ nhớ, giúp kết nối thiết bị trường với bus mạng.
 trong vi mạch chuyên dụng (ASIC). Từ UART, tín hiệu đi đến Vi xử lý (Xử lý giao thức). Vi xử lý trao đổi hai chiều với khối nhớ EEPROM/EEPROM/Flash và RAM, đồng thời kết nối với khối Giao diện với vi
 mạch thiết bị hoặc I/O-Driver để đi ra Vi mạch thiết bị ở phía dưới. Khối Nguồn (ví dụ +24VDC và Đất) cấp nguồn cho các khối Cách ly, UART, Vi xử lý và Giao diện. Các khối Timer/Watchdog và Giao diện
 sử dụng (Công tắc, jumper, LED) kết nối với Vi xử lý. Đường nét đứt bao quanh các khối UART, Vi xử lý, bộ nhớ và I/O-Driver thể hiện phạm vi vi mạch chuyên dụng (ASIC).
@@ -3638,11 +4246,25 @@ một địa chỉ riêng trong mạng của nó.
 Tùy theo thiết kế của các sản phẩm khác nhau cũng như tùy theo loại mạng cụ thể mà trên các module giao diện có các đèn hiển thị trạng thái, các công tắc đặt địa chỉ, đặt chế độ, các cổng nối cấp
 truyền, v.v... Trên *Hình 3.13* là một vài ví dụ sơ đồ mặt các module giao diện mạng TOSLINE cho ghép nối các PLC họ PROSEC T3 của Toshiba.
 > **[Mô tả hình minh họa — trang PDF 131]**
-> Sơ đồ khối minh họa giao diện bus cho PLC với module truyền thông: phía trên là Bus hệ thống (ví dụ Ethernet) kết nối xuống khối PLC; khối PLC gồm các module xếp cạnh nhau theo thứ tự PS, CPU, IM,
+> **Hình 3.12: Giao diện bus cho PLC với module truyền thông**
+>
+> Sơ đồ khối thể hiện kiến trúc giao diện bus của một PLC. Phía trên cùng là một đường ngang đại diện cho 'Bus hệ thống (VD: Ethernet)'. Đường này kết nối trực tiếp xuống một khối chữ nhật lớn có nhãn 'PLC'. Bên trong khối PLC là một dãy các module được xếp cạnh nhau theo thứ tự từ trái sang phải: PS, CPU, IM, IM, DI, DO, AI, AO. Từ khối PLC, một đường kết nối đi xuống phía dưới, gắn với một đường ngang khác đại diện cho 'Bus trường (VD: Profibus-DP)'. Sơ đồ cho thấy PLC giao tiếp với cả bus hệ thống cấp cao hơn và bus trường cấp thấp hơn thông qua các module giao diện (IM).
+>
+> *Ngữ cảnh trên trang:* Hình 3.12 minh họa cấu trúc kết nối của một PLC với các bus hệ thống và bus trường thông qua các module truyền thông, nằm trong phần giới thiệu về các thành phần hệ thống mạng.
 IM, DI, DO, AI, AO; phía dưới PLC kết nối với Bus trường (ví dụ Profibus-DP).
 Hình 3.12: Giao diện bus cho PLC với module truyền thông
 > **[Mô tả hình minh họa — trang PDF 131]**
-> Hình minh họa mặt trước của ba module giao diện mạng SN 321, SN322, SN323. SN 321 (Cáp đồng trục) có các LED trạng thái STN, ONL, SCAN, STN; công tắc reset; công tắc đặt địa chỉ trạm; cổng nạp;
+> **Hình 3.13: Ví dụ sơ đồ bề mặt các module giao diện mạng**
+>
+> Hình vẽ gồm ba sơ đồ bề mặt của các module giao diện mạng được đặt cạnh nhau từ trái sang phải, tương ứng với các model SN 321, SN322 và SN 323. Mỗi sơ đồ là hình chữ nhật đứng mô tả mặt trước của module.
+>
+> - **SN 321 (Cáp đồng trục):** Bên trái là các đèn LED trạng thái xếp dọc gồm STN, ONL, SCAN, STN. Bên dưới là một nút tròn nhãn RESET. Tiếp theo là hai công tắc gạt nhãn STN và STN, kế đến là một công tắc nhãn LOADER. Phía dưới cùng bên trái là một cổng tròn nhãn COAX, bên cạnh là một khối nhỏ nhãn TERM ON. Các chú thích bên phải chỉ vào các bộ phận tương ứng: 'LEDs trạng thái', 'Công tắc reset', 'Công tắc đặt địa chỉ trạm', 'Cổng nạp', 'Cổng nối cáp truyền (cáp đồng trục)', và 'Công tắc trở đầu cuối, nối đất'.
+>
+> - **SN322 (Cáp quang):** Có cấu trúc tương tự với các đèn LED (STN, ONL, SCAN, STN), nút RESET, công tắc STN, công tắc LOADER. Phía dưới cùng có bốn cổng tròn được bố trí thành hai cặp, nhãn lần lượt là OT1, OR1, OT2, OR2. Chú thích bên phải chỉ vào cụm cổng này ghi là 'Cổng nối cáp truyền (cáp quang)'.
+>
+> - **SN 323 (Cáp đồng trục/cáp quang):** Có các đèn LED (STN, ONL, SCAN, STN), nút RESET, công tắc STN, công tắc LOADER. Phía dưới cùng bên trái là cổng tròn nhãn COAX, bên cạnh là khối TERM ON. Bên dưới là hai cổng tròn nhãn OT1 và OR1. Chú thích bên trái chỉ vào cổng COAX ghi là 'Cổng nối cáp truyền (cáp đồng trục)'.
+>
+> *Ngữ cảnh trên trang:* Hình 3.13 minh họa chi tiết bề mặt (faceplate) của ba loại module giao diện mạng SN 321, SN322 và SN 323, giúp phân biệt các cổng kết nối và đèn báo trạng thái khác nhau.
 cổng nối cấp truyền (cáp đồng trục) và công tắc trở đầu cuối, nối đất. SN322 (Cáp quang) có các LED trạng thái STN, ONL, SCAN, STN; công tắc reset; công tắc đặt địa chỉ trạm; cổng nạp; các cổng nối
 cấp truyền (cáp quang) OT1, OR1, OT2, OR2. SN 323 (Cáp đồng trục/cáp quang) có các LED trạng thái STN, ONL, SCAN, STN; công tắc reset; công tắc đặt địa chỉ trạm; cổng nạp; cổng nối cấp truyền (cáp
 đồng trục) và các cổng quang OT1, OR1.
@@ -3658,7 +4280,11 @@ Bên cạnh phương pháp thực hiện thành phần giao diện mạng của 
 điều khiển khả trình là lợi dụng chính CPU cho việc xử lý truyền thông. Các vi mạch giao diện mạng cũng như phần mềm xử lý giao thức được tích hợp sẵn trong CPU. Phương pháp này thích hợp cho cả các
 PLC có cấu trúc module và cấu trúc gọn nhẹ. Hình 3.14 minh họa việc ghép nối bus trường cho PLC bằng giải pháp sử dụng một loại CPU thích hợp, ví dụ có sẵn một cổng PROFIBUS-DP.
 > **[Mô tả hình minh họa — trang PDF 132]**
-> Sơ đồ khối minh họa việc sử dụng CPU tích hợp giao diện PROFIBUS-DP trong PLC. Khối PLC gồm các thành phần: PS (Power Supply), CPU, DI (Digital Input), DO (Digital Output), AI (Analog Input), AO
+> **Hình 3.14: Sử dụng CPU tích hợp giao diện PROFIBUS-DP**
+>
+> Sơ đồ khối mô tả một PLC có CPU tích hợp giao diện PROFIBUS-DP. Phía trên cùng là nhãn 'PLC' bao quanh một khối chữ nhật lớn được chia thành các ô từ trái sang phải: PS, CPU, DI, DO, AI, AO. Từ ô CPU có một đường kết nối đi xuống, đi qua nhãn 'Cổng DP' và nối vào một thanh ngang có nhãn 'Profibus-DP'. Sơ đồ thể hiện PS (nguồn), CPU, các module vào/ra số DI, DO và vào/ra tương tự AI, AO; giao diện Profibus-DP được tích hợp sẵn trong CPU và kết nối xuống bus Profibus-DP.
+>
+> *Ngữ cảnh trên trang:* Hình 3.14 minh họa việc sử dụng CPU tích hợp giao diện PROFIBUS-DP trong phần 3.2 Giao diện mạng, cho thấy cấu trúc các module của PLC và kết nối xuống bus Profibus-DP.
 (Analog Output). Từ khối CPU có một nhánh đi xuống ghi 'Cổng DP', nối tiếp vào đường bus ngang có nhãn 'Profibus-DP'. Chú thích hình: 'Hình 3.14: Sử dụng CPU tích hợp giao diện PROFIBUS-DP'.
 Hình 3.14: Sử dụng CPU tích hợp giao diện PROFIBUS-DP
 
@@ -3669,7 +4295,11 @@ Hình 3.14: Sử dụng CPU tích hợp giao diện PROFIBUS-DP
 
 Đương nhiên, ta có thể kết hợp với giải pháp sử dụng một module giao diện riêng biệt để xây dựng một hệ thống mạng phân cấp, như ví dụ trên Hình 3.15 minh họa với các sản phẩm của Allen-Bradley.
 > **[Mô tả hình minh họa — trang PDF 132]**
-> Sơ đồ cấu hình mạng PLC hỗn hợp (Hình 3.15) minh họa các sản phẩm Allen-Bradley. Bên trái là 'PLC-5 processor với Ethernet module' kết nối qua đường 'Ethernet' tới 'ControlLogix 1'. ControlLogix 1
+> **Hình 3.15: Ví dụ cấu hình mạng PLC hỗn hợp**
+>
+> Sơ đồ cấu hình mạng PLC hỗn hợp, bố trí từ trái sang phải và từ trên xuống dưới, sử dụng các thiết bị Allen-Bradley. Bên trái là khối 'PLC-5 processor với Ethernet module', kết nối bằng đường 'Ethernet' tới khối 'ControlLogix 1'. Khối ControlLogix 1 có chú thích: 'slot 0: CPU Logix5550; slot 1: Ethernet module 1756-ENET; slot 2: ControlNet module 1756-CNB; slot 3: DH+ module 1756-DHRIO'. Bên phải là khối 'ControlLogix 2' với chú thích: 'slot 0: CPU Logix5550; slot 1: DH+ module 1756-DHRIO; slot 2: ControlNet module 1756-CNB; slot 3: ControlNet module 1756-CNB'. Từ ControlLogix 1 có đường 'DH+' nối tới ControlLogix 2; từ ControlLogix 1 có đường 'ControlNet' đi xuống, và từ ControlLogix 2 cũng có đường 'ControlNet' đi xuống, hai đường này nối vào một khối 'PLC-5 processor tích hợp giao diện ControlNet' ở phía dưới bên phải. Từ khối ControlLogix 2 có đường 'DH+' đi xuống nối vào khối 'PLC-5 processor tích hợp giao diện DH+' ở dưới cùng bên phải. Sơ đồ thể hiện mạng phân cấp với các bus Ethernet, ControlNet và DH+ liên kết các PLC-5 và ControlLogix.
+>
+> *Ngữ cảnh trên trang:* Hình 3.15 minh họa ví dụ cấu hình mạng PLC hỗn hợp với các sản phẩm của Allen-Bradley, trong đoạn văn nói về việc kết hợp module giao diện riêng để xây dựng hệ thống mạng phân cấp.
 có các slot: slot 0: CPU Logix5550; slot 1: Ethernet module 1756-ENET; slot 2: ControlNet module 1756-CNB; slot 3: DH+ module 1756-DHRIO. Từ ControlLogix 1 có các kết nối 'DH+' và 'ControlNet' tới
 'ControlLogix 2' (slot 0: CPU Logix5550; slot 1: DH+ module 1756-DHRIO; slot 2: ControlNet module 1756-CNB; slot 3: ControlNet module 1756-CNB). Từ nhánh ControlNet có kết nối xuống 'PLC-5 processor
 tích hợp giao diện ControlNet'. Từ nhánh DH+ có kết nối xuống 'PLC-5 processor tích hợp giao diện DH+'.
@@ -3711,7 +4341,11 @@ Trên một card giao diện mạng cho PC thường có một bộ vi xử lý 
 ứng dụng) được vi xử lý của card thực hiện, phần còn lại sẽ thuộc trách nhiệm của chương trình ứng dụng, thông qua CPU của máy tính.
 CP 5412 (A2)
 > **[Mô tả hình minh họa — trang PDF 134]**
-> Hình 3.16 là ảnh chụp một card giao diện mạng, có nhãn 'CP 5412 (A2)' ở phía trên. Card này được thiết kế để cắm vào khe mở rộng của máy tính, với các linh kiện điện tử và cổng kết nối được bố trí
+> **Hình 3.16: Card giao diện PROFIBUS CP5412 (Siemens)**
+>
+> Hình ảnh là một bức ảnh chụp linh kiện phần cứng, cụ thể là một card mạch in (PCB) cắm vào khe máy tính. Phía trên cùng bên trái có dòng chữ "CP 5412 (A2)" chỉ model của card. Card được chụp theo góc nghiêng, cho thấy các thành phần điện tử gắn trên bề mặt như chip, tụ điện và các cổng kết nối. Phía dưới cùng của card có một cổng kết nối dạng D-sub nhiều chân. Chú thích bên dưới ảnh ghi "Hình 3.16: Card giao diện PROFIBUS CP5412 (Siemens)", xác nhận đây là card giao diện mạng PROFIBUS dùng cho máy tính cá nhân công nghiệp, đóng vai trò trạm điều khiển trung tâm thay thế PLC.
+>
+> *Ngữ cảnh trên trang:* Hình 3.16 minh họa card giao diện PROFIBUS CP5412 của Siemens, được nhắc đến trong đoạn văn đầu tiên bàn về việc dùng card giao diện để biến máy tính cá nhân công nghiệp thành bộ điều khiển trung tâm thay thế PLC.
 trên bề mặt bo mạch. Chú thích bên dưới ghi: 'Hình 3.16: Card giao diện PROFIBUS CP5412 (Siemens)'.
 Hình 3.16: Card giao diện PROFIBUS CP5412 (Siemens)
 Sử dụng card giao diện, một máy tính cá nhân (công nghiệp) đặt tại trung tâm có thể đồng thời thực hiện nhiệm vụ điều khiển cơ sở thay cho một PLC và đảm nhiệm chức năng hiển thị quá trình, điều
@@ -3731,7 +4365,20 @@ Trong các cấu hình ứng dụng đơn giản, có thể dùng các bộ thí
 Như được minh họa trên Hình 3.17, một bộ thích ứng mạng có vai trò như một trạm trong mạng, thực hiện chuyển đổi tín hiệu từ một cổng nối tiếp hoặc song song của máy tính sang tín hiệu theo chuẩn của
 mạng, đồng thời đảm nhiệm việc xử lý giao thức truyền thông.
 > **[Mô tả hình minh họa — trang PDF 135]**
-> Sơ đồ minh họa kết nối giữa máy tính cá nhân (PC) với bus trường thông qua cổng RS-232. Cụ thể: PC được nối với một thiết bị 'Adapter' qua đường truyền có nhãn 'RS-232'; Adapter này tiếp tục được
+> **Hình 3.17: Ghép nối PC với bus trường qua cổng RS-232**
+>
+> Sơ đồ khối mô tả kết nối giữa một máy tính cá nhân (PC) và bus trường thông qua cổng RS-232 và một bộ thích ứng (Adapter).
+>
+> Các thành phần và kết nối:
+> - Bên trái là hình vẽ một máy tính để bàn, có nhãn "PC" ở bên dưới.
+> - Từ PC có một đường nối sang phải, phía trên đường này có nhãn "RS-232".
+> - Đường nối đi đến một thiết bị hình chữ nhật nằm ngang có nhãn "Adapter" ở bên dưới. Trên thiết bị này có một cổng kết nối (hình chữ nhật nhỏ) ở phía trước.
+> - Từ Adapter, một đường nối tiếp tục đi sang phải và kết nối với một đường ngang dài. Đường ngang này có nhãn "bus trường" ở bên dưới.
+> - Phía trên đường bus trường có hai hình chữ nhật đứng, mỗi hình được chia thành các ô dọc, đại diện cho các thiết bị hoặc trạm khác trên bus. Các thiết bị này được kết nối xuống bus trường bằng các đường thẳng đứng.
+>
+> Sơ đồ cho thấy luồng kết nối: PC -> cáp RS-232 -> Adapter -> bus trường -> các thiết bị khác trên bus.
+>
+> *Ngữ cảnh trên trang:* Hình 3.17 minh họa giải pháp sử dụng bộ thích ứng mạng để ghép nối PC với bus trường thông qua cổng RS-232, như được đề cập trong đoạn văn về ưu nhược điểm của giải pháp này.
 nối xuống đường 'bus trường' (đường nằm ngang). Trên đường bus trường có hai khối hình chữ nhật đứng (đại diện cho các thiết bị/trạm khác trên mạng) được gắn kết nối xuống bus. Chú thích dưới hình:
 'Hình 3.17: Ghép nối PC với bus trường qua cổng RS-232'.
 Hình 3.17: Ghép nối PC với bus trường qua cổng RS-232
@@ -3758,7 +4405,11 @@ Thực ra, một thiết bị vào/ra phân tán chỉ khác với một PLC ở
 theo cấu trúc của thiết bị vào/ra phân tán là dạng module hay dạng gọn mà phần giao diện mạng được thực hiện bằng một module riêng biệt hay không. Hình 3.18 minh họa cách nối mạng PROFIBUS-DP cho một
 thiết bị vào/ra phân tán có cấu trúc module. Về nguyên tắc, phương pháp này không khác so với cách ghép nối các bộ PLC như đã trình bày trên đây.
 > **[Mô tả hình minh họa — trang PDF 136]**
-> Sơ đồ khối minh họa ghép nối vào/ra phân tán qua module giao diện DP: khối 'Distributed I/O' gồm các thành phần PS, Interface Module, DI, DO, AI, AO được kết nối qua 'Cổng DP' xuống bus
+> **Hình 3.18: Ghép nối vào/ra phân tán qua module giao diện DP**
+>
+> Sơ đồ khối mô tả cấu trúc của một thiết bị vào/ra phân tán (Distributed I/O) kết nối với mạng Profibus-DP. Khối trung tâm được chia thành các thành phần nối tiếp nhau từ trái sang phải: PS (bộ nguồn), Interface Module (module giao diện), DI (đầu vào số), DO (đầu ra số), AI (đầu vào tương tự), và AO (đầu ra tương tự). Phía dưới module giao diện có nhãn 'Cổng DP' (cổng DP), kết nối xuống một đường bus ngang được ghi nhãn 'Profibus-DP'. Sơ đồ thể hiện luồng dữ liệu từ các module vào/ra qua module giao diện để kết nối với mạng Profibus-DP.
+>
+> *Ngữ cảnh trên trang:* Hình 3.18 minh họa cách ghép nối vào/ra phân tán thông qua module giao diện DP, được đề cập trong phần 3.2.5 Ghép nối các thiết bị trường.
 'Profibus-DP' (đường ngang phía dưới).
 Hình 3.18: Ghép nối vào/ra phân tán qua module giao diện DP
 
@@ -3774,11 +4425,23 @@ khiển phân tán thực sự.
 Tương tự như đối với PLC hoặc vào/ra phân tán, việc nối mạng các thiết bị trường với nhau và với cấp điều khiển có thể thực hiện theo hai cách tương ứng là sử dụng một module truyền thông riêng biệt
 và sử dụng các thiết bị được tích hợp giao diện mạng. Trên Hình 3.19 và Hình 3.20 là các cấu hình minh họa cho các phương pháp ghép nối trên với ví dụ mạng DeviceNet.
 > **[Mô tả hình minh họa — trang PDF 136]**
-> Sơ đồ minh họa ghép nối thiết bị trường sử dụng DeviceNet module: trên cùng là đường bus 'DeviceNet' với các điểm kết nối; phía dưới, 'Bộ điều khiển số' và 'Bộ khởi động động cơ' lần lượt được nối
+> **Hình 3.19: Ghép nối thiết bị trường sử dụng DeviceNet module**
+>
+> Sơ đồ kết nối mạng DeviceNet hiển thị một đường bus ngang ở trên cùng với nhãn 'DeviceNet'. Có hai điểm kết nối (tap) trên đường bus, mỗi điểm nối xuống một 'DeviceNet module' riêng biệt. Phía dưới bên trái là một 'Bộ điều khiển số' (bộ điều khiển số) được kết nối với một DeviceNet module bằng dây cáp. Phía dưới bên phải là một 'Bộ khởi động động cơ' (bộ khởi động động cơ) được kết nối với một DeviceNet module khác. Các module này đóng vai trò giao diện giữa thiết bị trường và mạng DeviceNet. Sơ đồ cho thấy các thiết bị trường được kết nối với mạng thông qua các module giao diện chuyên dụng.
+>
+> *Ngữ cảnh trên trang:* Hình 3.19 minh họa cấu hình ghép nối các thiết bị trường sử dụng module DeviceNet, là một trong hai phương pháp kết nối mạng được nêu trong phần 3.2.5.
 tới bus thông qua các 'DeviceNet module'.
 Hình 3.19: Ghép nối thiết bị trường sử dụng DeviceNet module
 > **[Mô tả hình minh họa — trang PDF 137]**
-> Sơ đồ kết nối thiết bị trường tích hợp giao diện DeviceNet: một đường bus ngang có nhãn DeviceNet, các nhánh rẽ xuống nối với ba thiết bị. Bên trái là thiết bị Truyền động (dạng hộp điều khiển) nối
+> **Hình 3.20: Ghép nối thiết bị trường tích hợp giao diện DeviceNet**
+>
+> Sơ đồ dạng bus (bus topology) mô tả việc ghép nối các thiết bị trường vào mạng DeviceNet. Một đường bus chính (trunk line) nằm ngang ở trên cùng, được gắn nhãn "DeviceNet". Từ đường bus chính, có ba nhánh rẽ (drop line) hướng xuống dưới để kết nối với ba thiết bị:
+> - Nhánh thứ nhất (bên trái) kết nối với một thiết bị hình hộp chữ nhật có màn hình hiển thị và các nút bấm, được gắn nhãn "Truyền động".
+> - Nhánh thứ hai (ở giữa) kết nối với một thiết bị nhỏ hình trụ, được gắn nhãn "Cảm biến điện-quang".
+> - Nhánh thứ ba (bên phải) kết nối với một thiết bị hình chữ nhật đứng có hai cổng tròn, được gắn nhãn "Thiết bị quan sát".
+> Các nhánh rẽ được kết nối với đường bus chính thông qua các đầu nối chữ T (T-tap). Sơ đồ thể hiện cấu trúc mạng dạng bus với các thiết bị được kết nối song song vào đường trục chính.
+>
+> *Ngữ cảnh trên trang:* Hình 3.20 minh họa cách các thiết bị trường (truyền động, cảm biến, thiết bị quan sát) được ghép nối vào bus DeviceNet thông qua các nhánh rẽ (drop line).
 qua cáp; ở giữa là Cảm biến điện-quang nối qua cáp và đầu nối chữ T; bên phải là Thiết bị quan sát (dạng hộp có hai nút tròn) nối qua cáp. Sơ đồ minh họa việc ghép nối các thiết bị trường lên cùng một
 bus DeviceNet.
 Hình 3.20: Ghép nối thiết bị trường tích hợp giao diện DeviceNet
@@ -3786,7 +4449,11 @@ Hình 3.20: Ghép nối thiết bị trường tích hợp giao diện DeviceNet
 trên các thiết bị trường. Công nghệ vi xử lý tiên tiến ngày nay cho phép thực hiện toàn bộ các chức năng đó trên một bản vi mạch nhỏ gọn như minh họa trên Hình 3.21. Giải pháp này mang lại hàng loạt
 các ưu điểm như tiết kiệm dây dẫn, đầu tư ít hơn cho bộ điều khiển, tăng độ tin cậy của toàn hệ thống, tăng khả năng trao đổi thông tin. Hiện nay, Foundation Fieldbus là công nghệ đi đầu xu hướng này.
 > **[Mô tả hình minh họa — trang PDF 137]**
-> Ảnh chụp sản phẩm so sánh kích thước: hai bo mạch vi xử lý (một bo lớn hơn ở trên, một bo nhỏ hơn ở dưới có nhãn ULTRAMAX) đặt cạnh một đồng xu 1 Euro để thể hiện kích cỡ nhỏ gọn của vi mạch giao
+> **Hình 3.21: Kích cỡ cơ bản vi mạch giao diện nối bus trường so với đồng 1 Euro (hình ảnh chụp sản phẩm của hãng Bürkert)**
+>
+> Đây là một bức ảnh chụp sản phẩm (product photo) cho thấy hai bo mạch (PCB) điện tử được đặt trên một bề mặt có vân. Bo mạch phía trên có kích thước lớn hơn, chứa nhiều linh kiện điện tử bao gồm các chip IC, tụ điện và một cổng kết nối màu đen ở cạnh trái. Bo mạch phía dưới nhỏ hơn, cũng chứa các linh kiện và có một nhãn dán màu trắng với dòng chữ "Bürkert" và một số ký tự không rõ ràng. Ở bên phải của hai bo mạch là một đồng xu 1 Euro được đặt làm vật tham chiếu kích thước. Bức ảnh nhằm mục đích so sánh kích thước thực tế của vi mạch giao diện bus trường với đồng xu, cho thấy vi mạch có kích thước rất nhỏ gọn.
+>
+> *Ngữ cảnh trên trang:* Hình 3.21 minh họa kích thước nhỏ gọn của một vi mạch tích hợp giao diện bus trường, được so sánh với đồng xu 1 Euro để thấy rõ độ nhỏ của nó.
 diện nối bus trường.
 Hình 3.21: Kích cỡ bản vi mạch giao diện nối bus trường so với đồng 1 Euro (hình ảnh chụp sản phẩm của hãng Bürkert)
 
@@ -3802,7 +4469,26 @@ trò liên kết phần cứng giao diện mạng (ví dụ một card PCI) vớ
 kiểm soát giao tiếp giữa các chương trình ứng dụng và phần cứng giao diện mạng. Phần mềm giao diện ứng dụng, còn được gọi là giao diện lập trình, nằm ở lớp trên cùng trước khi tới chương trình ứng
 dụng. Quan hệ giữa các thành phần phần mềm của một hệ thống mạng được minh họa trên Hình 3.22.
 > **[Mô tả hình minh họa — trang PDF 138]**
-> Sơ đồ khối minh họa quan hệ giữa các phần mềm trong hệ thống mạng (Hình 3.22). Phía trên cùng là ba hình elip 'Chương trình ứng dụng' với các mũi tên hai chiều nối xuống khối trung tâm. Khối trung
+> **Hình 3.22: Quan hệ giữa các phần mềm trong hệ thống mạng**
+>
+> Sơ đồ khối thể hiện kiến trúc phân lớp của phần mềm trong một hệ thống mạng, với các thành phần được sắp xếp từ trên xuống dưới và các mũi tên hai chiều biểu diễn luồng giao tiếp.
+>
+> - **Tầng trên cùng**: Ba hình elip, mỗi hình chứa dòng chữ "Chương trình ứng dụng". Các elip này đại diện cho các ứng dụng chạy trên hệ thống.
+> - **Tầng giữa**: Một khối hình chữ nhật lớn, bên trong chia thành các phần:
+>   - Phía trên cùng của khối giữa là hai ô hình chữ nhật nằm ngang, mỗi ô chứa dòng chữ "Phần mềm giao diện ứng dụng".
+>   - Ở giữa khối là dòng chữ "Hệ điều hành".
+>   - Phía dưới cùng của khối giữa là hai ô hình chữ nhật nằm ngang, mỗi ô chứa dòng chữ "Trình điều khiển".
+>   - Hai bên trái và phải của khối giữa là hai hình chữ nhật dọc, mỗi hình chứa dòng chữ "PM giao thức".
+> - **Tầng dưới cùng**: Một khối hình chữ nhật nằm ngang, chia làm hai ô, mỗi ô chứa dòng chữ "Phần cứng GD mạng".
+>
+> **Mối quan hệ và luồng giao tiếp**:
+> - Các "Chương trình ứng dụng" (elip) kết nối với "Phần mềm giao diện ứng dụng" (ô chữ nhật phía trên) thông qua các mũi tên hai chiều.
+> - "Phần mềm giao diện ứng dụng" kết nối với "Hệ điều hành" thông qua các mũi tên hai chiều.
+> - "Hệ điều hành" kết nối với "Trình điều khiển" thông qua các mũi tên hai chiều.
+> - "Trình điều khiển" kết nối với "Phần cứng GD mạng" thông qua các mũi tên hai chiều.
+> - "PM giao thức" (hai hình chữ nhật dọc) nằm ở hai bên và dường như bao quanh các lớp từ "Phần mềm giao diện ứng dụng" đến "Trình điều khiển", thể hiện vai trò thực hiện các chức năng giao thức cho các lớp này.
+>
+> *Ngữ cảnh trên trang:* Hình 3.22 minh họa mối quan hệ giữa các thành phần phần mềm trong một hệ thống mạng được mô tả trong mục 3.3, bao gồm phần mềm giao thức, phần mềm hệ thống (trình điều khiển, hệ điều hành) và phần mềm giao diện ứng dụng.
 tâm gồm các thành phần: 'Phần mềm giao diện ứng dụng' (nằm trên, chia thành hai phần trái/phải), 'Hệ điều hành' ở giữa, 'Trình điều khiển' nằm dưới, và 'Phần cứng GD mạng' ở đáy. Hai bên trái và phải
 của khối là các thanh dọc 'PM giao thức'. Các mũi tên hai chiều lớn nối giữa 'Phần mềm giao diện ứng dụng' và 'Trình điều khiển' xuyên qua 'Hệ điều hành', thể hiện luồng giao tiếp giữa các lớp phần
 mềm.
@@ -3886,7 +4572,17 @@ Như Hình 3.23 minh họa, chức năng của một bộ lập có thể coi nh
 truyền thông, thực hiện cùng một giao thức và môi trường truyền dẫn cũng hoàn toàn giống nhau. Trường hợp một thiết bị có chức năng kết nối hai đoạn mạng có môi trường truyền dẫn khác nhau (ví dụ một
 bên dùng cáp quang, một bên dùng cáp đồng trục), ta dùng khái niệm bộ chuyển đổi hoặc bộ thích ứng.
 > **[Mô tả hình minh họa — trang PDF 142]**
-> Sơ đồ minh họa vị trí của Repeater trong mô hình OSI: hai cột 'CT ứng dụng' (chương trình ứng dụng) giống nhau, mỗi cột gồm các tầng được đánh số từ 1 đến 7 (từ dưới lên). Ở giữa là khối 'Repeater'
+> **Hình 3.23: Repeater trong mô hình OSI**
+>
+> Sơ đồ khối minh họa vị trí và chức năng của bộ lặp (Repeater) trong mô hình OSI, kết nối hai đoạn mạng (segment) lại với nhau. Sơ đồ được bố trí theo chiều ngang, gồm hai cột mô hình OSI ở hai bên và một khối Repeater ở giữa.
+>
+> - **Cột bên trái:** Được ghi nhãn **CT ứng dụng** ở trên cùng. Bên dưới là một chồng các khối hình chữ nhật xếp dọc, đánh số từ 7 (trên cùng) xuống 1 (dưới cùng), tương ứng với 7 lớp của mô hình OSI. Dưới cùng của cột này có một đường kết nối với nhãn **VD: Profibus segment 1**.
+> - **Cột bên phải:** Tương tự cột bên trái, cũng có nhãn **CT ứng dụng** ở trên cùng và chồng khối số từ 7 xuống 1. Dưới cùng có đường kết nối với nhãn **VD: Profibus segment 2**.
+> - **Khối ở giữa:** Nằm ngang hàng với lớp 1 (lớp vật lý) của hai cột. Khối này có nhãn **Repeater** ở phía trên và số **1** ở bên trong. Khối Repeater này kết nối với đường truyền của cả hai segment (Profibus segment 1 và Profibus segment 2).
+>
+> Sơ đồ cho thấy Repeater hoạt động ở lớp 1 (lớp vật lý) của mô hình OSI, thực hiện việc kết nối hai đoạn mạng (segment) riêng biệt (ở đây là hai segment Profibus) để tạo thành một mạng logic duy nhất, trong khi các lớp cao hơn (từ lớp 2 đến lớp 7) vẫn hoạt động độc lập trên từng segment.
+>
+> *Ngữ cảnh trên trang:* Đoạn văn trước hình minh họa chức năng của bộ lặp (repeater) trong mô hình OSI, chỉ ra rằng nó hoạt động ở phần dưới của lớp vật lý và kết nối hai đoạn mạng có cùng giao thức.
 chỉ có tầng 1. Hai nhánh nối từ tầng 1 của mỗi cột xuống Repeater, mỗi nhánh được ghi chú tương ứng 'VD: Profibus segment 1' và 'VD: Profibus segment 2', thể hiện repeater nối hai đoạn mạng ở tầng vật
 lý (tầng 1).
 Hình 3.23: Repeater trong mô hình OSI
@@ -3908,7 +4604,21 @@ nhau, ví dụ giữa Token Ring và Ethernet.
 Hình 3.24 minh họa nguyên tắc làm việc của một cầu nối. Đối chiếu với mô hình OSI thì một cầu nối làm việc trên cơ sở lớp LLC, tức phần trên của lớp 2. Như vậy, nó sẽ phải thực hiện các giao thức
 phía dưới lớp này cho cả hai phần mạng để có thể chuyển đổi các bức điện qua lại. Bản thân một cầu nối không có địa chỉ mạng riêng.
 > **[Mô tả hình minh họa — trang PDF 143]**
-> Sơ đồ minh họa vị trí của Bridge trong mô hình OSI: hai cột 'CT ứng dụng' (chương trình ứng dụng) bên trái và bên phải đều có các tầng từ 7 xuống 1. Ở giữa là 'Bridge' hoạt động ở tầng LLC (phần
+> **Hình 3.24: Bridge trong mô hình OSI**
+>
+> Sơ đồ khối minh họa vị trí và chức năng của một Bridge trong mô hình OSI, kết nối hai mạng con có công nghệ truyền dẫn khác nhau. Sơ đồ được bố trí từ trái sang phải với ba thành phần chính: hai ngăn xếp giao thức (protocol stack) của các trạm đầu cuối và một khối Bridge ở giữa.
+>
+> - **Ngăn xếp bên trái:** Được gắn nhãn "CT ứng dụng" (chương trình ứng dụng) ở trên cùng. Ngăn xếp gồm các lớp được đánh số từ 1 đến 7 theo thứ tự từ dưới lên. Bên dưới lớp 1 có một đường kết nối đi xuống, ghi chú "VD: Token Bus".
+> - **Ngăn xếp bên phải:** Tương tự, được gắn nhãn "CT ứng dụng" ở trên cùng, với các lớp đánh số từ 1 đến 7 từ dưới lên. Bên dưới lớp 1 có một đường kết nối đi xuống, ghi chú "VD: Ethernet".
+> - **Khối Bridge ở giữa:** Nằm giữa hai ngăn xếp, được gắn nhãn "Bridge". Cấu trúc của Bridge gồm:
+>   - Một khối "LLC" (Logical Link Control) nằm ngang, kết nối với lớp 2 của cả hai ngăn xếp.
+>   - Bên dưới LLC là hai khối "MAC" (Media Access Control) đặt cạnh nhau.
+>   - Bên dưới mỗi khối MAC là một khối được đánh số "1" (đại diện cho lớp vật lý).
+>   - Các đường kết nối từ hai khối MAC/1 này đi xuống và nối với các đường truyền dẫn tương ứng của hai mạng con (Token Bus bên trái và Ethernet bên phải).
+>
+> Sơ đồ cho thấy Bridge hoạt động ở lớp LLC (phần trên của lớp 2 trong mô hình OSI), trong khi các giao thức lớp MAC và lớp 1 được thực hiện riêng biệt cho từng phía mạng con để tương thích với môi trường truyền dẫn khác nhau (Token Bus và Ethernet).
+>
+> *Ngữ cảnh trên trang:* Hình 3.24 minh họa nguyên tắc làm việc của một cầu nối (bridge) trong mô hình OSI, cho thấy cầu nối hoạt động ở lớp LLC (phần trên của lớp 2) và phải thực hiện các giao thức phía dưới lớp này cho cả hai phần mạng để chuyển đổi các bức điện qua lại.
 trên của lớp 2), với hai nhánh MAC/1 kết nối xuống hai mạng con: nhánh trái nối với 'VD: Token Bus', nhánh phải nối với 'VD: Ethernet'. Sơ đồ cho thấy Bridge tiếp nhận giao thức phía dưới lớp LLC từ
 cả hai phía để chuyển tiếp các gói tin qua lại.
 Hình 3.24: Bridge trong mô hình OSI
@@ -3926,7 +4636,17 @@ Như vậy, nếu một router ghép nối n mạng thì bản thân nó có n �
 Hình 3.25 mô tả nguyên tắc làm việc của router trong mô hình OSI. Đối với bus trường, lớp 3 hầu như không có ý nghĩa, vì vậy router chỉ có vai trò quan trọng trong các hệ thống mạng cao cấp hơn như
 mạng cục bộ (LAN) hoặc mạng diện rộng (WAN).
 > **[Mô tả hình minh họa — trang PDF 144]**
-> Sơ đồ minh họa nguyên lý hoạt động của Router trong mô hình OSI (Hình 3.25): Hai cột mô hình OSI 7 tầng ở hai bên đại diện cho hai mạng riêng biệt, mỗi cột có các tầng từ 1 đến 7. Ở giữa là khối
+> **Hình 3.25: Router trong mô hình OSI**
+>
+> Sơ đồ khối mô tả vị trí và chức năng của Router trong mô hình OSI, bao gồm ba thành phần chính được bố trí từ trái sang phải: hai trạm cuối (CT ứng dụng) và một Router ở giữa.
+>
+> - **Bên trái:** Một cột hình chữ nhật được chia thành 7 ô, đánh số từ 1 đến 7 từ dưới lên trên, đại diện cho 7 tầng của mô hình OSI. Phía trên cột có nhãn "CT ứng dụng". Dưới cùng của cột này kết nối với một đường ngang có nhãn "VD: Token Ring".
+> - **Ở giữa:** Một khối hình chữ nhật có nhãn "Router" ở phía trên. Khối này được chia thành ba phần: một ô lớn ở trên cùng ghi số "3", và hai ô nhỏ hơn ở dưới cùng, mỗi ô ghi số "2" và "1" xếp chồng lên nhau. Hai ô nhỏ này tương ứng với hai kết nối mạng khác nhau. Ô bên trái kết nối với đường "VD: Token Ring" từ trạm bên trái. Ô bên phải kết nối với một đường ngang có nhãn "VD: X.25".
+> - **Bên phải:** Một cột hình chữ nhật tương tự như bên trái, cũng được chia thành 7 ô đánh số từ 1 đến 7 từ dưới lên, với nhãn "CT ứng dụng" ở trên cùng. Dưới cùng của cột này kết nối với đường "VD: X.25" từ Router.
+>
+> Sơ đồ cho thấy Router hoạt động ở tầng 3 (Network Layer) của mô hình OSI, trong khi các tầng 1 và 2 được sử dụng riêng cho từng kết nối mạng vật lý (ví dụ: Token Ring ở bên trái và X.25 ở bên phải). Các trạm cuối có đầy đủ 7 tầng, nhưng dữ liệu từ tầng 3 trở lên được router xử lý để chuyển tiếp giữa hai mạng khác nhau.
+>
+> *Ngữ cảnh trên trang:* Đoạn văn bản ngay trước hình giải thích rằng Hình 3.25 mô tả nguyên tắc làm việc của router trong mô hình OSI, trong đó router chỉ có vai trò quan trọng trong các hệ thống mạng cao cấp hơn như LAN hoặc WAN.
 Router, chỉ xử lý ở tầng 3 (Network layer), với các kết nối tầng 1 và 2 ở hai phía. Mạng bên trái kết nối với Router qua giao diện ví dụ 'Token Ring', mạng bên phải kết nối qua giao diện ví dụ 'X.25'.
 Các mũi tên/đường nối thể hiện luồng dữ liệu từ tầng ứng dụng (7) qua các tầng xuống tầng 1, qua Router (tầng 3), rồi tiếp tục đến mạng đích.
 Hình 3.25: Router trong mô hình OSI
@@ -3948,7 +4668,22 @@ gateway.
 Hình 3.26 minh họa nguyên tắc làm việc của một gateway. Chính vì nguyên tắc hoạt động trên lớp ứng dụng, nên gateway cho phép liên kết các hệ thống theo mô hình kiến trúc bảy lớp OSI và cả các hệ
 thống không theo mô hình này.
 > **[Mô tả hình minh họa — trang PDF 145]**
-> Sơ đồ minh họa nguyên tắc hoạt động của Gateway trong mô hình OSI (Hình 3.26), gồm ba khối chính từ trái sang phải: CT ứng dụng (trạm cuối thứ nhất), Gateway (ở giữa) và CT ứng dụng (trạm cuối thứ
+> **Hình 3.26: Gateway trong mô hình OSI**
+>
+> Sơ đồ khối minh họa nguyên tắc hoạt động của gateway trong mô hình OSI, gồm ba thành phần chính được bố trí từ trái sang phải: "CT ứng dụng" (chương trình ứng dụng), "Gateway", và "CT ứng dụng" thứ hai. Mỗi thành phần được biểu diễn bằng một chồng gồm 7 hình chữ nhật xếp chồng lên nhau, đánh số từ 1 ở dưới cùng đến 7 ở trên cùng, tương ứng với 7 lớp của mô hình OSI. 
+>
+> - Khối "CT ứng dụng" bên trái: các lớp từ 1 đến 7 xếp thẳng hàng, không có sự phân tách. 
+> - Khối "Gateway" ở giữa: được chia làm hai cột dọc song song, mỗi cột đều có đủ 7 lớp từ 1 đến 7. Hai cột này được nối với nhau ở lớp 7 (lớp ứng dụng) bằng một đường ngang, trong khi các lớp từ 1 đến 6 ở hai cột không có kết nối trực tiếp với nhau. 
+> - Khối "CT ứng dụng" bên phải: tương tự khối bên trái, các lớp từ 1 đến 7 xếp thẳng hàng. 
+>
+> Về kết nối: 
+> - Phía dưới khối "CT ứng dụng" bên trái có một đường mũi tên chỉ vào lớp 1, kèm nhãn "VD: Profibus". 
+> - Phía dưới khối "CT ứng dụng" bên phải có một đường mũi tên chỉ vào lớp 1, kèm nhãn "VD: Interbus-S". 
+> - Khối "Gateway" không có nhãn giao thức riêng bên dưới. 
+>
+> Sơ đồ cho thấy gateway thực hiện chuyển đổi giao thức ở lớp 7 (lớp ứng dụng), cho phép kết nối hai hệ thống mạng sử dụng các giao thức khác nhau (ví dụ Profibus và Interbus-S) mà không cần thay đổi các lớp từ 1 đến 6.
+>
+> *Ngữ cảnh trên trang:* Hình 3.26 minh họa nguyên tắc làm việc của một gateway trong mục 3.4.4 Gateway, cho thấy gateway hoạt động ở lớp ứng dụng để liên kết các hệ thống mạng khác nhau.
 hai). Mỗi khối CT ứng dụng được biểu diễn bằng một chồng 7 tầng xếp dọc, đánh số từ 1 (dưới cùng) đến 7 (trên cùng), tương ứng 7 lớp của mô hình OSI. Khối Gateway ở giữa gồm hai chồng giao thức song
 song, mỗi chồng cũng có 7 tầng đánh số 1–7; hai chồng này được nối liền ở tầng 7 (tầng ứng dụng) bằng một đường ngang, thể hiện việc chuyển đổi giao thức ở cấp cao. Phía dưới, trạm cuối bên trái kết
 nối xuống Gateway qua đường truyền có nhãn “VD: Profibus”, còn Gateway kết nối sang trạm cuối bên phải qua đường truyền có nhãn “VD: Interbus-S”. Sơ đồ cho thấy Gateway liên kết hai hệ thống mạng khác
@@ -3974,7 +4709,11 @@ link module, OLM) là một vài ví dụ tiêu biểu. Đối với cấu trúc
 PROFIBUS, trên đó có công tắc chuyển chế độ trở đầu cuối (ON = chặn, OFF = không chặn).
 Hình 3.27: Một bộ nối PROFIBUS (Sub-D)
 > **[Mô tả hình minh họa — trang PDF 146]**
-> Hình 3.27 là ảnh chụp một bộ nối PROFIBUS (Sub-D) dạng khối hộp kim loại, có đầu nối Sub-D ở mặt trước và nắp che phía trên; đây là minh họa cho linh kiện kết nối cáp truyền với giao diện mạng, kèm
+> **Hình 3.27: Một bộ nối PROFIBUS (Sub-D)**
+>
+> Hình ảnh chụp một bộ nối (connector) PROFIBUS kiểu Sub-D, là một thiết bị phần cứng dùng để kết nối cáp truyền thông với giao diện mạng của thiết bị. Vật thể có dạng hình hộp chữ nhật, vỏ ngoài màu xám bạc với các chi tiết kim loại. Phía đầu nối có một giắc cắm Sub-D 9 chân (DB9) màu đen, xung quanh là lớp vỏ kim loại bảo vệ. Trên thân bộ nối có một công tắc gạt nhỏ với hai trạng thái ON và OFF, dùng để bật/tắt chức năng trở đầu cuối (termination resistor) tích hợp. Phía trên đỉnh hộp có một cổng hoặc nắp đậy hình tròn, có thể là nơi luồn cáp hoặc kết nối cáp. Bộ nối này thường được sử dụng trong cấu trúc mạng đường thẳng kiểu daisy-chain để kết nối các thiết bị trong mạng PROFIBUS.
+>
+> *Ngữ cảnh trên trang:* Hình ảnh minh họa cho đoạn văn trong mục 3.5 Các linh kiện mạng khác, mô tả bộ nối (connector) là linh kiện liên kết giữa cáp truyền với phần cứng giao diện mạng, cụ thể là một phích cắm PROFIBUS có công tắc chuyển chế độ trở đầu cuối.
 công tắc chuyển chế độ trở đầu cuối ON/OFF.
 ⁶ Phải nối một cách chính xác hơn là khả năng liên kết giữa các thiết bị hỗ trợ hai hệ thống mạng khác nhau.
 Thông thường, các bộ nối chỉ có chức năng thích ứng giao diện cơ học. Đối với một mạng cáp quang, các bộ nối thường phức tạp hơn rất nhiều. Bên cạnh việc thực hiện việc chuyển đổi qua lại giữa các
@@ -3991,7 +4730,11 @@ bộ chia chỉ có chức năng đơn thuần là phân chia và chuyển tiế
 trạm 2 gửi cho một trạm bất kỳ cũng sẽ được chuyển tới tất cả các trạm khác. Vì vậy, tuy cấu trúc về mặt vật lý ở đây là hình sao, nhưng cấu trúc về mặt logic lại là dạng bus.
 Lưu ý rằng trong một số mạng đơn giản, ví dụ DeviceNet hoặc AS-Interface, một module vào/ra cũng có thể kết hợp đóng vai trò một bộ chia.
 > **[Mô tả hình minh họa — trang PDF 147]**
-> Hình 3.28 gồm hai sơ đồ minh họa nguyên lý hoạt động của HUB và SWITCH. Sơ đồ bên trái: các trạm 1, 2, 3, 4, 5, 6 kết nối hình sao vào thiết bị trung tâm 'HUB'; mũi tên từ trạm 2 đi vào HUB, sau đó
+> **Hình 3.28: Nguyên tắc làm việc của bộ chia và bộ chuyển mạch**
+>
+> Hình 3.28 là sơ đồ minh họa nguyên tắc hoạt động của bộ chia (hub) và bộ chuyển mạch (switch) trong mạng, gồm hai phần nằm cạnh nhau theo chiều ngang. Phần bên trái mô tả bộ chia (HUB): một hình chữ nhật ở giữa chứa nhãn 'HUB', được bao quanh bởi sáu hình chữ nhật nhỏ đánh số từ 1 đến 6 (1, 2, 3 ở hàng trên; 4, 5, 6 ở hàng dưới). Các đường nối giữa HUB và các nút được vẽ bằng mũi tên hai chiều, thể hiện thông tin từ một trạm được chuyển tiếp đến tất cả các trạm còn lại. Phần bên phải mô tả bộ chuyển mạch (SWITCH): một hình chữ nhật ở giữa chứa nhãn 'SWITCH', cũng được bao quanh bởi sáu hình chữ nhật nhỏ đánh số từ 1 đến 6 với bố cục tương tự. Tuy nhiên, các đường nối giữa SWITCH và các nút được vẽ bằng mũi tên một chiều, chỉ rõ thông tin từ một trạm chỉ được chuyển đến cổng tương ứng với trạm đích (ví dụ: từ trạm 2 đến trạm 4). Sơ đồ không có chú thích bổ sung, không có đơn vị đo lường hay ký hiệu kỹ thuật phức tạp, chỉ sử dụng các nhãn số và tên thiết bị.
+>
+> *Ngữ cảnh trên trang:* Hình 3.28 minh họa nguyên tắc hoạt động của bộ chia (hub) và bộ chuyển mạch (switch) được trình bày trong mục 'Bộ chia (hub)' và 'Bộ chuyển mạch (switch)' trên trang này.
 tỏa ra các trạm 1, 3, 4, 5, 6, thể hiện HUB phát quảng bá tín hiệu tới tất cả các cổng còn lại. Sơ đồ bên phải: các trạm 1, 2, 3, 4, 5, 6 kết nối hình sao vào thiết bị trung tâm 'SWITCH'; mũi tên từ
 trạm 2 đi vào SWITCH và chỉ có một mũi tên đi ra trạm 4, thể hiện SWITCH chuyển tiếp dữ liệu đến đúng cổng đích. Chú thích dưới hình: 'Hình 3.28: Nguyên tắc làm việc của bộ chia và bộ chuyển mạch'.
 *Hình 3.28*: Nguyên tắc làm việc của bộ chia và bộ chuyển mạch
@@ -4200,7 +4943,11 @@ khiển và máy tính giám sát đẳng quyền, trong khi Master/Slave thích
 hợp (Hình 4.2), nhiều trạm tích cực có thể tham gia giữ Token. Một trạm tích cực nhận được Token sẽ đóng vai trò là chủ đề kiểm soát việc giao tiếp với các trạm tờ nó quản lý, hoặc có thể tự do giao
 tiếp với các trạm tích cực khác trong mạng.
 > **[Mô tả hình minh họa — trang PDF 154]**
-> Sơ đồ minh họa cấu hình Multi-Master trong mạng PROFIBUS (Hình 4.2). Phía trên là vòng token logic giữa các thiết bị Master, với các trạm tích cực (Master) gồm hai PLC và một PC, được nối với nhau
+> **Hình 4.2: Cấu hình Multi-Master trong PROFIBUS**
+>
+> Sơ đồ khối mô tả cấu hình Multi-Master trong mạng PROFIBUS, kết hợp cơ chế Token-Passing ở tầng trên và Master/Slave ở tầng dưới. Phía trên cùng là một vòng mũi tên khép kín, một chiều, bao quanh ba thiết bị Master, có nhãn 'Vòng token logic giữa các thiết bị Master'. Ba thiết bị Master được vẽ bằng hình ảnh minh họa và dán nhãn lần lượt từ trái sang phải là 'PLC', 'PC', 'PLC'; bên dưới chúng là mũi tên hai chiều có nhãn 'Các trạm tích cực, Master'. Ba Master này kết nối xuống một đường bus ngang có nhãn 'PROFIBUS' ở giữa, với các mũi tên hai chiều chỉ luồng giao tiếp. Phía dưới đường bus là bảy thiết bị trường (trạm tớ) được vẽ bằng các biểu tượng hình vuông bo góc: từ trái sang phải gồm cảm biến/van, cảm biến/van, động cơ (ký hiệu 'M' trong vòng tròn), thiết bị đóng cắt, cảm biến/van, động cơ (ký hiệu 'M' trong vòng tròn) và một thiết bị đo/van. Mỗi thiết bị trường nối lên đường bus PROFIBUS bằng một đường mũi tên hai chiều. Bên dưới dãy thiết bị trường là mũi tên hai chiều có nhãn 'Các trạm thụ động, Slave'. Sơ đồ thể hiện luồng token logic chỉ luân chuyển giữa các Master (trạm tích cực), trong khi các Slave (trạm thụ động) chỉ giao tiếp với Master khi được yêu cầu.
+>
+> *Ngữ cảnh trên trang:* Hình 4.2 minh họa đoạn văn trong mục 4.1.3 'Truy nhập bus' bàn về việc kết hợp hai phương pháp Token-Passing và Master/Slave, trong đó nhiều trạm tích cực (Master) tham gia giữ Token để kiểm soát giao tiếp với các trạm tớ (Slave).
 bằng các mũi tên hai chiều tạo thành vòng khép kín. Phía dưới là đường bus PROFIBUS nằm ngang, kết nối các Master xuống các trạm thụ động (Slave) gồm các thiết bị như động cơ (ký hiệu M), van, cảm
 biến và thiết bị đo lường. Các mũi tên từ bus chỉ xuống từng Slave thể hiện luồng giao tiếp từ Master đến Slave.
 Hình 4.2: Cấu hình Multi-Master trong PROFIBUS
@@ -4240,15 +4987,23 @@ thời gian xử lý giao thức tăng lên và hiệu suất truyền thông gi
 Gửi dữ liệu không xác nhận (SDN)
 (broadcast)
 > **[Mô tả hình minh họa — trang PDF 156]**
-> Sơ đồ minh họa ba kiểu dịch vụ không tuần hoàn (Truyền thông báo) của PROFIBUS: Gửi dữ liệu không xác nhận (SDN) với một mũi tên 'Dữ liệu' từ trái sang phải (broadcast); Gửi dữ liệu với xác nhận
+> Sơ đồ khối minh họa dịch vụ không tuần hoàn (Truyền thông báo) với tiêu đề 'Gửi dữ liệu không xác nhận (SDN) (broadcast)'. Bên dưới là một mũi tên lớn chỉ sang phải chứa chữ 'Dữ liệu'. Tiếp theo là tiêu đề 'Gửi dữ liệu với xác nhận (SDA)' với hai mũi tên: một mũi tên chỉ sang phải chứa 'Dữ liệu' và một mũi tên chỉ sang trái chứa 'Xác nhận', được nối với nhau bằng một đường nét đứt tạo thành vòng lặp. Cuối cùng là tiêu đề 'Gửi và yêu cầu dữ liệu (SRD)' với hai mũi tên: một mũi tên chỉ sang phải chứa 'Dữ liệu' và một mũi tên chỉ sang trái chứa 'Dữ liệu', cũng được nối bằng đường nét đứt.
+>
+> *Ngữ cảnh trên trang:* Minh họa cho đoạn văn bản thảo luận về tính chất không tuần hoàn của hai dịch vụ truyền thông báo và ảnh hưởng của nó đến hiệu suất truyền thông.
 (SDA) gồm mũi tên 'Dữ liệu' đi sang phải và mũi tên 'Xác nhận' đi ngược lại sang trái; Gửi và yêu cầu dữ liệu (SRD) gồm mũi tên 'Dữ liệu' sang phải và mũi tên 'Dữ liệu' ngược lại sang trái.
 Gửi dữ liệu với xác nhận (SDA)
 > **[Mô tả hình minh họa — trang PDF 156]**
-> Sơ đồ minh họa dịch vụ tuần hoàn Gửi và yêu cầu dữ liệu tuần hoàn (CSRD): một chuỗi các khối 'Dữ liệu' trao đổi qua lại (mũi tên hai chiều) giữa bên gửi/yêu cầu và các trạm n, trạm n+1, trạm n+2
+> Sơ đồ khối minh họa dịch vụ tuần hoàn với tiêu đề 'Gửi và yêu cầu dữ liệu tuần hoàn (CSRD)'. Sơ đồ gồm ba cột tương ứng với các trạm: 'Trạm n', 'Trạm n+1', và 'Trạm n+2'. Tại mỗi trạm, có các cặp mũi tên thể hiện luồng dữ liệu hai chiều: mũi tên chỉ sang phải chứa 'Dữ liệu' và mũi tên chỉ sang trái chứa 'Dữ liệu'. Các mũi tên này được nối với nhau bằng các đường nét đứt, tạo thành các vòng lặp trao đổi dữ liệu luân phiên giữa các trạm theo thứ tự từ trên xuống dưới.
+>
+> *Ngữ cảnh trên trang:* Minh họa cho khái niệm dịch vụ tuần hoàn (CSRD) được mô tả trong đoạn văn bản bên dưới hình, giải thích cơ chế polling và trao đổi dữ liệu theo chu kỳ.
 theo chu kỳ lặp.
 Gửi và yêu cầu dữ liệu (SRD)
 > **[Mô tả hình minh họa — trang PDF 156]**
-> Hình 4.3: Các dịch vụ truyền dữ liệu PROFIBUS (chú thích hình minh họa cho hai sơ đồ trên).
+> **Hình 4.3: Các dịch vụ truyền dữ liệu PROFIBUS**
+>
+> Hình 4.3 là một sơ đồ tổng hợp gồm hai phần chính đặt cạnh nhau, minh họa 'Các dịch vụ truyền dữ liệu PROFIBUS'. Phần bên trái có tiêu đề 'Dịch vụ không tuần hoàn (Truyền thông báo)', bao gồm ba dịch vụ con: 'Gửi dữ liệu không xác nhận (SDN) (broadcast)' với một mũi tên 'Dữ liệu' chỉ sang phải; 'Gửi dữ liệu với xác nhận (SDA)' với mũi tên 'Dữ liệu' chỉ sang phải và mũi tên 'Xác nhận' chỉ sang trái; và 'Gửi và yêu cầu dữ liệu (SRD)' với mũi tên 'Dữ liệu' chỉ sang phải và mũi tên 'Dữ liệu' chỉ sang trái. Phần bên phải có tiêu đề 'Dịch vụ tuần hoàn', mô tả 'Gửi và yêu cầu dữ liệu tuần hoàn (CSRD)' với các cặp mũi tên 'Dữ liệu' trao đổi qua lại giữa các trạm 'Trạm n', 'Trạm n+1', và 'Trạm n+2' theo một chu kỳ lặp lại.
+>
+> *Ngữ cảnh trên trang:* Hình 4.3 tóm tắt và so sánh trực quan các dịch vụ truyền dữ liệu PROFIBUS (không tuần hoàn và tuần hoàn) được trình bày trong phần nội dung.
 
 ---
 
@@ -4258,7 +5013,9 @@ Gửi và yêu cầu dữ liệu (SRD)
 **Dịch vụ tuần hoàn**
 Gửi và yêu cầu dữ liệu tuần hoàn (CSRD)
 > **[Mô tả hình minh họa — trang PDF 156]**
-> Đoạn văn bản mô tả dịch vụ trao đổi dữ liệu tuần hoàn duy nhất (CSRD) dùng cho cấp chấp hành, so sánh với SRD và giải thích cơ chế polling của trạm chủ đối với các trạm tớ.
+> Sơ đồ khối mô tả chi tiết cơ chế hoạt động của dịch vụ trao đổi dữ liệu tuần hoàn duy nhất (CSRD). Sơ đồ thể hiện một trạm chủ (không được vẽ rõ) thực hiện việc hỏi tuần tự các trạm tớ. Các trạm tớ được liệt kê theo thứ tự từ trên xuống dưới là 'Trạm n', 'Trạm n+1', và 'Trạm n+2'. Tại mỗi trạm, có một cặp mũi tên thể hiện yêu cầu và phản hồi dữ liệu: mũi tên chỉ sang phải chứa 'Dữ liệu' (yêu cầu từ trạm chủ) và mũi tên chỉ sang trái chứa 'Dữ liệu' (phản hồi từ trạm tớ). Các đường nét đứt nối các mũi tên này lại với nhau, tạo thành một chu trình trao đổi dữ liệu khép kín và lặp đi lặp lại theo chu kỳ đặt trước, minh họa phương pháp polling.
+>
+> *Ngữ cảnh trên trang:* Minh họa cho đoạn văn bản giải thích chi tiết về dịch vụ trao đổi dữ liệu tuần hoàn duy nhất (CSRD) và cơ chế polling, so sánh với SRD.
 Hình 4.3: Các dịch vụ truyền dữ liệu PROFIBUS
 Dịch vụ trao đổi dữ liệu tuần hoàn duy nhất (CSRD) được qui định với mục đích hỗ trợ việc trao đổi dữ liệu quá trình ở cấp chấp hành, giữa các module vào/ra phân tán, các thiết bị cảm biến và cơ cấu
 chấp hành với máy tính điều khiển. Dịch vụ này khác với SRD ở chỗ là chỉ cần một lần yêu cầu duy nhất từ một lớp trên xuống, sau đó các đối tác logic thuộc lớp 2 tự động thực hiện tuần hoàn theo chu
@@ -4329,7 +5086,19 @@ PROFIBUS-FMS và -DP sử dụng phương thức truyền không đồng bộ, v
 lớp vật lý được xây dựng thành một ký tự UART dài 11 bit, trong đó một bit khởi đầu (Start bit), một bit chẵn lẻ (parity chẵn) và một bit kết thúc (Stop bit).
 Dây bit truyền đi 1 2 3 4 5 6 7 8 9 10 11
 > **[Mô tả hình minh họa — trang PDF 158]**
-> Sơ đồ minh họa cấu trúc ký tự khung UART 11 bit dùng trong PROFIBUS, bao gồm: bit Start (ST) ở mức 0, tiếp theo là 8 bit dữ liệu từ b1 đến b8 (với b1 là LSB ứng với 2^0 và b8 là MSB ứng với 2^7),
+> **Hình 4.4: Ký tự khung UART sử dụng trong PROFIBUS**
+>
+> Hình 4.4 là sơ đồ cấu trúc bit của một ký tự khung UART (UART character) được sử dụng trong giao thức PROFIBUS. Sơ đồ mô tả một chuỗi 11 bit được truyền tuần tự từ trái sang phải, tương ứng với dãy bit truyền đi từ 1 đến 11.
+>
+> Cấu trúc chi tiết của ký tự UART 11 bit như sau:
+> - Bit 1: Start bit (ST), có giá trị 0.
+> - Bit 2 đến bit 9: 8 bit dữ liệu, được đánh dấu lần lượt là b1, b2, b3, b4, b5, b6, b7, b8. Trong đó, b1 là LSB (Least Significant Bit) tương ứng với trọng số 2^0, và b8 là MSB (Most Significant Bit) tương ứng với trọng số 2^7.
+> - Bit 10: Parity bit (P), được chú thích là Parity bit (chẵn), dùng để kiểm tra lỗi chẵn lẻ.
+> - Bit 11: Stop bit (SP), có giá trị 1.
+>
+> Các chú thích trên hình chỉ rõ vị trí của Start bit (ST) ở đầu khung, Parity bit (chẵn) ở vị trí thứ 10 và Stop bit (SP) ở cuối khung. Sơ đồ cũng thể hiện rõ trọng số của các bit dữ liệu với LSB ở vị trí b1 và MSB ở vị trí b8.
+>
+> *Ngữ cảnh trên trang:* Đoạn văn bản phía trên mô tả việc mỗi byte ở lớp 2 khi chuyển xuống lớp vật lý được xây dựng thành một ký tự UART dài 11 bit, và Hình 4.4 minh họa cấu trúc 11 bit này.
 một bit Parity chẵn (P) và cuối cùng là bit Stop (SP) ở mức 1. Sơ đồ có các nhãn đánh số thứ tự dãy bit truyền đi từ 1 đến 11 tương ứng với các thành phần trên.
 Hình 4.4: Ký tự khung UART sử dụng trong PROFIBUS
 
@@ -4366,7 +5135,21 @@ khiển và điều khiển giám sát, dữ liệu được trao đổi chủ y
 Đối chiếu với mô hình OSI, lớp ứng dụng của PROFIBUS-FMS bao gồm hai lớp con là FMS và LLI (Lower Layer Interface). Bởi các lớp từ 3 đến 6 không xuất hiện ở đây, lớp LLI có vai trò thích ứng, chuyển
 dịch các dịch vụ giữa lớp FMS và lớp FDL (lớp 2). Giao diện giữa FMS với các quá trình ứng dụng được thực hiện bởi lớp ALI (Application Layer Interface).
 > **[Mô tả hình minh họa — trang PDF 159]**
-> Sơ đồ khối kiến trúc FMS trong mô hình OSI (Hình 4.5) mô tả sự ánh xạ của giao thức PROFIBUS-FMS vào mô hình OSI. Sơ đồ gồm các thành phần từ trên xuống: 'Quá trình ứng dụng' (hình elip) tương tác
+> **Hình 4.5: Kiến trúc FMS trong mô hình OSI**
+>
+> Sơ đồ khối thể hiện kiến trúc phân lớp của PROFIBUS-FMS đối chiếu với mô hình OSI, bố cục từ trên xuống dưới theo luồng dữ liệu hai chiều.
+>
+> - Trên cùng là hình ellipse chứa nhãn "Quá trình ứng dụng".
+> - Bên dưới là khối chữ nhật "ALI" (Application Layer Interface) với hai mũi tên: mũi tên đi xuống ghi "Thích ứng dịch vụ với FMS" và mũi tên đi lên ghi "Thích ứng các dịch vụ với ứng dụng".
+> - Tiếp theo là nhóm khối thuộc "Lớp 7", gồm hai khối xếp chồng:
+>   + Khối "FMS": mũi tên xuống ghi "Tạo các khối DL giao thức (PDU)", mũi tên lên ghi "Diễn giải các PDU".
+>   + Khối "LLI": mũi tên xuống ghi "Chuyển dịch sang các dịch vụ FDL", mũi tên lên ghi "Chuyển dịch sang các dịch vụ FMS".
+> - Dưới cùng là khối "Lớp 1 / 2" chứa dòng chữ "Lớp vật lý và lớp liên kết dữ liệu", với mũi tên đi xuống từ LLI vào khối và mũi tên đi lên từ khối lên LLI.
+> - Ở phía bên phải, một khung dọc bao trùm các khối FMS và LLI ghi nhãn "Quản trị mạng (FMA)".
+>
+> Các mũi tên nét đứt thể hiện luồng trao đổi thông tin hai chiều giữa các lớp: dữ liệu từ quá trình ứng dụng đi xuống qua ALI, FMS (đóng gói thành PDU), LLI (ánh xạ sang dịch vụ FDL) xuống lớp 1/2; chiều ngược lại đi lên qua LLI, FMS (diễn giải PDU), ALI tới quá trình ứng dụng.
+>
+> *Ngữ cảnh trên trang:* Hình 4.5 minh họa đoạn văn mô tả kiến trúc phân lớp của PROFIBUS-FMS đối chiếu với mô hình OSI, trong đó lớp ứng dụng gồm hai lớp con FMS và LLI, giao diện với quá trình ứng dụng qua ALI.
 hai chiều với khối 'ALI' (Application Layer Interface) - nơi thực hiện 'Thích ứng dịch vụ với FMS' và 'Thích ứng các dịch vụ với ứng dụng'. Khối ALI kết nối xuống 'Lớp 7' gồm hai lớp con: 'FMS' (thực
 hiện 'Tạo các khối DL giao thức (PDU)' và 'Diễn giải các PDU') và 'LLI' (Lower Layer Interface - thực hiện 'Chuyển dịch sang các dịch vụ FDL' và 'Chuyển dịch sang các dịch vụ FMS'). Các mũi tên hai
 chiều thể hiện luồng dữ liệu qua lại giữa các tầng. Lớp 7 được đánh dấu thuộc phạm vi 'Quản lý mạng (FMA)'. Cuối cùng, khối 'Lớp 1/2' ở dưới cùng đại diện cho 'Lớp vật lý và lớp liên kết dữ liệu', kết
@@ -4466,7 +5249,23 @@ client và server.
 Mỗi thành viên trong mạng có thể đồng thời có nhiều quan hệ giao tiếp với cùng một thành viên khác, hoặc với các thành viên khác nhau. Mối quan hệ giao tiếp được mô tả bởi một số các thông số trong
 một *communication reference* (CR), bao gồm địa chỉ trạm đối tác (*remote address*), điểm truy nhập dịch vụ (*service access point*, SAP), các loại dịch vụ được hỗ trợ và chiều dài các bộ nhớ đệm.
 > **[Mô tả hình minh họa — trang PDF 163]**
-> Sơ đồ cây phân loại các kiểu quan hệ giao tiếp trong mạng PROFIBUS, bắt đầu từ nút gốc 'Quan hệ giao tiếp' chia thành hai nhánh chính: 'Có nối' và 'Không nối'. Nhánh 'Có nối' tiếp tục phân thành
+> **Hình 4.6: Các kiểu quan hệ giao tiếp PROFIBUS**
+>
+> Sơ đồ dạng cây (block diagram) phân loại các kiểu quan hệ giao tiếp trong PROFIBUS, được trình bày từ trên xuống dưới theo các cấp phân nhánh.
+>
+> Cấu trúc và luồng phân loại:
+> - Nút gốc trên cùng: hộp chữ nhật ghi "Quan hệ giao tiếp".
+> - Từ nút gốc có hai nhánh mũi tên chỉ xuống hai hộp con ở cấp 2: "Có nối" (bên trái) và "Không nối" (bên phải).
+> - Từ hộp "Có nối" có hai nhánh mũi tên chỉ xuống hai hộp ở cấp 3: "Master/Master" (bên trái) và "Master/Slave" (bên phải).
+> - Từ hộp "Không nối" có hai nhánh mũi tên chỉ xuống hai hộp ở cấp 3: "Broadcast" (bên trái) và "Multicast" (bên phải).
+> - Từ hộp "Master/Master" có một mũi tên thẳng đứng chỉ xuống hộp "Không tuần hoàn" ở cấp 4 (bên trái).
+> - Từ hộp "Master/Slave" có hai mũi tên chỉ xuống: một mũi tên thẳng đứng chỉ xuống hộp "Tuần hoàn" (bên phải) và một mũi tên chéo chỉ xuống hộp "Không tuần hoàn" (bên trái).
+> - Dọc theo mũi tên thẳng đứng từ "Master/Master" xuống "Không tuần hoàn" và mũi tên chéo từ "Master/Slave" xuống "Không tuần hoàn" có ghi chú "Slave chủ động".
+> - Dọc theo mũi tên thẳng đứng từ "Master/Slave" xuống "Tuần hoàn" có ghi chú "Slave không chủ động".
+>
+> Tất cả các hộp được viền khung chữ nhật, các nhánh nối bằng mũi tên có đầu nhọn hướng xuống dưới thể hiện quan hệ phân cấp. Sơ đồ không có chú thích hình học hay đơn vị đo lường nào khác.
+>
+> *Ngữ cảnh trên trang:* Hình 4.6 minh họa các kiểu quan hệ giao tiếp PROFIBUS được phân loại theo khả năng kết nối và vai trò của các trạm (Master/Slave), làm cơ sở cho việc định nghĩa CR (Communication Relationship) trong mạng.
 'Master/Master' và 'Master/Slave'; từ 'Master/Master' có mũi tên đi xuống 'Không tuần hoàn' với nhãn 'Slave chủ động', còn từ 'Master/Slave' có mũi tên đi xuống 'Tuần hoàn' với nhãn 'Slave không chủ
 động'. Nhánh 'Không nối' phân thành 'Broadcast' và 'Multicast'.
 Hình 4.6: Các kiểu quan hệ giao tiếp PROFIBUS
@@ -4612,7 +5411,21 @@ Với mỗi trạm tờ, trạm chủ gửi một khung yêu cầu và chờ đ�
 chu kỳ bus cần phải nhỏ hơn chu kỳ vòng quét của chương trình điều khiển. Thực tế, thời gian cần thiết để truyền 512 bit dữ liệu đầu vào và 512 bit dữ liệu đầu ra với 32 trạm và với tốc độ truyền
 12Mbit/s nhỏ hơn 2ms.
 > **[Mô tả hình minh họa — trang PDF 169]**
-> Sơ đồ khối minh họa nguyên tắc trao đổi dữ liệu tuần hoàn Master/Slave. Khối bên trái là DP-Master chứa danh sách hội tuần tự gồm các Slave 1, Slave 2, ..., Slave n; mỗi Slave có hai trường Dữ liệu
+> **Hình 4.7: Nguyên tắc trao đổi dữ liệu tuần hoàn Master/Slave**
+>
+> Sơ đồ khối mô tả nguyên tắc trao đổi dữ liệu tuần hoàn giữa một trạm chủ (DP-Master) và nhiều trạm tớ (Slave 1, Slave 2, ..., Slave n).
+>
+> Phía bên trái là khối lớn có nhãn "DP-Master", bên trong chứa một danh sách tuần tự (được chú thích bằng mũi tên dọc "danh sách hội tuần tự") liệt kê các slave theo thứ tự từ trên xuống: Slave 1, Slave 2, ..., Slave n. Mỗi slave trong danh sách được chia thành hai phần: "Dữ liệu đầu ra" (phía trên) và "Dữ liệu đầu vào" (phía dưới).
+>
+> Phía bên phải là các khối tương ứng với từng slave: khối "Slave 1" ở trên cùng và khối "Slave n" ở dưới cùng, giữa chúng có dấu chấm lửng (đường đứt nét) thể hiện các slave trung gian. Mỗi khối slave cũng có hai phần: "Dữ liệu đầu ra" và "Dữ liệu đầu vào".
+>
+> Các mũi tên thể hiện luồng trao đổi dữ liệu:
+> - Từ DP-Master đến Slave 1: mũi tên "yêu cầu" đi từ phần "Dữ liệu đầu ra" của Master đến phần "Dữ liệu đầu ra" của Slave 1; mũi tên "đáp ứng" đi từ phần "Dữ liệu đầu vào" của Slave 1 trở về phần "Dữ liệu đầu vào" của Master.
+> - Tương tự, từ DP-Master đến Slave n: mũi tên "yêu cầu" từ "Dữ liệu đầu ra" của Master đến "Dữ liệu đầu ra" của Slave n; mũi tên "đáp ứng" từ "Dữ liệu đầu vào" của Slave n về "Dữ liệu đầu vào" của Master.
+>
+> Sơ đồ cho thấy Master trao đổi dữ liệu tuần tự với từng Slave theo danh sách: gửi yêu cầu (dữ liệu đầu ra) và nhận đáp ứng (dữ liệu đầu vào).
+>
+> *Ngữ cảnh trên trang:* Hình 4.7 minh họa nguyên tắc trao đổi dữ liệu tuần hoàn Master/Slave được mô tả trong đoạn văn bản phía trên, liên quan đến chu kỳ bus và việc truyền dữ liệu giữa trạm chủ và trạm tớ.
 đầu ra và Dữ liệu đầu vào. Từ DP-Master có các mũi tên 'yêu cầu' hướng sang các khối Slave 1 và Slave n ở bên phải, và các mũi tên 'đáp ứng' hướng ngược lại về DP-Master. Các khối Slave bên phải cũng
 có hai trường Dữ liệu đầu ra và Dữ liệu đầu vào, giữa Slave 1 và Slave n có đường nét đứt thể hiện các slave trung gian.
 Hình 4.7: Nguyên tắc trao đổi dữ liệu tuần hoàn Master/Slave
@@ -4668,7 +5481,26 @@ Như trên Hình 4.8 minh họa, một trạm tờ (ví dụ một cảm biến)
 thống còn được cải thiện rõ rệt. Điều này đặc biệt quan trọng đối với các ứng dụng đòi hỏi tính năng thời gian thực ngặt nghèo, hoặc đối với các ứng dụng sử dụng kỹ thuật truyền dẫn tốc độ thấp (ví dụ
 MBP).
 > **[Mô tả hình minh họa — trang PDF 171]**
-> Sơ đồ khối minh họa cơ chế giao tiếp trực tiếp giữa các trạm tớ (DXB) trong mạng bus. Phía trên cùng là khối 'DP Master Cấp 1' kết nối xuống một đường bus ngang. Từ đường bus có các mũi tên chỉ
+> **Hình 4.8: Giao tiếp trực tiếp giữa các trạm tớ**
+>
+> Sơ đồ khối minh họa cấu trúc liên kết mạng bus với cơ chế giao tiếp trực tiếp giữa các trạm tớ (DXB).
+>
+> - Phía trên cùng là một khối hình chữ nhật có nhãn "DP Master" và dòng chữ "Cấp 1" bên dưới. Khối này kết nối với đường bus nằm ngang bên dưới bằng một đường thẳng đứng.
+> - Đường bus nằm ngang đóng vai trò là đường truyền chung (bus) kết nối các thiết bị.
+> - Phía dưới đường bus có ba khối hình chữ nhật đại diện cho các trạm tớ (DP Slave), xếp từ trái sang phải:
+>   - Khối thứ nhất bên trái: nhãn "DP Slave" và dòng chữ "(chào hàng)".
+>   - Khối thứ hai ở giữa: nhãn "DP Slave" và dòng chữ "(đặt hàng)".
+>   - Khối thứ ba bên phải: nhãn "DP Slave" và dòng chữ "(đặt hàng)".
+> - Mỗi khối DP Slave được kết nối với đường bus bằng một đường thẳng đứng.
+> - Các mũi tên chỉ hướng truyền dữ liệu:
+>   - Từ khối "DP Master" có một mũi tên hướng xuống dưới về phía đường bus.
+>   - Từ đường bus có một mũi tên nét đứt hướng xuống dưới và sang phải, chỉ vào khối "DP Slave (đặt hàng)" ở giữa.
+>   - Từ đường bus có một mũi tên nét đứt hướng xuống dưới và sang phải, chỉ vào khối "DP Slave (đặt hàng)" bên phải.
+> - Khối "DP Slave (chào hàng)" bên trái không có mũi tên nét đứt chỉ vào, nhưng có đường kết nối với bus.
+>
+> Sơ đồ thể hiện luồng dữ liệu từ trạm chủ (DP Master) xuống bus, và từ bus phân phối đến các trạm tớ đóng vai trò "đặt hàng" (nhận dữ liệu), trong khi trạm tớ "chào hàng" đóng vai trò cung cấp dữ liệu lên bus (dù không có mũi tên cụ thể từ trạm này lên bus trong hình, nhưng ngữ cảnh văn bản mô tả trạm tớ có thể là nhà cung cấp dữ liệu).
+>
+> *Ngữ cảnh trên trang:* Hình 4.8 minh họa cơ chế trao đổi dữ liệu trực tiếp theo kiểu chào hàng/đặt hàng giữa các trạm tớ (DXB) trong mạng truyền thông công nghiệp, cho phép một trạm tớ đóng vai trò nhà cung cấp gửi dữ liệu đồng loạt đến các trạm tớ khác mà không cần qua trạm chủ.
 xuống ba khối 'DP Slave' ở dưới: khối thứ nhất ghi '(chào hàng)', hai khối tiếp theo ghi '(đặt hàng)'. Một mũi tên nét đứt đi từ khối DP Slave (chào hàng) sang hai khối DP Slave (đặt hàng), thể hiện
 luồng trao đổi dữ liệu trực tiếp giữa các trạm tớ theo kiểu chào hàng/đặt hàng, không đi qua DP Master. Chú thích dưới hình: 'Hình 4.8: Giao tiếp trực tiếp giữa các trạm tớ'.
 Hình 4.8: Giao tiếp trực tiếp giữa các trạm tờ
@@ -4712,7 +5544,11 @@ Xét theo mô hình qui chiếu OSI, PROFIBUS-PA giống hoàn toàn PROFIBUS-DP
 trao đổi tuần hoàn với DP-Master (DPM1) qua các chức năng DP cơ sở (DP-V0). Mặt khác, các dữ liệu không tuần hoàn như tham số thiết bị, chế độ vận hành, thông tin bảo dưỡng và chẩn đoán được trao đổi
 với các công cụ phát triển (DPM2) qua các chức năng DP mở rộng (DP-V1). Bên cạnh các chức năng DP chuẩn, PA còn bổ sung một hàm quản trị hệ thống có đồng bộ hóa thời gian.
 > **[Mô tả hình minh họa — trang PDF 173]**
-> Sơ đồ cấu hình ghép nối PROFIBUS-DP/PA (Hình 4.9): Bus PROFIBUS-DP nằm ngang, kết nối các thiết bị PLC (DP-Master) và PC (DP-Master) ở phía trên, cùng các thiết bị I/O phân tán (DP-Slave) và
+> **Hình 4.9: Cấu hình ghép nối PROFIBUS-DP/PA**
+>
+> Sơ đồ khối thể hiện cấu hình ghép nối giữa mạng PROFIBUS-DP và PROFIBUS-PA. Phía trên cùng bên trái là một thiết bị điều khiển lập trình PLC được ghi nhãn "PLC (DP-Master)". Phía trên cùng bên phải là một máy tính cá nhân PC được ghi nhãn "PC (DP-Master)". Cả hai thiết bị này đều kết nối xuống một đường trục ngang duy nhất được ghi nhãn "PROFIBUS-DP". Trên đường trục này có các nhánh kết nối xuống các thiết bị slave: một thiết bị không rõ hình dạng ở ngoài cùng bên trái, một khối I/O phân tán được ghi nhãn "I/O phân tán (DP-Slave)", và một khối chuyển đổi được ghi nhãn "DP/PA-Link (DP-Slave)". Từ khối DP/PA-Link, một mũi tên chỉ sang phải dẫn đến một vùng được bao quanh bởi đường viền răng cưa (tượng trưng cho môi trường an toàn nổ), bên trong vùng này là đường trục "PROFIBUS-PA" kết nối với các thiết bị trường (một thiết bị hình tròn và một thiết bị hình hộp) và một biểu tượng hình lục giác có chữ "Ex" (chỉ khu vực phòng nổ).
+>
+> *Ngữ cảnh trên trang:* Hình 4.9 minh họa nội dung đoạn văn về kiến trúc giao thức, giải thích việc ghép nối giữa hai hệ thống PROFIBUS-DP và PROFIBUS-PA thông qua bộ chuyển đổi DP/PA-Link hoặc DP/PA-Coupler.
 DP/PA-Link (DP-Slave) ở phía dưới. Từ DP/PA-Link có mũi tên chuyển tiếp sang nhánh bus PROFIBUS-PA, nối đến các thiết bị trường trong vùng an toàn (có ký hiệu Ex) gồm một thiết bị đo và một thiết bị
 chấp hành.
 Hình 4.9: Cấu hình ghép nối PROFIBUS-DP/PA
@@ -4807,7 +5643,26 @@ truyền (Transfer
 Layer)⁹. Trong các hệ thống bus tiêu biểu xây dựng trên cơ sở CAN như CANOpen (CAn in Automation), DeviceNet (Allen-Bradley) và SDS (Honeywell), giao thức và các dịch vụ của lớp ứng dụng được định
 nghĩa cụ thể. Cũng như nhiều chuẩn bus trường khác, các lớp từ 3 đến 6 không thể hiện ở CAN.
 > **[Mô tả hình minh họa — trang PDF 177]**
-> Sơ đồ khối mô tả phạm vi định nghĩa của CAN trong mô hình OSI (Hình 4.10). Sơ đồ gồm các khối xếp chồng từ trên xuống: khối trên cùng 'CAL, DeviceNet, SDS' thuộc 'Lớp ứng dụng'; khối 'Lớp 3-6
+> **Hình 4.10: Phạm vi định nghĩa của CAN trong mô hình OSI**
+>
+> Sơ đồ khối thể hiện phạm vi định nghĩa của CAN trong mô hình OSI, với các khối xếp chồng từ trên xuống dưới và các nhãn mô tả lớp tương ứng ở bên phải.
+>
+> - Khối trên cùng: "CAL, DeviceNet, SDS" — được chú thích bên phải là "Lớp ứng dụng".
+> - Khối thứ hai: "Lớp 3-6 (Không thể hiện)".
+> - Khối thứ ba: "LLC - Điều khiển liên kết logic".
+> - Khối thứ tư: "MAC - Điều khiển truy nhập môi trường".
+> - Khối thứ năm: "Mã hóa bit, Tạo nhịp/đồng bộ nhịp".
+> - Khối dưới cùng: "(Bộ thu phát)".
+>
+> Các dấu ngoặc nhọn bên phải gộp nhóm các khối:
+> - "Lớp liên kết dữ liệu" bao gồm khối LLC và MAC.
+> - "Lớp vật lý" bao gồm khối "Mã hóa bit, Tạo nhịp/đồng bộ nhịp" và "(Bộ thu phát)".
+>
+> Ở bên trái, một dấu ngoặc nhọn lớn gắn nhãn "CAN" bao trùm từ khối LLC đến khối "(Bộ thu phát)", cho thấy CAN chỉ bao gồm phần trên của lớp vật lý cho tới hết lớp liên kết dữ liệu.
+>
+> Phía dưới cùng là một đường ngang có nhãn "Môi trường truyền dẫn", với một đoạn nối thẳng đứng từ khối "(Bộ thu phát)" xuống đường này.
+>
+> *Ngữ cảnh trên trang:* Đoạn văn bản phía trên hình giải thích rằng trong các hệ thống bus tiêu biểu xây dựng trên cơ sở CAN như CANOpen, DeviceNet và SDS, giao thức và các dịch vụ của lớp ứng dụng được định nghĩa cụ thể, đồng thời các lớp từ 3 đến 6 không thể hiện ở CAN.
 (Không thể hiện)'; nhóm khối CAN (được đánh dấu ngoặc nhọn bên trái) gồm 'LLC - Điều khiển liên kết logic' và 'MAC - Điều khiển truy nhập môi trường' thuộc 'Lớp liên kết dữ liệu'; khối 'Mã hóa bit,
 Tạo nhịp/đồng bộ nhịp' và '(Bộ thu phát)' thuộc 'Lớp vật lý'. Mũi tên từ khối (Bộ thu phát) đi xuống đường ngang 'Môi trường truyền dẫn'.
 Hình 4.10: Phạm vi định nghĩa của CAN trong mô hình OSI
@@ -4878,7 +5733,11 @@ Mỗi khung dữ liệu có thể mang từ 0 tới 8 Byte dữ liệu sử dụ
 sử dụng. Các bức điện nhỏ có thể không thích hợp với một số lĩnh vực ứng dụng nhất định, nhưng tạo lợi thế về tính năng thời gian thực. Cụ thể, tình trạng một thành viên chiếm giữ bus trong một thời
 gian dài nhờ vậy sẽ không xảy ra.
 > **[Mô tả hình minh họa — trang PDF 180]**
-> Sơ đồ cấu trúc khung dữ liệu CAN (Hình 4.11) mô tả các trường từ trái sang phải: Khởi đầu khung (Start of Frame) 1 bit; Phân xử (Arbitration Field) 12 hoặc 32 bit; Điều khiển (Control Field) 6 bit;
+> **Hình 4.11: Cấu trúc khung dữ liệu ở CAN**
+>
+> Sơ đồ dạng thanh ngang mô tả cấu trúc khung dữ liệu CAN, các trường được xếp từ trái sang phải với số bit ghi phía trên mỗi ô. Thứ tự và kích thước các trường như sau: ô 'Số bit' ghi '1' (Khởi đầu khung / Start of Frame); trường 'Phân xử' (Arbitration Field) gồm '12 hoặc 32' bit; trường 'Điều khiển' (Control Field) gồm '6' bit; trường 'Dữ liệu' (Data Field) gồm '0...64' bit; trường 'Kiểm soát lỗi CRC' gồm '15' bit CRC sequence và '1' bit CRC delimiter; trường 'Xác nhận ACK' gồm '1' bit ACK slot và '1' bit ACK delimiter; trường 'Kết thúc khung' (End of Frame) gồm '7' bit. Sau trường End of Frame có một khoảng trống được đánh dấu bằng mũi tên hai chiều, chú thích 'Khoảng cách giữa 2 khung hoặc khung quá tải (Interframe Space / Overload Frame)'. Các đường chỉ dẫn từ thanh khung xuống các nhãn tương ứng: Start of Frame, Arbitration Field, Control Field, Data Field, CRC (15 bit CRC sequence, 1 bit CRC delimiter), ACK (1 bit ACK slot, 1 bit ACK delimiter), End of Frame. Sơ đồ không hiển thị giá trị cụ thể của dữ liệu mà chỉ thể hiện cấu trúc và độ dài các trường.
+>
+> *Ngữ cảnh trên trang:* Hình 4.11 minh họa cấu trúc khung dữ liệu ở CAN được mô tả trong phần 'Khung dữ liệu / yêu cầu dữ liệu', cho thấy các trường thành phần của khung và khoảng cách giữa các khung.
 Dữ liệu (Data Field) 0...64 bit; Kiểm soát lỗi CRC gồm 15 bit CRC sequence và 1 bit CRC delimiter; Xác nhận ACK gồm 1 bit ACK slot và 1 bit ACK delimiter; Kết thúc khung (End of Frame) 7 bit. Phía
 trên bên phải có chú thích 'Khoảng cách giữa 2 khung hoặc khung quá tải (Interframe Space / Overload Frame)' với mũi tên hai chiều chỉ khoảng trống giữa các khung.
 Hình 4.11: Cấu trúc khung dữ liệu ở CAN
@@ -4909,7 +5768,11 @@ Một trạm "lỗi chủ động" khi phát hiện lỗi sẽ báo hiệu bằn
 khung. Chính vì vậy, tất cả các trạm khác cũng phát hiện ra lỗi và bắt đầu gửi cỡ lỗi. Cuối cùng, dây bit trội quan sát được trên bus thực tế là kết quả của sự xếp chồng nhiều cỡ lỗi khác nhau phát
 riêng từ các trạm. Tổng chiều dài của dây này xê dịch trong khoảng từ 6 tới 12 bit.
 > **[Mô tả hình minh họa — trang PDF 182]**
-> Sơ đồ cấu trúc khung lỗi (Error Frame) trong giao thức CAN, gồm hai phần: cờ lỗi (Error Flag) và phân cách lỗi (Error delimiter). Cờ lỗi được chia thành vùng xếp chồng cờ lỗi (6 bit) và vùng 0...6
+> **Hình 4.12: Cấu trúc khung lỗi ở CAN**
+>
+> Hình 4.12 là sơ đồ cấu trúc khung lỗi (Error Frame) trong giao thức CAN, kết hợp biểu đồ dạng khối và dạng xung tín hiệu. Phía trên là sơ đồ khối chia khung lỗi thành các phần từ trái sang phải: 'Cờ lỗi (Error Flag)' gồm 6 bit (ghi '6'), tiếp theo là 'Xếp chồng cờ lỗi' có độ dài '0...6' bit, sau đó là 'Phân cách lỗi (Error delimiter)' gồm 8 bit (ghi '8'). Bên phải ngoài khung là 'Khoảng trống giữa 2 khung hoặc khung quá tải (Interframe Space / Overload Frame)'. Có các mũi tên chỉ phạm vi: mũi tên đôi phía trên phần '6' và '0...6' biểu thị 'Cờ lỗi (Error Flag)'; mũi tên đôi phía dưới phần '6' và '0...6' biểu thị 'Xếp chồng cờ lỗi'; mũi tên đôi phía trên phần '8' biểu thị 'Phân cách lỗi Error delimiter'. Bên trái có nhãn 'Số bit'. Phía dưới sơ đồ khối là biểu đồ xung tín hiệu logic trên bus, với đường mức cao ghi 'mức lặn' và mức thấp ghi 'mức trội'; xung chuyển từ mức lặn xuống mức trội trong khoảng tương ứng với cờ lỗi và xếp chồng cờ lỗi, sau đó trở lại mức lặn. Chú thích dưới xung ghi 'Trạng thái logic của tín hiệu trên bus (trường hợp lỗi chủ động)'. Hình minh họa rằng cờ lỗi chủ động gồm 6 bit trội liên tiếp, có thể xếp chồng thêm 0 đến 6 bit từ các trạm khác, và phân cách lỗi gồm 8 bit lặn liên tiếp.
+>
+> *Ngữ cảnh trên trang:* Hình 4.12 minh họa cấu trúc khung lỗi (Error Frame) trong giao thức CAN, được mô tả trong đoạn văn ngay bên dưới về cách các trạm gửi cờ lỗi và phân cách lỗi.
 bit, tiếp theo là phân cách lỗi 8 bit. Sơ đồ cũng chỉ ra khoảng trống giữa 2 khung hoặc khung quá tải (Interframe Space / Overload Frame). Bên dưới là giản đồ trạng thái logic của tín hiệu trên bus
 (trường hợp lỗi chủ động), với mức lặn và mức trội.
 Hình 4.12: Cấu trúc khung lỗi ở CAN
@@ -4928,7 +5791,28 @@ trạng quá tải và bắt đầu gửi cờ quá tải. Cuối cùng, dãy bi
 Cũng giống như khung lỗi, phân cách quá tải được đánh dấu bằng tám bit lặn liên tục. Sau khi gửi xong một cờ, mỗi trạm phải quan sát bus cho đến khi phát hiện ra một bit lặn. Tại thời điểm đó tất cả
 các trạm khác đã gửi xong cờ quá tải, chúng sẽ phát tiếp 7 bit lặn. Tối đa là hai khung quá tải có thể sử dụng nhằm tạo thời gian trễ giữa hai khung dữ liệu hoặc khung yêu cầu dữ liệu.
 > **[Mô tả hình minh họa — trang PDF 183]**
-> Sơ đồ cấu trúc khung quá tải (Overload Frame) trong giao thức CAN, gồm hai phần: phần trên là cấu trúc bit với các trường Cờ quá tải (Overload Flag) 6 bit, Xếp chồng cờ quá tải (0..6 bit), Phân
+> **Hình 4.13: Cấu trúc khung quá tải ở CAN**
+>
+> Hình 4.13 là sơ đồ cấu trúc khung quá tải (Overload Frame) trong giao thức CAN, kết hợp biểu đồ trạng thái logic của tín hiệu trên bus. Sơ đồ gồm hai phần: phần trên mô tả các trường của khung quá tải với đơn vị 'Số bit', phần dưới là dạng sóng tín hiệu tương ứng.
+>
+> Cấu trúc khung quá tải (từ trái sang phải):
+> - Trường 'Cờ quá tải (Overload Flag)' gồm 6 bit (giá trị '6').
+> - Tiếp theo là trường 'Xếp chồng cờ quá tải' có độ dài '0...6' bit.
+> - Sau đó là 'Phân cách quá tải (Overload delimiter)' gồm 8 bit (giá trị '8').
+> - Cuối cùng là 'Khoảng trống giữa 2 khung hoặc khung quá tải (Interframe Space/Overload Frame)'.
+>
+> Phía dưới là biểu đồ 'Trạng thái logic của tín hiệu trên bus' với hai mức: 'mức lặn' (mức thấp) và 'mức trội' (mức cao). Tín hiệu bắt đầu ở mức lặn, sau đó chuyển lên mức trội trong khoảng thời gian tương ứng với phần 'Xếp chồng cờ quá tải', rồi trở lại mức lặn cho phần 'Phân cách quá tải' và 'Khoảng trống giữa 2 khung'.
+>
+> Các chú thích trên hình:
+> - 'Cờ quá tải (Overload Flag)'
+> - 'Xếp chồng cờ quá tải'
+> - 'Phân cách quá tải (Overload delimiter)'
+> - 'Khoảng trống giữa 2 khung hoặc khung quá tải (Interframe Space/Overload Frame)'
+> - 'Số bit'
+> - 'mức lặn', 'mức trội'
+> - 'Trạng thái logic của tín hiệu trên bus'
+>
+> *Ngữ cảnh trên trang:* Hình 4.13 minh họa cấu trúc khung quá tải (Overload Frame) trong giao thức CAN, được nhắc đến trong mục 4.2.5 Truy nhập bus.
 cách quá tải (Overload delimiter) 8 bit, và Khoảng trống giữa 2 khung hoặc khung quá tải (Interframe Space/Overload Frame); phần dưới là giản đồ trạng thái logic của tín hiệu trên bus chuyển từ mức
 lặn xuống mức trội trong khoảng thời gian tương ứng với khung quá tải.
 Hình 4.13: Cấu trúc khung quá tải ở CAN
@@ -5122,7 +6006,29 @@ chủ (Master's MAC-ID).
 giới hạn (Limits).
 - Đối tượng ứng dụng (Application Object): Đại diện cho chính chương trình ứng dụng.
 > **[Mô tả hình minh họa — trang PDF 191]**
-> Sơ đồ cấu trúc đối tượng của một trạm thiết bị DeviceNet (Hình 4.14), bao gồm các lớp đối tượng (hình elip) và mối liên kết giữa chúng: Application Classes chứa I/O Object, liên kết với Parameter
+> **Hình 4.14: Mô hình đối tượng một trạm thiết bị DeviceNet**
+>
+> Sơ đồ khối thể hiện mô hình đối tượng (Object Model) của một trạm thiết bị DeviceNet, bao gồm các lớp đối tượng (Class) và các đối tượng (Object) cụ thể bên trong, với các đường nối thể hiện mối quan hệ phân cấp và tham chiếu giữa chúng.
+>
+> Cấu trúc và các thành phần (từ trên xuống dưới, trái sang phải):
+> - Góc trên bên trái: Một khối chồng (biểu thị nhiều lớp) có nhãn **Application Classes**, bên trong chứa một hình elip nhỏ ghi **I/O Object**.
+> - Phía trên, giữa: Hình elip lớn ghi **Parameter Class**, bên trong chứa hình elip nhỏ ghi **Config**.
+> - Góc trên bên phải: Hình elip lớn ghi **Identity Class**, bên trong chứa hình elip nhỏ ghi **#1**.
+> - Bên dưới và bên trái (dưới Application Classes và Parameter Class): Hình elip lớn ghi **Assembly Class**, bên trong chứa hai hình elip nhỏ ghi **Config Assembly** và **I/O Assembly**.
+> - Bên dưới và bên phải (dưới Parameter Class và Identity Class): Hình elip lớn ghi **Message Router**, bên trong chứa hình elip nhỏ ghi **#1**.
+> - Ở giữa, phía dưới (dưới Assembly Class và Message Router): Một hình elip lớn khác cũng ghi **Assembly Class**, bên trong chứa bốn hình elip nhỏ ghi **Bit Strobed I/O**, **Polled I/O**, **COS I/O** và **Explicit Msg**.
+> - Góc dưới bên phải (dưới Message Router): Hình elip lớn ghi **DeviceNet Class**, bên trong chứa hình elip nhỏ ghi **#1**.
+> - Dưới cùng: Hình elip ghi **DeviceNet Network Interface**.
+>
+> Các đường nối (liên kết):
+> - **Application Classes** (I/O Object) nối với **Parameter Class** (Config) và với **Assembly Class** (Config Assembly, I/O Assembly).
+> - **Parameter Class** (Config) nối với **Assembly Class** (phía trên) và với **Message Router**.
+> - **Identity Class** (#1) nối với **Message Router**.
+> - **Assembly Class** (phía trên) nối với **Assembly Class** (phía dưới).
+> - **Message Router** nối với **Assembly Class** (phía dưới), với **DeviceNet Class** (#1) và với **DeviceNet Network Interface**.
+> - **Assembly Class** (phía dưới) nối với **DeviceNet Network Interface**.
+>
+> *Ngữ cảnh trên trang:* Hình 4.14 minh họa mô hình đối tượng của một trạm thiết bị DeviceNet, được giải thích trong phần nội dung về các đối tượng tham số (Parameter Object) và đối tượng ứng dụng (Application Object) ở đầu trang.
 Class (chứa Config) và Assembly Class (chứa Config Assembly và I/O Assembly). Assembly Class liên kết với Message Router (chứa #1) và một Assembly Class khác (chứa Bit Strobe I/O, Polled I/O, COS I/O,
 Explicit Msg). Message Router liên kết với Identity Class (chứa #1), DeviceNet Class (chứa #1) và Assembly Class thứ hai. Assembly Class thứ hai kết nối xuống DeviceNet Network Interface.
 Hình 4.14: Mô hình đối tượng một trạm thiết bị DeviceNet
@@ -5141,7 +6047,17 @@ Nguyên tắc định địa chỉ thuộc tính và dịch vụ được minh h
 - Số thứ tự thể nghiệm (Instance Number): 0..65535
 - Số thứ tự thuộc tính (Attribute Number): 1..255
 > **[Mô tả hình minh họa — trang PDF 192]**
-> Sơ đồ minh họa nguyên tắc định địa chỉ thuộc tính và dịch vụ trong DeviceNet (Hình 4.15). Sơ đồ gồm một đường bus ngang nối các nút mạng. Phía trên bus có hai khối chữ nhật là MAC ID #1 và MAC ID
+> **Hình 4.15: Nguyên tắc định địa chỉ thuộc tính và dịch vụ DeviceNet**
+>
+> Hình 4.15 là sơ đồ khối minh họa nguyên tắc định địa chỉ thuộc tính và dịch vụ trong mạng DeviceNet, bao gồm các nút mạng và cấu trúc phân cấp của đối tượng. Sơ đồ có một đường bus ngang nối các nút mạng với nhau. Phía trên bus có hai khối hình chữ nhật được gắn nhãn "MAC ID #1" và "MAC ID #2". Phía dưới bus có hai khối lớn hơn: khối bên trái gắn nhãn "MAC ID #3" chứa một hình elip lớn "Object Class #2", bên trong có hai hình elip nhỏ hơn xếp chồng lên nhau là "Instance #1" và "Instance #2"; khối bên phải gắn nhãn "MAC ID #4" chứa hai cấu trúc đối tượng: một hình elip "Object Class #6" chứa "Instance #1", bên trong "Instance #1" có một hình chữ nhật nhỏ "Service #1"; và một hình elip lớn "Object Class #3" chứa "Instance #1" và "Instance #2", trong đó "Instance #2" chứa hai hình chữ nhật nhỏ xếp chồng là "Attribute #1" và "Attribute #2".
+>
+> Dưới sơ đồ có hai dòng chú thích minh họa cấu trúc địa chỉ:
+> - "Cấu trúc địa chỉ truy nhập thuộc tính: MAC ID#4:Object Class#3:Instance#2:Attribute#1"
+> - "Cấu trúc địa chỉ gọi dịch vụ: MAC ID#4:Object Class#6:Instance#1:Service#1"
+>
+> Các mũi tên chỉ ra rằng địa chỉ truy nhập thuộc tính trỏ đến thành phần "Attribute #1" bên trong "Instance #2" của "Object Class #3" thuộc "MAC ID #4", còn địa chỉ gọi dịch vụ trỏ đến thành phần "Service #1" bên trong "Instance #1" của "Object Class #6" cũng thuộc "MAC ID #4". Sơ đồ thể hiện cấu trúc địa chỉ phân cấp gồm bốn thành phần: MAC ID, Object Class, Instance và Attribute/Service.
+>
+> *Ngữ cảnh trên trang:* Hình 4.15 minh họa nguyên tắc định địa chỉ thuộc tính và dịch vụ DeviceNet, trong đó các thành phần địa chỉ như MAC-ID, Object Class, Instance và Attribute được tổ chức theo cấu trúc phân cấp để truy nhập thuộc tính và gọi dịch vụ.
 #2, mỗi khối nối xuống bus bằng một nhánh. Phía dưới bus có hai khối lớn: khối bên trái ghi MAC ID #3 chứa Object Class #2, bên trong chứa Instance #1 và Instance #2; khối bên phải ghi MAC ID #4 chứa
 hai nhóm đối tượng: Object Class #6 (bên trong có Service #1 và Instance #1) và Object Class #3 (bên trong có Instance #1, Instance #2 và các Attribute #1, Attribute #2). Từ khối MAC ID #4 có hai mũi
 tên chỉ ra cấu trúc địa chỉ: mũi tên thứ nhất trỏ đến 'Cấu trúc địa chỉ truy nhập thuộc tính: MAC ID#4:Object Class#3:Instance#2:Attribute#1'; mũi tên thứ hai trỏ đến 'Cấu trúc địa chỉ gọi dịch vụ:
@@ -5536,7 +6452,40 @@ Khác với mạng Modbus chuẩn, các thông báo Modbus được gửi trên 
 các thông tin như địa chỉ trạm gửi và trạm nhận cũng như số lượng byte được truyền. Trước khi mã hóa bit, một khung MAC lại được đóng gói thành một bức điện HDLC (High-level Data Link Control). Quá
 trình xử lý giao thức và cấu trúc các khung liên quan được minh họa trên Hình 4.19.
 > **[Mô tả hình minh họa — trang PDF 206]**
-> Sơ đồ minh họa quá trình đóng gói khung thông báo Modbus trên mạng Modbus Plus qua 4 lớp, từ trên xuống dưới theo chiều mũi tên: (1) Thông báo Modbus gồm các trường SLAVE ADDRESS, FUNCTION CODE,
+> **Hình 4.19: Khung thông báo Modbus trên Modbus Plus**
+>
+> Sơ đồ khối minh họa cấu trúc đóng gói (encapsulation) của một thông báo Modbus khi được truyền trên mạng Modbus Plus, trải qua 4 giai đoạn từ trên xuống dưới, với các mũi tên chỉ hướng chuyển đổi dữ liệu.
+>
+> 1. **Thông báo Modbus** (khối trên cùng): Gồm 3 trường nối tiếp từ trái sang phải:
+>    - `SLAVE ADDRESS`
+>    - `FUNCTION CODE`
+>    - `DATA`
+>
+> 2. **Khung LLC**: Thông báo Modbus được đóng gói vào trường `MODBUS MESSAGE` (bên phải). Khung LLC gồm các trường từ trái sang phải:
+>    - `OUTPUT PATH`
+>    - `ROUTER COUNTER`
+>    - `TRANS SEQUENCE`
+>    - `ROUTING PATH`
+>    - `MODBUS MESSAGE`
+>
+> 3. **Khung MAC**: Khung LLC được đóng gói vào trường `LLC FIELD` (bên phải). Khung MAC gồm các trường từ trái sang phải:
+>    - `DEST ADDRESS`
+>    - `SOURCE ADDRESS`
+>    - `MAC FUNCTION`
+>    - `BYTE COUNT`
+>    - `LLC FIELD`
+>
+> 4. **Khung HDLC** (khối dưới cùng): Khung MAC được đóng gói vào trường `MAC/LLC FIELD` (ở giữa). Khung HDLC gồm các trường từ trái sang phải:
+>    - `PREAMBLE`
+>    - `OPENING FLAG`
+>    - `BROADCAST ADDRESS`
+>    - `MAC/LLC FIELD`
+>    - `CRC`
+>    - `CLOSING FLAG`
+>
+> Các mũi tên lớn hình khối chỉ rõ sự đóng gói: toàn bộ thông báo Modbus trở thành phần payload của khung LLC; toàn bộ khung LLC trở thành `LLC FIELD` của khung MAC; và toàn bộ khung MAC trở thành `MAC/LLC FIELD` của khung HDLC. Phía dưới hình có phần liệt kê ý nghĩa các ô của khung LLC: `Output Path` (1 Byte) chỉ kênh logic của trạm chủ, `Router Counter` (1 Byte) đếm số router đã đi qua, `Transaction Sequence Number` (1 Byte) là mã số phiên giao dịch, và `Routing Path` (5 Byte) chứa thông tin chọn đường đi tối ưu.
+>
+> *Ngữ cảnh trên trang:* Hình 4.19 minh họa quá trình xử lý giao thức và cấu trúc các khung liên quan khi đóng gói thông báo Modbus trên mạng Modbus Plus, từ khung LLC, khung MAC đến khung HDLC.
 DATA; (2) Khung LLC gồm OUTPUT PATH, ROUTER COUNTER, TRANS SEQUENCE, ROUTING PATH và MODBUS MESSAGE (chứa toàn bộ thông báo Modbus ở trên); (3) Khung MAC bổ sung DEST ADDRESS, SOURCE ADDRESS, MAC
 FUNCTION, BYTE COUNT và LLC FIELD (chứa khung LLC); (4) Khung HDLC gồm PREAMBLE, OPENING FLAG, BROADCAST ADDRESS, MAC/LLC FIELD (chứa khung MAC), CRC và CLOSING FLAG. Sơ đồ thể hiện việc bọc dữ liệu
 qua từng lớp giao thức.
@@ -5608,7 +6557,33 @@ cũng được phân chia thành hai nhóm có độ phức tạp khác nhau, nh
 Giao thức cơ sở cho cả hai kiểu trao đổi dữ liệu nói trên được gọi là giao thức vào/ra tuần hoàn thuộc một lớp con của lớp liên kết dữ liệu, có tên là BLL (Basic Link Layer). Thông qua giao diện lập
 trình (API), các chương trình ứng dụng có thể sử dụng các dịch vụ cao cấp PMS, hoặc sử dụng trực tiếp các dịch vụ trao đổi dữ liệu thuần túy của lớp BLL.
 > **[Mô tả hình minh họa — trang PDF 209]**
-> Sơ đồ kiến trúc giao thức INTERBUS (Hình 4.20) mô tả mô hình phân lớp giữa Chương trình ứng dụng (Application Program) và các lớp giao thức. Phía trên cùng là khối 'Chương trình ứng dụng' kết nối
+> **Hình 4.20: Kiến trúc giao thức INTERBUS**
+>
+> Sơ đồ khối kiến trúc giao thức INTERBUS, mô tả sự phân lớp giữa phần User (người dùng) và các lớp giao thức bên dưới, kèm bảng chú giải các từ viết tắt ở bên phải.
+>
+> Cấu trúc từ trên xuống dưới:
+> - Phía trên cùng là hình ellipse nhãn "Chương trình ứng dụng" (Application Program).
+> - Mũi tên hai chiều nối "Chương trình ứng dụng" xuống khối chữ nhật lớn bên dưới, thể hiện trao đổi hai chiều.
+> - Khối chữ nhật lớn được chia thành các phần:
+>   - Hàng trên cùng (thuộc phần User) gồm ba ô: "DTI", "SGI", "MXI".
+>   - Bên dưới ba ô này là một dải ngang nhãn "API".
+>   - Bên dưới API, khối được chia làm hai cột: cột trái chứa ô "PDC" với hai mũi tên dọc (một mũi tên đi xuống từ API vào PDC, một mũi tên đi lên từ PDC lên API); cột phải xếp chồng các ô "ALI", "PMS", "LLI", "PDL" từ trên xuống.
+>   - Dưới cùng là hai dải ngang: "BLL" và "PHY".
+> - Ở lề phải sơ đồ có các nhãn số tương ứng với các mức: số "7" ngang mức PMS, số "2" ngang mức BLL, số "1" ngang mức PHY.
+> - Bảng chú giải bên phải sơ đồ:
+>   - DTI: Data Interface
+>   - SGI: Signal Interface
+>   - MXI: Mailbox Interface
+>   - API: Application Programming Interface
+>   - PDC: Process Data Channel
+>   - ALI: Application Layer Interface
+>   - PMS: Peripheral Message Specification
+>   - LLI: Lower Layer Interface
+>   - PDL: Peripherals Data Link
+>   - BLL: Basic Link Layer
+>   - PHY: Physical Layer
+>
+> *Ngữ cảnh trên trang:* Đoạn văn trước Hình 4.20 giải thích giao thức cơ sở cho trao đổi dữ liệu là giao thức vào/ra tuần hoàn thuộc lớp con của lớp liên kết dữ liệu tên là BLL (Basic Link Layer), và chương trình ứng dụng có thể dùng dịch vụ cao cấp PMS hoặc trực tiếp dịch vụ của lớp BLL.
 xuống tầng User thông qua các giao diện DTI (Data Interface), SGI (Signal Interface), MXI (Mailbox Interface) nằm trên lớp API (Application Programming Interface). Bên dưới lớp API là các khối chức
 năng: ALI (Application Layer Interface), PMS (Peripheral Message Specification), LLI (Lower Layer Interface), PDL (Peripherals Data Link). Mũi tên hai chiều nối giữa khối PDC (Process Data Channel) và
 lớp API thể hiện luồng dữ liệu quá trình. Các lớp giao thức được đánh số thứ tự từ dưới lên: lớp 1 là PHY (Physical Layer), lớp 2 là BLL (Basic Link Layer), lớp 7 bao gồm các khối ALI, PMS, LLI, PDL.
@@ -5630,7 +6605,16 @@ chất cục bộ, gọi là bus cục bộ hay bus ngoại vi, thường đư�
 khoảng cách tương đối lớn (bus lắp đặt hoặc bus xa).
 Một điểm đặc biệt là cả đường đi và đường về của mạch vòng đều được đặt trong một cáp truyền duy nhất đi qua tất cả các trạm, tạo ra cảm giác là mạng có cấu trúc đường thẳng hoặc cấu trúc cây.
 > **[Mô tả hình minh họa — trang PDF 210]**
-> Sơ đồ cấu trúc mạng INTERBUS tiêu biểu (Hình 4.21) gồm một bus chính thẳng đứng nối từ Bus master xuống, với các nhánh rẽ qua Bộ nối bus. Các nhánh ngang thể hiện bus ngoại vi (bus cục bộ) max.
+> **Hình 4.21: Cấu trúc mạng INTERBUS tiêu biểu**
+>
+> Sơ đồ khối mô tả cấu trúc liên kết của mạng INTERBUS, bao gồm một bus vòng chính (đường đi và đường về trong cùng một cáp) nối các bộ nối bus (Bộ nối bus) theo cấu trúc đường thẳng hoặc cây. Ở trên cùng là khối "Bus master" được nối xuống một chuỗi các khối "Bộ nối bus" xếp theo chiều dọc. Từ các bộ nối bus này tỏa ra các nhánh bus phụ kết nối tới các khối thiết bị (hình chữ nhật). Các nhãn và giới hạn độ dài hiển thị trên hình:
+> - Nhánh bên phải phía trên: nhãn "bus ngoại vi (bus cục bộ)" với giới hạn "max. 10m" cho toàn nhánh, và "max. 1.5m" cho khoảng cách giữa các thiết bị trên nhánh.
+> - Nhánh bên trái: nhãn "bus xa" với giới hạn "max. 400m" cho toàn nhánh.
+> - Nhánh bên phải phía dưới: nhãn "bus lắp đặt" với giới hạn "max. 50m".
+> - Trên trục dọc chính giữa các bộ nối bus có ghi "max. 400m" cho khoảng cách tổng của bus vòng chính.
+> Các mũi tên hai chiều thể hiện phạm vi độ dài tối đa của từng đoạn bus. Sơ đồ cho thấy mạng INTERBUS sử dụng cùng một cáp truyền cho cả đường đi và đường về qua tất cả các trạm, tạo cảm giác mạng có cấu trúc đường thẳng hoặc cấu trúc cây.
+>
+> *Ngữ cảnh trên trang:* Hình 4.21 minh họa cấu trúc mạng INTERBUS tiêu biểu được mô tả trong phần 4.5 INTERBUS, cho thấy cách các module và thiết bị được ghép nối qua bus vòng với các giới hạn độ dài cáp khác nhau.
 10m, bus lắp đặt max. 50m và bus xa max. 400m; khoảng cách tối đa giữa các thiết bị trên nhánh ngang là max. 1.5m, và khoảng cách bus chính tối đa là max. 400m. Mũi tên hai chiều trên bus chính và các
 nhánh biểu thị luồng dữ liệu hai hướng giữa Bus master và các thiết bị.
 Hình 4.21: Cấu trúc mạng INTERBUS tiêu biểu
@@ -5663,7 +6647,15 @@ Trong một chu kỳ bus, trạm chủ sẽ đọc từ bộ nhớ đệm và g�
 dịch chuyển đó sẽ lần lượt tới từng trạm. Mỗi thiết bị được cấp phát một khe thời gian tương ứng với một "khoang" trong thanh ghi để thực hiện chức năng trao đổi dữ liệu. Khoảng thời gian đó cho phép
 một trạm đọc dữ liệu đầu vào hoặc/và ghi dữ liệu đầu ra trong khoang riêng. Thời gian tổng cộng mà tất cả các trạm cần sẽ tương đương với chiều dài của khung tổng hợp.
 > **[Mô tả hình minh họa — trang PDF 212]**
-> Sơ đồ minh họa nguyên tắc hoạt động của INTERBUS theo cơ chế dịch chuyển vòng (shift register). Sơ đồ gồm 5 khối: Master ở bên trái, Slave 1, Slave 2, Slave 3, Slave 4 xếp thành vòng tròn. Trong
+> **Hình 4.22: Nguyên tắc làm việc của INTERBUS**
+>
+> Sơ đồ khối minh họa nguyên tắc hoạt động của mạng INTERBUS theo cơ chế thanh ghi dịch (shift register) vòng tròn. Sơ đồ gồm 5 khối chức năng được bố trí thành một vòng kín: khối "Master" ở bên trái, các khối "Slave 1", "Slave 2" ở hàng trên (từ trái sang phải), "Slave 3", "Slave 4" ở hàng dưới (từ phải sang trái).
+>
+> Trong khối Master có hai thanh ghi dịch (được chú thích là "Thanh ghi") nằm ở phía trên và phía dưới, được nối với nhau bằng các đường nét đứt tạo thành một khối hình chữ nhật ở giữa có nhãn "Bộ nhớ ảnh quá trình". Mỗi thanh ghi được vẽ dưới dạng một dãy gồm 6 ô vuông nhỏ liền nhau. Các khối Slave 1, Slave 2, Slave 3, Slave 4 cũng chứa một thanh ghi dịch tương tự với 6 ô vuông.
+>
+> Các mũi tên nối các khối thể hiện luồng dữ liệu và chiều dịch chuyển của khung dữ liệu: từ Master (thanh ghi trên) đi sang phải tới Slave 1, rồi sang Slave 2; từ Slave 2 đi xuống dưới và sang trái tới Slave 3; từ Slave 3 đi sang trái tới Slave 4; từ Slave 4 đi sang trái quay trở về Master (thanh ghi dưới). Trên các đường nối giữa các khối có các ký hiệu hình trụ nhỏ (biểu thị đường truyền vật lý) và các mũi tên lớn chỉ chiều truyền dữ liệu. Như vậy, dữ liệu được dịch chuyển tuần tự qua từng trạm theo một vòng khép kín, mỗi trạm được cấp phát một khe thời gian tương ứng với một "khoang" trong thanh ghi để thực hiện trao đổi dữ liệu.
+>
+> *Ngữ cảnh trên trang:* Hình 4.22 minh họa khái quát nguyên tắc làm việc theo cơ chế thanh ghi dịch (shift register) của INTERBUS, trong đó trạm chủ đọc bộ nhớ đệm và gửi khung tổng hợp dữ liệu đầu ra của tất cả các trạm theo chiều xoay vòng quy định sẵn.
 khối Master có hai thanh ghi (Thanh ghi) ở trên và dưới, nối với nhau qua Bộ nhớ ảnh quá trình (process image memory) bằng các đường nét đứt. Luồng dữ liệu đi theo chiều mũi tên từ Master → Slave 1 →
 Slave 2 → Slave 3 → Slave 4 → quay về Master, tạo thành vòng khép kín. Mỗi khối Slave chứa một thanh ghi 8 ô, dữ liệu được dịch chuyển tuần tự qua từng trạm theo chu kỳ bus.
 Hình 4.22: Nguyên tắc làm việc của INTERBUS
@@ -5716,7 +6708,15 @@ Trong việc truyền dẫn ở lớp 1, INTERBUS sử dụng chế độ không
 được bổ sung 5 bit, bao gồm các bit khởi đầu và kết thúc cũng như các thông tin bổ trợ khác như kiểu bức điện, kiểu và thứ tự chu trình. *Hình 4.25* minh họa cấu trúc các bức điện được xây dựng ở lớp
 1 của INTERBUS.
 > **[Mô tả hình minh họa — trang PDF 215]**
-> Sơ đồ cấu trúc bức điện INTERBUS (lớp 1) gồm ba phần: Thông báo trạng thái, Bức điện dữ liệu và Bức điện dữ liệu. Phần Thông báo trạng thái có chuỗi bit 110101101110 và nhãn Loop..., với các mũi
+> **Hình 4.25: Cấu trúc bức điện INTERBUS (lớp 1)**
+>
+> Sơ đồ dạng chuỗi bit mô tả cấu trúc bức điện INTERBUS (lớp 1), được chia thành các phần từ trái sang phải: 'Thông báo trạng thái', 'Bức điện dữ liệu', 'Bức điện dữ liệu', và 'Bức điện dữ liệu'. 
+>
+> Phần 'Thông báo trạng thái' bắt đầu bằng chuỗi bit '1 1 0 1 0 1 1 0 1 0 1' (11 bit) theo sau là nhãn 'Loop...'. Các mũi tên chỉ ra cấu trúc bit: bit đầu tiên '1' là 'Start bit', tiếp theo là 'Kiểu chu trình' (3 bit '1 0 1'), 'Thứ tự chu trình' (3 bit '0 1 1'), 'Kiểu bức điện' (3 bit '0 1 0'), và bit cuối '1' là 'Stop bit'. 
+>
+> Tiếp theo là các 'Bức điện dữ liệu'. Một bức điện bắt đầu bằng '0 1 1 1 0 ... back', với các mũi tên chỉ ra: bit '0' là 'Start bit', '1 1 1' là 'Kiểu chu trình', '0' là 'Thứ tự chu trình', và '1' là 'Kiểu bức điện'. Bức điện tiếp theo có cấu trúc '0 1 1 1 0 Byte dữ liệu 0', với các mũi tên chỉ ra: bit '0' là 'Start bit', '1 1 1' là 'Kiểu chu trình', '0' là 'Thứ tự chu trình', '1' là 'Kiểu bức điện', và bit '0' cuối cùng là 'Stop bit'.
+>
+> *Ngữ cảnh trên trang:* Hình minh họa cấu trúc bức điện INTERBUS (lớp 1) được đề cập trong đoạn văn bản ngay bên dưới, giải thích về các thông báo trạng thái 5 bit và cấu trúc bức điện dữ liệu.
 tên chỉ ra: Start bit, Kiểu chư trình, Thứ tự chư trình, Kiểu bức điện, Stop bit. Phần Bức điện dữ liệu thứ nhất có chuỗi bit 01110...back, với các mũi tên chỉ ra: Start bit, Kiểu chư trình, Thứ tự
 chư trình, Kiểu bức điện, Stop bit. Phần Bức điện dữ liệu thứ hai có chuỗi bit 01110, nhãn Byte dữ liệu và bit 0, với các mũi tên chỉ ra: Start bit, Kiểu chư trình, Thứ tự chư trình, Kiểu bức điện,
 Stop bit.
@@ -5824,7 +6824,17 @@ vai trò là nút trung tâm trong cấu trúc hình sao. Việc thay thế các
 - Sử dụng bus trường nối PLC với các thiết bị vào/ra phân tán (b)
 - Sử dụng một hệ thống bus như AS-i nối PLC trực tiếp với các cảm biến và cơ cấu chấp hành (a).
 > **[Mô tả hình minh họa — trang PDF 219]**
-> Hình 4.26 minh họa ba phương thức ghép nối cảm biến và cơ cấu chấp hành số với PLC: a) Nối điểm-điểm cổ điển: PLC (khối PS và CPU) kết nối trực tiếp bằng các đường riêng lẻ tới từng cảm biến/cơ cấu
+> **Hình 4.26: Ghép nối cảm biến và cơ cấu chấp hành số với AS-i**
+>
+> Hình 4.26 là sơ đồ so sánh ba kiểu ghép nối cảm biến/cơ cấu chấp hành số với PLC, bố trí thành ba cột từ trái sang phải, mỗi cột có nhãn a), b), c).
+>
+> - Cột a) "Nối điểm-điểm cổ điển": một khối PLC ở trên cùng, bên trong chia thành hai ô nhỏ ghi "PS" và "CPU"; phía dưới khối PLC là một hàng các cổng/đầu nối (khoảng 6 ô nhỏ). Từ các cổng này, các đường nối riêng rẽ (điểm-điểm) kéo xuống bốn khối hình chữ nhật nhỏ xếp ngang hàng, có nhãn chung bên dưới là "Cảm biến/cơ cấu chấp hành".
+> - Cột b) "Bus trường với vào/ra phân tán": khối trên cùng có nhãn "PLC với giao diện bus trường", bên trong gồm "PS" và "CPU". Từ khối này có một đường bus kéo xuống, phân nhánh tới hai khối vào/ra phân tán đặt cạnh nhau; mỗi khối có một hàng cổng/đầu nối phía dưới. Giữa hai khối này có dòng chữ "Vào/ra phân tán". Từ mỗi khối vào/ra phân tán, các đường nối riêng rẽ kéo xuống ba khối cảm biến/cơ cấu chấp hành nhỏ; nhãn chung bên dưới là "Cảm biến/cơ cấu chấp hành".
+> - Cột c) "AS-Interface": khối trên cùng có nhãn "PLC với giao diện AS-i", bên trong gồm "PS" và "CPU". Một đường duy nhất kéo xuống tới một đường bus ngang, từ đó phân nhánh xuống bốn khối cảm biến/cơ cấu chấp hành nhỏ xếp ngang hàng; nhãn chung bên dưới là "Cảm biến/cơ cấu chấp hành".
+>
+> Sơ đồ cho thấy sự khác biệt: (a) nối điểm-điểm cổ điển dùng nhiều đường dây riêng từ PLC tới từng thiết bị; (b) bus trường dùng bus chung tới các trạm vào/ra phân tán rồi mới nối tới thiết bị; (c) AS-Interface dùng một đường bus duy nhất nối trực tiếp PLC với các cảm biến/cơ cấu chấp hành. Các chữ trong hình đều đọc được rõ, không có ký hiệu hay giá trị số cụ thể nào khác ngoài các nhãn nêu trên.
+>
+> *Ngữ cảnh trên trang:* Hình 4.26 minh họa các phương thức ghép nối cảm biến và cơ cấu chấp hành số với PLC, làm cơ sở cho phần kiến trúc giao thức AS-i được trình bày ngay bên dưới.
 chấp hành. b) Bus trường với vào/ra phân tán: PLC với giao diện bus trường kết nối tới các khối vào/ra phân tán, từ đó các khối này nối tới cảm biến/cơ cấu chấp hành. c) AS-Interface: PLC với giao
 diện AS-i kết nối tới một bus chung, các cảm biến/cơ cấu chấp hành được gắn trên bus này.
 Hình 4.26: Ghép nối cảm biến và cơ cấu chấp hành số với AS-i
@@ -5856,7 +6866,11 @@ PC hay CNC, hoặc có thể là một bộ nối bus trường (fieldbus couple
 PROFIBUS-DP) với mạng AS-i. Các trạm tờ còn lại có thể là một module tích cực ghép nối với tối đa 4 bộ cảm biến hoặc cơ cấu chấp hành thông thường, hoặc chính là một cảm biến/cơ cấu chấp hành có tích
 hợp giao diện AS-i (trạm tờ) được nối trực tiếp hay qua một bộ chia với đường truyền.
 > **[Mô tả hình minh họa — trang PDF 220]**
-> Sơ đồ khối minh họa nguyên tắc ghép nối thiết bị trong mạng AS-i: Trên cùng là khối 'AS-i Master (PC, PLC, CNC, ..)' kết nối xuống hai đường truyền (bus) song song. Góc trái có khối 'Nguồn DC' cấp
+> **Hình 4.27: Nguyên tắc ghép nối thiết bị trong một hệ AS-i**
+>
+> Sơ đồ khối minh họa nguyên tắc ghép nối thiết bị trong một hệ thống mạng AS-i. Ở phía trên cùng là khối trung tâm có nhãn "AS-i Master (PC, PLC, CNC, ..)", đóng vai trò trạm chủ duy nhất. Khối này được nối xuống một đường truyền ngang (bus) gồm hai dây song song tượng trưng cho cáp AS-i. Ở đầu bên trái của đường truyền có khối "Nguồn DC" cấp nguồn cho mạng; các điểm kết nối trên đường truyền được biểu diễn bằng các chấm tròn đen. Từ đường truyền, các nhánh rẽ xuống kết nối tới các thiết bị tớ (slave) theo ba cách: (1) nhánh thứ nhất đi qua khối "AS-i Slave" có ghi "Bộ nối tích cực", từ đó tỏa ra 4 nhánh nối tới 4 khối nhỏ ghi "S/A" (cảm biến/cơ cấu chấp hành thông thường); (2) nhánh thứ hai đi qua khối "Bộ chia", từ đó tỏa ra 4 nhánh nối tới 4 khối "S/A" (cảm biến/cơ cấu chấp hành là AS-i Slave); (3) nhánh thứ ba nối trực tiếp từ đường truyền xuống 2 khối "S/A" ở phía bên phải. Dưới sơ đồ có hai chú thích: "Cảm biến/cơ cấu chấp hành thông thường" (dưới nhóm 4 khối S/A bên trái) và "Cảm biến/cơ cấu chấp hành là AS-i Slave" (dưới nhóm 4 khối S/A giữa và 2 khối S/A bên phải). Sơ đồ cho thấy các thiết bị có thể được nối trực tiếp hoặc qua bộ chia/bộ nối tích cực, và không sử dụng trở đầu cuối.
+>
+> *Ngữ cảnh trên trang:* Hình 4.27 minh họa đoạn văn trong mục 4.6.2 Cấu trúc mạng và cáp truyền, mô tả một trạm chủ duy nhất kiểm soát toàn bộ hoạt động giao tiếp trong mạng AS-i và cách các trạm tớ (slave) cùng cảm biến/cơ cấu chấp hành được ghép nối với đường truyền.
 nguồn cho bus. Nhánh bên trái: từ bus nối xuống khối 'AS-i Slave - Bộ nối tích cực', khối này tỏa ra 4 nhánh nối tiếp đến 4 khối 'S/A' (cảm biến/cơ cấu chấp hành thông thường). Nhánh giữa: từ bus nối
 xuống 'Bộ chia', tỏa ra 4 nhánh đến 4 khối 'S/A' (cảm biến/cơ cấu chấp hành là AS-i Slave). Nhánh bên phải: từ bus nối trực tiếp xuống 2 khối 'S/A' (cảm biến/cơ cấu chấp hành là AS-i Slave). Các đường
 nối thể hiện chiều truyền thông và cấp nguồn từ master/nguồn đến các thiết bị slave.
@@ -5874,7 +6888,25 @@ Trên Hình 4.28 là sơ đồ một cấu hình mạng AS-i tiêu biểu, sử 
 chứa các vi mạch Slave-ASIC có thể ghép nối với 4 cảm biến/cơ cấu chấp hành thông thường. Ngược lại, một module thụ động chỉ có vai trò là một bộ chia kênh cho các thiết bị có tích hợp vi mạch giao
 diện mạng.
 > **[Mô tả hình minh họa — trang PDF 221]**
-> Sơ đồ cấu hình mạng AS-i tiêu biểu (Hình 4.28) gồm: phía trên bên trái là bộ điều khiển khả trình S7-300, gắn module chủ AS-i Master CP 342-2 kết nối xuống đường trục (bus). Trên đường trục có các
+> **Hình 4.28: Ví dụ cấu hình mạng AS-i**
+>
+> Sơ đồ cấu trúc mạng AS-i tiêu biểu, mô tả sự kết nối giữa một trạm chủ (AS-i Master) với các trạm tớ (AS-i Slave) và các thiết bị chấp hành/cảm biến thông qua đường trục và đường nhánh.
+>
+> Các thành phần chính và kết nối:
+> - **AS-i Master CP 342-2**: Được gắn vào bộ điều khiển khả trình **S7-300** (hình khối lớn bên trái). Đây là trạm chủ của mạng.
+> - **Nguồn AS-i**: Khối nguồn cấp nằm ở phía dưới bên trái, kết nối với đường trục của mạng.
+> - **Đường trục (Đường trục)**: Đường truyền chính kết nối từ AS-i Master và Nguồn AS-i, chạy ngang qua sơ đồ.
+> - **Module thụ động (không có Slave-ASIC)**: Kết nối trực tiếp vào đường trục. Từ module này, các đường nhánh tỏa ra kết nối với các thiết bị **Chấp hành/cảm biến với Slave-ASIC**.
+> - **Module tích cực (với Slave-ASIC)**: Kết nối trực tiếp vào đường trục. Từ module này, các đường nhánh kết nối với các thiết bị **Chấp hành/cảm biến không có Slave-ASIC**.
+> - **Module tích cực hoặc thụ động**: Kết nối với đường trục thông qua một **Đường nhánh**.
+> - **Chấp hành hoặc cảm biến ghép trục tiếp**: Thiết bị này được kết nối trực tiếp vào đường trục mà không qua module trung gian.
+>
+> Chú thích (Legend):
+> - Ký hiệu hình chữ nhật màu đen đứt đoạn được chú thích là **Trạm tớ AS-i** (AS-i Slave station).
+>
+> Sơ đồ thể hiện luồng dữ liệu và nguồn từ trạm chủ trung tâm (S7-300/CP 342-2) phân bố xuống các thiết bị trường thông qua cấu trúc mạng dạng cây với đường trục và các nhánh.
+>
+> *Ngữ cảnh trên trang:* Đoạn văn trên Hình 4.28 mô tả sơ đồ một cấu hình mạng AS-i tiêu biểu sử dụng sản phẩm của hãng Siemens, với bộ điều khiển khả trình S7-300 và module CP 342-2 đóng vai trò trạm chủ.
 nhánh nối tới: module thụ động (không có Slave-ASIC) nối với các chấp hành/cảm biến có Slave-ASIC; module tích cực (với Slave-ASIC) nối với các chấp hành/cảm biến không có Slave-ASIC; và một module
 tích cực hoặc thụ động nối tới chấp hành hoặc cảm biến ghép trực tiếp. Phía dưới bên trái là nguồn AS-i cấp nguồn cho đường trục. Đường nhánh nối từ đường trục xuống module tích cực/thụ động. Chú
 thích: ô vuông đen là Trạm tổ AS-i.
@@ -5914,7 +6946,25 @@ Các bức điện của AS-i được xây dựng trên nguyên tắc đơn gi�
 *lời gọi*) có chiều dài cố định là 14 bit và tất cả các bức điện đáp ứng từ các trạm tớ (thuật ngữ AS-i: *trả lời*) đều có chiều dài cố định là 7 bit. Cấu trúc của chúng được minh họa trên *Hình
 4.29*.
 > **[Mô tả hình minh họa — trang PDF 223]**
-> Hình 4.30 mô tả cấu trúc các lệnh gọi từ trạm chủ AS-i dưới dạng bảng, gồm 9 hàng lệnh: Trao đổi dữ liệu, Đặt tham số, Đặt địa chỉ, Reset trạm tở, Xóa địa chỉ mặc định, Đọc cấu hình vào/ra, Đọc mã
+> **Hình 4.30: Cấu trúc các lệnh gọi từ trạm chủ AS-i**
+>
+> Hình 4.30 là bảng liệt kê 9 loại lệnh gọi (command) từ trạm chủ AS-i, mỗi lệnh được biểu diễn dưới dạng một chuỗi bit từ trái sang phải. Bảng có hai cột: cột bên trái là tên lệnh bằng tiếng Việt, cột bên phải là cấu trúc bit tương ứng. Các bit được in trong các ô riêng biệt, bao gồm các bit cố định (0, 1), các trường địa chỉ A4 A3 A2 A1 A0, các trường dữ liệu/tham số D3 D2 D1 D0 hoặc P3 P2 P1 P0, bit chẵn lẻ P và bit kết thúc 1. Cụ thể từng lệnh như sau:
+>
+> | Tên lệnh | Cấu trúc bit |
+> |---|---|
+> | Trao đổi dữ liệu | 0 0 A4 A3 A2 A1 A0 0 D3 D2 D1 D0 P 1 |
+> | Đặt tham số | 0 0 A4 A3 A2 A1 A0 0 P3 P2 P1 P0 P 1 |
+> | Đặt địa chỉ | 0 0 0 0 0 0 0 A4 A3 A2 A1 A0 P 1 |
+> | Reset trạm tớ | 0 1 A4 A3 A2 A1 A0 1 1 1 0 0 P 1 |
+> | Xóa địa chỉ mặc định | 0 1 A4 A3 A2 A1 A0 0 0 0 0 0 P 1 |
+> | Đọc cấu hình vào/ra | 0 1 A4 A3 A2 A1 A0 1 0 0 0 0 P 1 |
+> | Đọc mã căn cước | 0 1 A4 A3 A2 A1 A0 1 0 0 0 1 P 1 |
+> | Đọc trạng thái | 0 1 A4 A3 A2 A1 A0 1 1 1 0 P 1 |
+> | Đọc và xóa trạng thái | 0 1 A4 A3 A2 A1 A0 1 1 1 1 P 1 |
+>
+> Tất cả các lệnh đều có bit đầu tiên (bên trái) là 0, bit cuối cùng (bên phải) là 1, và bit P là bit chẵn lẻ. Các trường A4-A0 đại diện cho địa chỉ trạm tớ (5 bit). Các trường D3-D0 hoặc P3-P0 đại diện cho dữ liệu hoặc tham số (4 bit). Mỗi lệnh có độ dài 14 bit. Bảng không có thêm chú thích nào khác ngoài tên lệnh và cấu trúc bit.
+>
+> *Ngữ cảnh trên trang:* Hình 4.30 minh họa cấu trúc các lệnh gọi từ trạm chủ AS-i, được đề cập trong đoạn văn ngay trên hình nói về 9 loại lệnh gọi mà AS-i phân biệt.
 căn cước, Đọc trạng thái, Đọc và xóa trạng thái. Mỗi hàng biểu diễn chuỗi bit của khung truyền, bắt đầu bằng 0, 0, các bit địa chỉ A4-A0, tiếp theo là các bit dữ liệu/tham số (D3-D0, P3-P0, hoặc các
 bit 0/1 cố định), kết thúc bằng bit P và 1; riêng lệnh Reset trạm tở có thêm các bit 1 ở vị trí điều khiển.
 Hình 4.29: Cấu trúc bức điện AS-i
@@ -5963,7 +7013,25 @@ cầu đơn giản và hiệu suất của các bức điện, nên khả năng 
 Từ các lý do nêu trên, một phương pháp mã hóa bit mới được đưa ra - phương pháp điều chế xung xoay chiều APM (Alternate Pulse Modulation). APM có thể xem như sự kết hợp giữa hai phương pháp AFP
 (Alternate Flanks Pulse) và mã Manchester (xem phần 2.7). Hình 4.31 minh họa nguyên lý làm việc của phương pháp này.
 > **[Mô tả hình minh họa — trang PDF 224]**
-> Sơ đồ minh họa nguyên lý mã hóa đường truyền AS-i sử dụng phương pháp APM (Alternate Pulse Modulation), chia làm hai phần Bên gửi và Bên nhận với các dạng tín hiệu theo thời gian từ trên xuống
+> **Hình 4.31: Mã hóa đường truyền AS-i sử dụng phương pháp APM**
+>
+> Hình 4.31 là sơ đồ dạng biểu đồ xung (timing diagram) minh họa nguyên lý mã hóa đường truyền AS-i sử dụng phương pháp APM (Alternate Pulse Modulation). Sơ đồ được chia thành hai phần chính: "Bên gửi" (phía trên) và "Bên nhận" (phía dưới), với các tín hiệu được biểu diễn theo thời gian từ trái sang phải.
+>
+> Phần "Bên gửi" gồm 3 tín hiệu:
+> - "Dãy bit gửi đi": Biểu diễn dãy bit số với các mức cao/thấp, bao gồm các bit được ghi nhãn lần lượt là 0, 0, 1, 0.
+> - "Mã Manchester": Biểu diễn dạng sóng vuông của mã Manchester tương ứng với dãy bit trên. Mỗi bit được mã hóa thành một chuyển tiếp (sườn lên hoặc sườn xuống) ở giữa khoảng thời gian bit.
+> - "Dòng phát": Biểu diễn dạng sóng dòng điện phát, có trục tung ghi giá trị "60mA". Dòng phát có dạng xung tương ứng với các sườn của mã Manchester.
+>
+> Phần "Tín hiệu điện áp trên đường truyền" nằm giữa sơ đồ, biểu diễn dạng sóng điện áp với trục tung có các mức "+2V" và "-2V". Tín hiệu này bao gồm các xung dương và xung âm tương ứng với các sườn lên và sườn xuống của dòng phát.
+>
+> Phần "Bên nhận" gồm 3 tín hiệu:
+> - "Xung âm được phát hiện": Biểu diễn các xung vuông dương tương ứng với việc phát hiện các xung âm trên đường truyền.
+> - "Xung dương được phát hiện": Biểu diễn các xung vuông dương tương ứng với việc phát hiện các xung dương trên đường truyền.
+> - "Dãy bit được tái tạo": Biểu diễn dãy bit số được khôi phục, với các bit được ghi nhãn lần lượt là 0, 0, 1, 0, khớp với dãy bit gửi đi ban đầu.
+>
+> Các đường nét đứt thẳng đứng nối các sự kiện tương ứng giữa các tín hiệu, cho thấy mối quan hệ thời gian giữa dãy bit gửi, mã Manchester, dòng phát, tín hiệu điện áp trên đường truyền và các xung được phát hiện ở bên nhận.
+>
+> *Ngữ cảnh trên trang:* Hình 4.31 minh họa nguyên lý làm việc của phương pháp mã hóa bit mới APM (Alternate Pulse Modulation) được trình bày trong đoạn văn phía trên, cho thấy quá trình biến đổi dãy bit gửi đi thành mã Manchester, dòng phát, tín hiệu điện áp trên đường truyền và quá trình tái tạo dãy bit ở bên nhận.
 dưới. Phần Bên gửi gồm: Dãy bit gửi đi (ví dụ 0 0 1 0) dạng xung vuông; Mã Manchester tương ứng với các chuyển mức tại giữa mỗi bit; Dòng phát có dạng xung dòng điện đạt 60mA, mỗi sườn lên/xuống của
 mã Manchester tạo một xung dòng. Phần giữa là Tín hiệu điện áp trên đường truyền, dao động giữa +2V và -2V: sườn lên của dòng phát tạo xung điện áp âm, sườn xuống tạo xung điện áp dương. Phần Bên nhận
 gồm: Xung âm được phát hiện; Xung dương được phát hiện; Dãy bit được tái tạo (0 0 1 0) khớp với dãy bit gửi đi. Các đường nét đứt thẳng đứng nối các sự kiện tương ứng giữa bên gửi và bên nhận.
@@ -6047,7 +7115,11 @@ Lớp vật lý được thực hiện dựa theo chuẩn IEC 1158-2 (nay là IE
 Specification (FMS) giống như PROFIBUS (xem 4.1.6). Lớp con FAS (Fieldbus Access Sublayer) có chức năng liên kết FMS với lớp liên kết dữ liệu. Các chương trình ứng dụng nằm ngoài phạm vi của mô hình
 OSI, được mô tả dưới dạng các khối chức năng (Function Block, FB) và một ngôn ngữ mô tả thiết bị (Device Description Language, DDL).
 > **[Mô tả hình minh họa — trang PDF 228]**
-> Sơ đồ kiến trúc giao thức Foundation Fieldbus mô tả mô hình phân lớp theo OSI: phía trên cùng là 'Chương trình ứng dụng' (hình elip), bên dưới là bảng phân lớp gồm Lớp 7 chứa FMS và FAS, Lớp 3-6
+> **Hình 4.32: Kiến trúc giao thức Foundation Fieldbus**
+>
+> Sơ đồ khối thể hiện kiến trúc giao thức của Foundation Fieldbus, được sắp xếp theo các lớp từ trên xuống dưới. Phía trên cùng là một hình elip chứa dòng chữ "Chương trình ứng dụng", nằm ngoài mô hình OSI. Bên dưới là một bảng hình chữ nhật gồm các hàng tương ứng với các lớp: hàng đầu tiên bên trái ghi "Lớp 7", bên phải là hai ô xếp chồng lên nhau, ô trên ghi "FMS" và ô dưới ghi "FAS"; hàng thứ hai bên trái ghi "Lớp 3-6", bên phải là ô ghi "Không thể hiện"; hàng thứ ba bên trái ghi "Lớp 2", bên phải là ô ghi "Lớp liên kết dữ liệu"; hàng cuối cùng bên trái ghi "Lớp 1", bên phải là ô ghi "Lớp vật lý". Ở phía bên phải của bảng, một dấu ngoặc nhọn bao quanh các hàng từ Lớp 7 đến Lớp 2 (bao gồm FMS, FAS, Không thể hiện và Lớp liên kết dữ liệu), kèm theo dòng chữ "Ngăn truyền thông" chỉ phạm vi các lớp giao thức truyền thông. Sơ đồ cho thấy FMS và FAS thuộc Lớp 7, các lớp 3-6 không được thể hiện, Lớp 2 là lớp liên kết dữ liệu và Lớp 1 là lớp vật lý.
+>
+> *Ngữ cảnh trên trang:* Đoạn văn trước Hình 4.32 mô tả việc thực hiện lớp vật lý theo chuẩn IEC 1158-2 và ISA S50.02-1992, lớp liên kết dữ liệu theo IEC/ISA DLL, lớp ứng dụng với dịch vụ FMS và lớp con FAS, đồng thời giải thích các chương trình ứng dụng nằm ngoài mô hình OSI.
 ghi 'Không thể hiện', Lớp 2 là 'Lớp liên kết dữ liệu', Lớp 1 là 'Lớp vật lý'. Dấu ngoặc nhọn bên phải gộp Lớp 7, Lớp 3-6 và Lớp 2 với nhãn 'Ngăn truyền thông'. Chú thích hình: 'Hình 4.32: Kiến trúc
 giao thức Foundation Fieldbus'.
 Hình 4.32: Kiến trúc giao thức Foundation Fieldbus
@@ -6076,7 +7148,21 @@ Bảng 4.9: Các loại cáp điện Foundation Fieldbus
 Foundation Fieldbus hỗ trợ các cấu trúc mạng khác nhau như đường trục/đường nhánh, daisy-chain và hình sao (Hình 4.33). Trong nhiều trường hợp cũng có thể sử dụng cách ghép nối điểm-điểm, tuy nhiên
 cách này không mang nhiều lợi ích của một hệ bus trường.
 > **[Mô tả hình minh họa — trang PDF 229]**
-> Sơ đồ minh họa các cấu trúc mạng Foundation Fieldbus (Hình 4.33), gồm một Bus điều khiển/Bus hệ thống ở trên cùng kết nối xuống khối Fieldbus I/O hoặc PLC. Từ khối này tỏa ra bốn kiểu đấu nối:
+> **Hình 4.33: Các cấu trúc mạng Foundation Fieldbus**
+>
+> Hình 4.33 là sơ đồ minh họa bốn cấu trúc liên kết mạng (topology) khác nhau được Foundation Fieldbus hỗ trợ, bao gồm: điểm-điểm, đường trục/đường nhánh, daisy-chain và hình sao. Sơ đồ được bố trí theo chiều từ trên xuống dưới, với các thành phần chính:
+>
+> - Phía trên cùng bên trái là một khối hình chữ nhật đen đại diện cho thiết bị điều khiển trung tâm, được gắn nhãn "Bus điều khiển/ Bus hệ thống".
+> - Bên dưới khối này là một khối hình chữ nhật khác với các đường kẻ dọc, được gắn nhãn "Fieldbus I/O hoặc PLC".
+> - Từ khối Fieldbus I/O hoặc PLC, các đường kết nối tỏa ra để tạo thành bốn nhánh cấu trúc mạng riêng biệt, mỗi nhánh được minh họa bằng các biểu tượng thiết bị (hình tròn có hoa văn, hình bán nguyệt, hình thoi) và được dán nhãn tương ứng bên dưới:
+>   1. **Điểm-điểm**: Đường kết nối trực tiếp từ khối trung tâm đến một cặp thiết bị (một hình tròn và một hình bán nguyệt).
+>   2. **Đường trục/đường nhánh**: Một đường trục chính kéo dài, từ đó các nhánh rẽ ra kết nối đến các thiết bị (một hình tròn, một hình bán nguyệt và một hình thoi).
+>   3. **Daisy-chain**: Các thiết bị được kết nối nối tiếp nhau thành một chuỗi (hình tròn, hình bán nguyệt, hình thoi).
+>   4. **Hình sao**: Từ một điểm nút trung tâm được gắn nhãn "Hộp chia", các đường kết nối tỏa ra như hình ngôi sao đến các thiết bị đầu cuối (hình tròn, hình bán nguyệt, hình thoi).
+>
+> Sơ đồ thể hiện rõ cách các thiết bị fieldbus có thể được kết nối vật lý với nhau và với bộ điều khiển trung tâm thông qua các cấu trúc liên kết khác nhau.
+>
+> *Ngữ cảnh trên trang:* Đoạn văn bản phía trên Hình 4.33 mô tả Foundation Fieldbus hỗ trợ các cấu trúc mạng khác nhau như đường trục/đường nhánh, daisy-chain và hình sao.
 Điểm-điểm (hai thiết bị nối trực tiếp), Đường trục/đường nhánh (một trục chính có các nhánh rẽ xuống thiết bị), Daisy-chain (các thiết bị nối tiếp nhau thành chuỗi) và Hình sao (qua một Hộp chia rồi
 tỏa ra các thiết bị).
 Hình 4.33: Các cấu trúc mạng Foundation Fieldbus
@@ -6091,7 +7177,17 @@ có thể lợi dụng đặc tính triệt tiêu dòng một chiều của phư
 công suất bị hạn chế trong các ứng dụng yêu cầu an toàn cháy nổ. Với dòng đầu ra của bộ phát $\pm 10\text{mA}$, mức tín hiệu mang thông tin dao động trong phạm vi 0,75 - 1,0 V. Hình 4.34 minh họa các
 mức tín hiệu trong mạng Foundation Fieldbus.
 > **[Mô tả hình minh họa — trang PDF 230]**
-> Hình 4.34 minh họa các mức tín hiệu trong mạng Foundation Fieldbus, gồm ba phần: (1) Đồ thị dòng thiết bị theo thời gian với trục dọc 'Dòng thiết bị' và trục ngang 'Thời gian', chia hai pha 'Thu'
+> **Hình 4.34: Các tín hiệu trong mạng Foundation Fieldbus**
+>
+> Hình 4.34 là sơ đồ minh họa các mức tín hiệu và cách cấp nguồn trong mạng Foundation Fieldbus, gồm ba phần: đồ thị dòng thiết bị, sơ đồ mạch mạng bus trường, và đồ thị tín hiệu bus trường.
+>
+> - Phần trên bên trái: đồ thị dòng thiết bị (trục tung: Dòng thiết bị, trục hoành: Thời gian với hai pha "Thu" và "Phát"). Trong pha Thu, dòng ở mức thấp ổn định; trong pha Phát, dòng có dạng xung vuông chuyển đổi giữa mức thấp và mức cao, với biên độ xung được chú thích là 15..20 mA.
+> - Phần dưới: sơ đồ mạch mạng bus trường, gồm một khối "Nguồn" ở bên trái cấp nguồn cho hai nhánh song song nối với đường bus. Mỗi nhánh có một điện trở 100 Ohm mắc nối tiếp với một tụ điện ký hiệu C. Ở giữa đường bus có một điểm kết nối (ký hiệu hai cực tròn) đại diện cho thiết bị bus trường; mũi tên chỉ hướng tín hiệu từ thiết bị ra bus. Nhãn "Mạng bus trường" nằm dưới sơ đồ.
+> - Phần bên phải: đồ thị tín hiệu bus trường (trục tung: Điện áp, trục hoành: Thời gian). Đồ thị thể hiện mức nền điện áp nguồn một chiều trong khoảng 9..32 V (chú thích "Nguồn 9..32 V"), và tín hiệu xoay chiều chồng lên mức nền với biên độ 0,75..1 V (chú thích "0.75..1 V").
+>
+> Hình minh họa mối quan hệ giữa dòng tiêu thụ của thiết bị khi thu/phát, cấu trúc cấp nguồn và tín hiệu truyền thông trên cùng đường bus.
+>
+> *Ngữ cảnh trên trang:* Đoạn văn trên trang mô tả phương pháp mã hóa Manchester và đặc tính cấp nguồn qua đường truyền của mạng Foundation Fieldbus, và Hình 4.34 minh họa các mức tín hiệu trong mạng này.
 và 'Phát'; trong pha Phát, dòng thiết bị có dạng xung vuông với biên độ 15..20 mA. (2) Sơ đồ mạch mạng bus trường: một nguồn DC nối song song với hai nhánh, mỗi nhánh gồm một tụ điện ký hiệu C mắc nối
 tiếp với điện trở 100 Ohm; hai đầu bus nối với thiết bị bus trường (ký hiệu mũi tên hai chiều). (3) Đồ thị điện áp bus trường theo thời gian với trục dọc 'Điện áp' và trục ngang 'Thời gian', thể hiện
 mức nguồn 9..32 V và tín hiệu bus trường dao động trong khoảng 0,75..1 V (vùng nhiễu/tín hiệu được đánh dấu).
@@ -6117,7 +7213,17 @@ thông qua một "Danh sách sống" (*Live List*). Bộ LAS lần lượt gửi
 Nếu không có nhu cầu gửi nữa, thiết bị gửi trả lại token cho bộ LAS. Thời gian tối đa một trạm được giữ token do LAS hạn chế và kiểm soát. Cơ chế giao tiếp này được sử dụng trong việc gửi các bản tin
 cảnh báo hoặc thay đổi tham số.
 > **[Mô tả hình minh họa — trang PDF 232]**
-> Hình 4.35 gồm hai sơ đồ minh họa cơ chế giao tiếp trong Foundation Fieldbus. Phần (a) 'Giao tiếp lập lịch': khối LAS Schedule (chứa các mục a, b) gửi tín hiệu CD(a) đến khối publisher; publisher
+> **Hình 4.35: Các cơ chế giao tiếp trong Foundation Fieldbus**
+>
+> Hình 4.35 là sơ đồ khối thể hiện hai cơ chế giao tiếp trong Foundation Fieldbus, được chia thành hai phần (a) và (b) xếp theo chiều dọc, mỗi phần có một thanh ngang biểu diễn bus truyền thông.
+>
+> Phần (a) có tiêu đề "(a) Giao tiếp lập lịch". Bên trái là khối "LAS" với nhãn "Schedule" và danh sách ký hiệu "a, b, ...". Một mũi tên nét đứt đi từ ký hiệu "a" trong khối LAS sang phải, trên đường đi có nhãn "CD(a)" và một mũi tên hướng xuống khối thứ nhất. Trên thanh bus có ba khối được kết nối: khối thứ nhất nhãn "publisher" chứa ô "Dữ liệu a"; khối thứ hai nhãn "subscriber" chứa ô "Dữ liệu a"; khối thứ ba nhãn "subscriber" chứa ô "Dữ liệu a". Một đường nét đứt có nhãn "Thông báo" chạy từ publisher sang phải, rẽ nhánh và có mũi tên hướng xuống hai khối subscriber, thể hiện việc publisher thông báo dữ liệu đến các subscriber theo lịch đã định.
+>
+> Phần (b) có tiêu đề "(b) Giao tiếp không lập lịch". Bên trái là khối "LAS" với nhãn "Live List" và danh sách ký hiệu "x, y, z". Một mũi tên nét đứt đi từ ký hiệu "x" sang phải, có nhãn "PT(x)" và mũi tên hướng xuống khối thứ nhất. Trên thanh bus có ba khối: khối thứ nhất nhãn "server x" chứa ô "Dữ liệu" (có thêm các ô trống xếp chồng bên dưới); khối thứ hai nhãn "y" (không có ô dữ liệu); khối thứ ba nhãn "client z" chứa ô "Dữ liệu" (có thêm các ô trống xếp chồng bên dưới). Một đường nét đứt có nhãn "Thông báo" chạy từ server x sang phải và có mũi tên hướng xuống client z, thể hiện việc server x thông báo dữ liệu đến client z theo cơ chế không lập lịch.
+>
+> Các nhãn và ký hiệu đều rõ ràng, không bị mờ; các mũi tên nét đứt biểu diễn luồng thông báo/điều khiển, còn các khối chữ nhật biểu diễn thiết bị hoặc vai trò trên bus.
+>
+> *Ngữ cảnh trên trang:* Hình 4.35 minh họa các cơ chế giao tiếp (lập lịch và không lập lịch) được mô tả trong Mục 4.7 Foundation Fieldbus, làm rõ cách Publisher/Subscriber và Server/Client trao đổi dữ liệu trên bus.
 truyền 'Thông báo' (mũi tên nét đứt) đến hai khối subscriber, mỗi khối đều chứa 'Dữ liệu a'. Phần (b) 'Giao tiếp không lập lịch': khối LAS Live List (chứa x, y, z) gửi tín hiệu PT(x) đến server x;
 server x truyền 'Thông báo' (mũi tên nét đứt) đến client z (khối chứa 'Dữ liệu'), còn khối y không nhận thông báo. Các mũi tên nét liền thể hiện luồng yêu cầu/điều khiển, mũi tên nét đứt thể hiện
 luồng thông báo/dữ liệu.
@@ -6138,13 +7244,59 @@ việc đồng bộ hóa được thực hiện cho từng bức điện thông 
 byte. Riêng các ô
 ngăn cách đầu (Start Delimiter) và ngăn cách cuối (End Delimiter) được mã hóa theo một số đồ đặc biệt, như minh họa trên Hình 4.37. Lưu ý rằng các tín hiệu N+ và N- không thay đổi giữa một chu kỳ bit.
 > **[Mô tả hình minh họa — trang PDF 233]**
-> Sơ đồ cấu trúc bức điện trong Foundation Fieldbus (Hình 4.36): Bên trái là chồng giao thức gồm các khối từ trên xuống: CHƯƠNG TRÌNH ỨNG DỤNG, FMS, FAS, LIÊN KẾT DL, LỚP VẬT LÝ. Bên phải là cấu trúc
+> **Hình 4.36: Cấu trúc bức điện trong Foundation Fieldbus**
+>
+> Sơ đồ khối minh họa cấu trúc phân lớp và quá trình đóng gói dữ liệu (encapsulation) của một bức điện (telegram) trong giao thức Foundation Fieldbus. Hình được chia làm hai phần chính: bên trái là mô hình phân lớp chức năng, bên phải là cấu trúc chi tiết của bức điện với các trường dữ liệu và kích thước tương ứng.
+>
+> **Phần bên trái (Mô hình phân lớp):**
+> Một hình oval ở trên cùng ghi "CHƯƠNG TRÌNH ỨNG DỤNG". Bên dưới là một chồng các khối hình chữ nhật xếp dọc từ trên xuống, bao gồm:
+> - Khối "FMS" (Fieldbus Message Specification).
+> - Khối "FAS" (Fieldbus Access Sublayer).
+> - Khối "LIÊN KẾT DL" (Data Link Layer).
+> - Khối "LỚP VẬT LÝ" (Physical Layer).
+>
+> **Phần bên phải (Cấu trúc bức điện):**
+> Mô tả quá trình đóng gói từ dữ liệu người dùng (User Data) xuống lớp vật lý. Các khối được xếp chồng lên nhau, mỗi khối thể hiện dữ liệu của lớp trên được bao bọc bởi thông tin điều khiển (PCI) của lớp dưới.
+> - Trên cùng là khối "USER DATA".
+> - Khối tiếp theo: Bên trái là "FMS PCI" (kích thước 4), bên phải là "USER ENCODED DATA" (kích thước 0.251). Tổng cộng khối này tạo thành "FMS PDU".
+> - Khối tiếp theo: Bên trái là "FAS PCI" (kích thước 1), bên phải là "FMS PDU" (kích thước 4.255). Tổng cộng tạo thành "FAS PDU".
+> - Khối tiếp theo: Bên trái là "DLL PCI" (kích thước 5), ở giữa là "FAS PDU" (kích thước 5.256), bên phải là "FCS" (Frame Check Sequence, kích thước 2).
+> - Khối dưới cùng (Lớp vật lý): Bao gồm các trường theo thứ tự từ trái sang phải:
+>   - "PRE-AMBLE" (Preamble): kích thước 1 (có ghi chú "(> 1 khi sử dụng bộ lặp)").
+>   - "START-DELIMITER": kích thước 1.
+>   - "FAS PDU": kích thước 8.273.
+>   - "END-DELIMITER": kích thước 1.
+>
+> **Chú thích (Legend):**
+> Phía dưới sơ đồ có phần chú giải các từ viết tắt:
+> - PCI: Protocol Control Information
+> - PDU: Protocol Data Unit
+> - DLL: Data Link Layer
+> - FCS: Frame Check Sequence
+>
+> *Ngữ cảnh trên trang:* Đoạn văn bản phía trên mô tả việc mã hóa ngăn cách đầu (Start Delimiter) và ngăn cách cuối (End Delimiter) theo sơ đồ đặc biệt như minh họa ở Hình 4.37, đồng thời lưu ý các tín hiệu N+ và N- không thay đổi giữa một chu kỳ bit.
 khung truyền từ trên xuống: USER DATA; FMS PDU gồm FMS PCI (4 bit) và USER ENCODED DATA (0..251 bit); FAS PDU gồm FAS PCI (1 bit) và FMS PDU (4..255 bit); DLL PDU gồm DLL PCI (5 bit), FAS PDU (5..256
 bit) và FCS (2 bit); lớp vật lý gồm PREAMBLE (1 bit, >1 ký tự sử dụng bộ lặp), START DELIMITER (1 bit), FAS PDU (8..273 bit) và END DELIMITER (1 bit). Chú thích: PCI là Protocol Control Information,
 PDU là Protocol Data Unit, DLL là Data Link Layer, FCS là Frame Check Sequence.
 Hình 4.36: Cấu trúc bức điện trong Foundation Fieldbus
 > **[Mô tả hình minh họa — trang PDF 233]**
-> Biểu đồ tín hiệu mã hóa các khối đầu và ngăn cách trong bức điện Foundation Fieldbus (Hình 4.37): Gồm 4 dòng tín hiệu theo thời gian từ trên xuống: CLOCK (xung vuông mức 1/0), PREAMBLE, START
+> **Hình 4.37: Mã hóa các ô khởi đầu và ngăn cách trong bức điện Foundation Fieldbus**
+>
+> Biểu đồ dạng xung (timing diagram) minh họa phương pháp mã hóa tín hiệu cho các thành phần Preamble, Start Delimiter và End Delimiter trong một bức điện Foundation Fieldbus. Biểu đồ thể hiện sự thay đổi mức điện áp theo thời gian của 4 tín hiệu xếp chồng từ trên xuống dưới, tương ứng với các hàng: CLOCK, PREAMBLE, START DELIMITER, và END DELIMITER.
+>
+> **Trục và tín hiệu:**
+> - Trục ngang biểu diễn thời gian, được chia thành các cột bởi các đường nét đứt dọc, tương ứng với các chu kỳ bit.
+> - Mỗi hàng tín hiệu (trừ CLOCK) có thang điện áp được ký hiệu bên trái với các mức: '+', '0', '-'.
+> - Hàng "CLOCK": Tín hiệu xung vuông tuần hoàn chuyển đổi giữa mức 1 và 0. Mỗi chu kỳ clock tương ứng với một ô bit.
+>
+> **Chi tiết mã hóa:**
+> - Hàng "PREAMBLE": Tín hiệu dao động tuần hoàn giữa mức '+' và '-'. Trong mỗi chu kỳ clock, tín hiệu chuyển từ '-' lên '+' ở giữa chu kỳ và giữ nguyên mức '+' cho đến hết chu kỳ. Các điểm chuyển mức được đánh dấu bằng hình thoi. Chuỗi này lặp lại liên tục.
+> - Hàng "START DELIMITER": Tín hiệu mã hóa các bit nhị phân. Các nhãn "N+" và "N-" xuất hiện phía trên các đoạn tín hiệu tương ứng. Tín hiệu chuyển đổi giữa các mức '+' và '-' tại các thời điểm xác định (được đánh dấu bằng hình thoi), tạo thành các xung có độ rộng khác nhau. Cụ thể, chuỗi tín hiệu bắt đầu bằng một xung dương (N+), sau đó là một xung âm (N-), rồi đến N+, N-, N+, N-... Các điểm chuyển mức xảy ra ở giữa các chu kỳ clock hoặc ở ranh giới chu kỳ tùy theo giá trị bit.
+> - Hàng "END DELIMITER": Tương tự như Start Delimiter, tín hiệu cũng được mã hóa bằng các xung N+ và N-. Tuy nhiên, chuỗi xung ở đây có thể khác về thứ tự hoặc độ rộng so với Start Delimiter (trong hình vẽ, chuỗi bắt đầu bằng N+, N-, N+, N-... và kết thúc bằng một xung dương kéo dài).
+>
+> Các ký hiệu hình thoi trên các đường tín hiệu đánh dấu các điểm chuyển tiếp trạng thái (transition points) của tín hiệu, giúp xác định chính xác thời điểm thay đổi mức logic so với tín hiệu Clock.
+>
+> *Ngữ cảnh trên trang:* Đoạn văn bản phía trên (tiếp nối từ trang trước) giải thích rằng ngăn cách đầu (Start Delimiter) và ngăn cách cuối (End Delimiter) được mã hóa theo một sơ đồ đặc biệt như minh họa trên Hình 4.37, và lưu ý các tín hiệu N+ và N- không thay đổi giữa một chu kỳ bit.
 DELIMITER và END DELIMITER. Các tín hiệu dữ liệu được mã hóa Manchester với các chuyển mức tại sườn xung clock, thể hiện các bit N+ và N-; các điểm lấy mẫu được đánh dấu bằng hình thoi trên sườn tín
 hiệu.
 Hình 4.37: Mã hóa các ô khởi đầu và ngăn cách trong bức điện Foundation Fieldbus
@@ -6173,7 +7325,11 @@ bool, kiểu nguyên, kiểu số thực, chuỗi bit và cấu trúc dữ liệ
 Trong FMS, mô hình thiết bị trường ảo (Virtual Field Device, VFD) đóng vai trò trung tâm. Một VFD là một đối tượng mang tính chất logic, được sử dụng để quan sát dữ liệu từ xa mô tả trong danh mục
 đối tượng. Một thiết bị thông thường có ít nhất hai VFD, như minh họa trên Hình 4.38.
 > **[Mô tả hình minh họa — trang PDF 235]**
-> Sơ đồ khối minh họa kiến trúc các thiết bị trường ảo (VFD) trong Foundation Fieldbus, chia thành hai nhánh chính từ tầng giao thức lên tầng ứng dụng. Phía trên cùng gồm hai khối: 'Ứng dụng quản trị
+> **Hình 4.38: Các thiết bị trường ảo tiêu biểu trong Foundation Fieldbus**
+>
+> Sơ đồ khối minh họa kiến trúc các thiết bị trường ảo (VFD) tiêu biểu trong một thiết bị Foundation Fieldbus, bao gồm các khối chức năng và giao diện truyền thông. Phía trên cùng của sơ đồ có hai hình elip: bên trái là 'Ứng dụng quản trị mạng và hệ thống', bên phải là 'Ứng dụng khối chức năng'. Hai hình elip này tương ứng với hai khối VFD được vẽ bằng nét đứt bên dưới. Khối nét đứt bên trái có nhãn 'VFD quản trị mạng và hệ thống', chứa hai khối hình chữ nhật nhỏ: khối trên là 'Mô tả đối tượng NMIB' và khối dưới là 'Dữ liệu đối tượng NMIB'; bên cạnh đó là một khối hình chữ nhật khác chứa 'Mô tả đối tượng SMIB' ở trên và 'Dữ liệu đối tượng SMIB' ở dưới. Khối nét đứt bên phải có nhãn 'VFD ứng dụng', chứa một khối hình chữ nhật nhỏ với 'Mô tả đối tượng FBAP' ở trên và 'Dữ liệu đối tượng FBAP' ở dưới. Các đường nối từ hai khối VFD này đi xuống một khối hình chữ nhật lớn hơn ở giữa, được chia thành bốn tầng xếp chồng từ trên xuống: FMS, FAS, DLL, PHY. Khối này đại diện cho ngăn xếp giao thức truyền thông của thiết bị. Cuối cùng, một đường thẳng nằm ngang ở dưới cùng đại diện cho bus truyền thông, kết nối với tầng PHY.
+>
+> *Ngữ cảnh trên trang:* Đoạn văn trước Hình 4.38 giải thích mô hình thiết bị trường ảo (VFD) trong FMS, và hình này minh họa cấu trúc của một thiết bị thông thường với ít nhất hai VFD.
 mạng và hệ thống' và 'Ứng dụng khối chức năng'. Tương ứng bên dưới là hai khối VFD: 'VFD quản trị mạng và hệ thống' chứa các khối 'Mô tả đối tượng NMIB' và 'Dữ liệu đối tượng NMIB' (bên trái), cùng
 'Mô tả đối tượng SMIB' và 'Dữ liệu đối tượng SMIB' (bên phải); và 'VFD ứng dụng' chứa 'Mô tả đối tượng FBAP' và 'Dữ liệu đối tượng FBAP'. Các mũi tên từ hai VFD này hội tụ xuống tầng giao thức xếp
 chồng từ trên xuống: FMS, FAS, DLL, PHY. Chú thích hình: 'Hình 4.38: Các thiết bị trường ảo tiêu biểu trong Foundation Fieldbus'.
@@ -6231,7 +7387,11 @@ Các khối biến đổi có chức năng tách biệt các khối chức năng
 đổi chứa các
 thông tin chi tiết như ngày tháng hiệu chỉnh, kiểu cảm biến hoặc cơ cấu chấp hành.
 > **[Mô tả hình minh họa — trang PDF 237]**
-> Sơ đồ khối chức năng trong một vòng kinh điều khiển (Hình 4.39): Phía trên cùng là một máy tính (PC) kết nối xuống hai khối thanh ghi (các ô chữ nhật xếp dọc). Từ hai khối này, các đường bus màu
+> **Hình 4.39: Ví dụ các khối chức năng trong một vòng kín điều khiển**
+>
+> Sơ đồ khối thể hiện cấu trúc phân cấp của một vòng kín điều khiển (closed-loop control) trong hệ thống bus. Phía trên cùng là một máy tính chủ (PC) được kết nối xuống một thanh bus ngang. Từ thanh bus này, hai nhánh song song đi xuống các khối điều khiển (được vẽ dạng hình hộp chữ nhật có các đường kẻ dọc). Mỗi khối điều khiển tiếp tục kết nối xuống một thanh bus phụ ở tầng dưới. Từ mỗi thanh bus phụ, các nhánh kết nối đến các khối chức năng (function blocks) được biểu diễn bằng các hộp nhỏ có nhãn: AI (Analog Input), PID (Proportional-Integral-Derivative), và AO (Analog Output). Các khối AI và PID được bố trí thành một cặp, trong khi AO nằm bên dưới PID. Sơ đồ cho thấy sự phân cấp từ máy tính chủ đến các thiết bị trường thông qua các bus và các khối điều khiển trung gian.
+>
+> *Ngữ cảnh trên trang:* Hình minh họa cấu trúc phân cấp của một vòng kín điều khiển trong hệ thống bus, bao gồm máy tính chủ, các bộ điều khiển và các khối chức năng I/O.
 đen rẽ nhánh xuống hai nhánh thiết bị trường. Mỗi nhánh gồm các khối chức năng: khối AI (Analog Input) nối với một cảm biến (hình tròn), khối AI thứ hai nối với thiết bị đo, khối PID và khối AO
 (Analog Output) nối với cơ cấu chấp hành (hình tròn). Các đường mũi tên thể hiện luồng tín hiệu từ cảm biến qua AI, qua bus lên PC, và từ PC qua AO/PID xuống cơ cấu chấp hành.
 Hình 4.39: Ví dụ các khối chức năng trong một vòng kín điều khiển
@@ -6249,7 +7409,39 @@ Bên cạnh ba kiểu khối cơ bản, các đối tượng sau đây cũng đ�
 Chức năng của một thiết bị được xác định bởi sự sắp xếp và liên kết giữa các khối. Các chức năng này được mô tả ra bên ngoài thông qua thiết bị trường ảo VFD, như đã nói trên đây. Đầu của một danh
 mục đối tượng ứng dụng chỉ tới một mục "Directory", tức mục đầu tiên trong ứng dụng các khối chức năng, như được minh họa trên Hình 4.40.
 > **[Mô tả hình minh họa — trang PDF 238]**
-> Sơ đồ minh họa mô tả các khối chức năng ứng dụng (Function Block Application) trong Foundation Fieldbus, gồm ba phần chính. Bên trái là khung 'Function Block Application' chứa các khối: Resource
+> **Hình 4.40: Mô tả các khối chức năng ứng dụng**
+>
+> Sơ đồ khối mô tả kiến trúc tổ chức dữ liệu và chức năng của một ứng dụng trong hệ thống Foundation Fieldbus. Hình được chia thành ba phần chính từ trái sang phải:
+>
+> 1. Phần bên trái (khung nét đứt): Nhãn **Function Block Application**. Bên trong là một sơ đồ các khối chức năng liên kết với nhau:
+>    - Khối **Resource Block** nằm trên cùng.
+>    - Bên dưới là **Transducer Block 1** kết nối với **Function Block 1**.
+>    - **Function Block 1** kết nối với các khối **Links**, **Alerts** và **View Lists**.
+>    - Một nhánh khác gồm **Transducer Block 2** kết nối với **Function Block 2**.
+>    - **Function Block 2** kết nối với **Trend Object** và **View Lists**.
+>    - Một mũi tên cong chỉ từ khối Function Block Application sang bảng Object Descriptions ở giữa.
+>
+> 2. Phần giữa: Bảng **Object Descriptions** liệt kê các chỉ mục (Index) và tiêu đề đối tượng (OD Header) tương ứng:
+>
+> | Index | OD Header |
+> | :--- | :--- |
+> | 0 | OD Header |
+> | 301 | Directory |
+> | 302 | Resource Block |
+> | 310 | Transducer Block |
+> | 360 | Link Objects |
+> | 400 | Trend Objects |
+> | 500 | Function Block |
+> | 600 | Function Block |
+> | 1000 | View Object |
+> | 2000 | View Object |
+>
+> 3. Phần bên phải: Một mũi tên cong chỉ từ bảng Object Descriptions sang một khung nét đứt có nhãn **User Application Virtual Field Device**. Bên dưới khung này là một sơ đồ khối xếp chồng gồm:
+>    - Khối **Stack** ở trên.
+>    - Khối **Physical Layer** ở dưới.
+>    - Một đường kẻ ngang bên dưới cùng có nhãn **Fieldbus**.
+>
+> *Ngữ cảnh trên trang:* Hình 4.40 minh họa cấu trúc phân cấp của một ứng dụng Foundation Fieldbus, bao gồm các khối chức năng (Function Block), các đối tượng mô tả (Object Descriptions) và giao diện với thiết bị trường ảo (Virtual Field Device).
 Block, Transducer Block 1, Function Block 1, Links, Alerts, View Objects, Transducer Block 1 (lặp lại), Function Block 2, Trend Object và View Objects, với các đường liên kết giữa chúng. Ở giữa là
 bảng 'Object Descriptions' liệt kê các Index và OD Header tương ứng: Index 0 - OD Header; 301 - Directory; 302 - Resource Block; 310 - Transducer Block; 360 - Link Objects; 400 - Trend Objects; 500 -
 Function Block; 600 - Function Block; 1000 - View Object; 2000 - View Object. Bên phải là mô hình 'User Application Virtual Field Device' gồm hai tầng: Stack và Physical Layer, kết nối xuống
@@ -6314,7 +7506,9 @@ Ethernet (xem mục Mã hóa bit và cấu trúc bức điện). Tuy nhiên, ng�
 Về mặt logic, Ethernet có cấu trúc bus. Cấu trúc mạng vật lý có thể là đường thẳng hoặc hình sao tùy theo phương tiện truyền dẫn. Bốn loại cáp thông dụng nhất cùng các đặc tính được liệt kê trong
 bảng 4.10. Các tên hiệu 10BASE5, 10BASE2, 10BASE-T và 10BASE-F được sử dụng với ý nghĩa như sau:
 > **[Mô tả hình minh họa — trang PDF 240]**
-> Sơ đồ minh họa cấu trúc tên gọi chuẩn Ethernet 10BASE5: từ cụm '10BASE5' có các mũi tên chỉ ra ý nghĩa từng thành phần, gồm 'Tốc độ truyền (Mbit/s)' ứng với số 10, 'Truyền dải cơ sở (baseband)' ứng
+> Hình minh họa dạng sơ đồ chú giải (annotation diagram) giải thích cấu trúc tên gọi chuẩn Ethernet 10BASE5, nằm ngay dưới đoạn văn giải thích ý nghĩa các tên hiệu 10BASE5, 10BASE2, 10BASE-T và 10BASE-F. Ở trung tâm là dòng chữ "10BASE5" được tách thành ba phần bằng các đường gióng: phần "10" nối với nhãn bên trái "Tốc độ truyền (Mbit/s)"; phần "BASE" nối xuống nhãn "Truyền dải cơ sở (baseband)"; phần "5" nối với nhãn bên phải "Khoảng cách truyền (100m) với cáp đồng trục" và dòng chú thích ngay dưới "T cho đôi dây xoắn, F cho cáp quang". Sơ đồ cho thấy quy ước đặt tên: số đầu là tốc độ tính bằng Mbit/s, từ BASE chỉ phương thức truyền dải cơ sở, ký tự cuối chỉ khoảng cách (đơn vị 100 m) và loại cáp (T = twisted pair, F = fiber optic).
+>
+> *Ngữ cảnh trên trang:* Đoạn văn ở mục 4.8.2 giải thích ý nghĩa tên gọi các loại cáp Ethernet, và hình này minh họa cách phân rã tên gọi 10BASE5 thành các thành phần tốc độ, phương thức truyền dẫn và khoảng cách.
 với chữ BASE, và 'Khoảng cách truyền (100m) với cáp đồng trục, T cho đôi dây xoắn, F cho cáp quang' ứng với số 5.
 Loại 10BASE5 còn được gọi là cáp dày (thick Ethernet), loại cáp đồng trục thường có màu vàng theo đề nghị trong 802.3. Ký hiệu 10BASE5 có nghĩa là tốc độ truyền tối đa 10 Mbit/s, phương pháp truyền
 tải dải cơ sở và chiều dài một đoạn mạng tối đa 500 mét. Loại cáp đồng trục thứ hai có ký hiệu 10BASE2 được gọi là cáp mỏng (thin Ethernet), rẻ hơn nhưng hạn chế một đoạn mạng ở phạm vi 200 mét và số
@@ -6342,14 +7536,26 @@ mạch điện tử thực hiện chức năng nghe ngóng đường truyền v�
 lót riêng biệt (STP). Hai đôi dây cần cho trao đổi dữ liệu, hai đôi cho truyền tín hiệu điều khiển, còn đôi dây thứ năm có thể sử dụng để cung cấp nguồn cho bộ thu phát. Một số bộ thu phát cho phép
 nối tới tâm trạm qua các cổng khác nhau, nhờ vậy tiết kiệm được số lượng bộ nối cũng như công lắp đặt.
 > **[Mô tả hình minh họa — trang PDF 241]**
-> Sơ đồ (a) 10BASE5: Máy tính kết nối với card mạng, qua cáp thu phát (transceiver cable) đến bộ thu phát gắn vào cáp đồng trục. Mũi tên chỉ điểm Tap (điểm đấu nối) và Lõi cáp đồng trục. Minh họa kết
+> **(a): 10BASE5**
+>
+> Hình vẽ minh họa sơ đồ kết nối mạng Ethernet kiểu 10BASE5 sử dụng cáp đồng trục dày. Phía trên cùng là hình ảnh một máy tính để bàn. Từ máy tính, một đường thẳng đứng đi xuống kết nối với một thiết bị hình chữ nhật nhỏ nằm trên trục ngang chính. Trục ngang này là một ống hình trụ dài, đại diện cho cáp đồng trục. Trên cáp có một điểm kết nối được gắn nhãn 'Tap' (bộ chia). Một mũi tên chỉ từ nhãn 'Cáp thu phát' vào đường nối giữa máy tính và Tap. Phía dưới cáp, tại vị trí Tap, có một khối hộp được gắn nhãn 'Bộ thu phát'. Một mũi tên khác chỉ từ nhãn 'Lõi' vào phần lõi bên trong của cáp đồng trục. Sơ đồ thể hiện cấu trúc bus vật lý với các trạm kết nối vào một cáp trục chính thông qua các bộ thu phát (transceiver) gắn trực tiếp vào cáp.
+>
+> *Ngữ cảnh trên trang:* Hình 4.42 minh họa ba kiểu mạng Ethernet với cáp đồng trục và dây xoắn, bắt đầu với kiểu 10BASE5 sử dụng cáp đồng trục dày.
 nối kiểu bus vật lý dùng cáp đồng trục dày.
 (a) 10BASE5
 > **[Mô tả hình minh họa — trang PDF 241]**
-> Sơ đồ (b) 10BASE2: Máy tính kết nối card mạng đến bộ nối chữ T (BNC) gắn trực tiếp trên cáp đồng trục mảnh. Minh họa kết nối bus vật lý dùng cáp đồng trục mảnh.
+> **(b): 10BASE2**
+>
+> Hình vẽ minh họa sơ đồ kết nối mạng Ethernet kiểu 10BASE2 sử dụng cáp đồng trục mỏng. Tương tự như hình (a), phía trên cùng là một máy tính để bàn. Một đường thẳng đứng đi xuống kết nối với một thiết bị hình chữ T nằm trên trục ngang. Trục ngang là một ống hình trụ dài đại diện cho cáp đồng trục. Thiết bị hình chữ T này được gắn nhãn 'Bộ nối' (connector), cho thấy cáp được nối trực tiếp vào card mạng thông qua bộ nối chữ T mà không cần bộ thu phát bên ngoài như ở hình (a). Sơ đồ thể hiện cấu trúc bus với các trạm kết nối trực tiếp vào cáp trục chính qua bộ nối chữ T.
+>
+> *Ngữ cảnh trên trang:* Hình 4.42 tiếp tục với kiểu 10BASE2, sử dụng cáp đồng trục mỏng với bộ nối chữ T.
 (b) 10BASE2
 > **[Mô tả hình minh họa — trang PDF 241]**
-> Sơ đồ (c) 10BASE-T: Máy tính kết nối card mạng qua đôi dây xoắn (twisted pair) đến một Hub trung tâm. Minh họa cấu trúc hình sao (star topology) dùng cáp xoắn đôi, các trạm nối tập trung về Hub.
+> **(c): 10BASE-T**
+>
+> Hình vẽ minh họa sơ đồ kết nối mạng Ethernet kiểu 10BASE-T sử dụng cáp dây xoắn. Phía trên cùng là một máy tính để bàn. Từ máy tính, một đường thẳng đứng đi xuống kết nối với một thiết bị trung tâm hình chữ nhật nằm ngang, được gắn nhãn 'Hub'. Phía trên Hub có ba cột dọc gồm các ký hiệu hình tròn nhỏ xếp chồng lên nhau, đại diện cho các cổng kết nối. Một mũi tên chỉ từ nhãn 'Đôi dây xoắn' vào một trong các cột kết nối này. Sơ đồ thể hiện cấu trúc hình sao (star topology) vật lý, trong đó mỗi trạm được nối với một thiết bị trung tâm (Hub) bằng cáp dây xoắn riêng biệt.
+>
+> *Ngữ cảnh trên trang:* Hình 4.42 kết thúc với kiểu 10BASE-T, sử dụng cáp dây xoắn nối các trạm qua một bộ chia (Hub).
 (c) 10BASE-T
 Hình 4.42: Ba kiểu mạng Ethernet với cáp đồng trục và đôi dây xoắn
 Với 10BASE2, card giao diện mạng được nối với cáp đồng trục thông qua bộ nối thụ động BNC hình chữ T. Bộ thu phát được tích hợp trong bảng mạch điện tử của module giao diện mạng bên trong máy tính.
@@ -6484,7 +7690,11 @@ chủ là 2, ta có thể tính xác suất trường hợp các trạm phải t
 lần thứ 4 là $0,125/8 = 0,015625$,... Tổng quát, khi đã xảy ra xung đột thì xác suất hai trạm lại xung đột tới lần thứ $t$ ($t > 2$) là $p(i) = p(i-1)/2^{i-1}$. Có thể thấy, khi số lượng trạm có thể
 cùng xung đột nhiều hơn 2 thì việc tính toán sẽ trở nên phức tạp hơn rất nhiều.
 > **[Mô tả hình minh họa — trang PDF 246]**
-> Đồ thị đường cong biểu diễn Hiệu suất đường truyền (trục tung, từ 0,0 đến 1,0) theo Số trạm đồng thời muốn gửi (trục hoành, thang đo logarit: 1, 2, 4, 8, 16, 128, 256) của Ethernet 10 Mbit/s. Có 5
+> **Hình 4.44: Hiệu suất đường truyền Ethernet 10 Mbit/s**
+>
+> Đồ thị đường cong (line chart) biểu diễn hiệu suất đường truyền Ethernet 10 Mbit/s theo số trạm đồng thời muốn gửi và kích thước khung. Trục tung (y-axis) ghi nhãn "Hiệu suất đường truyền", chia vạch từ 0,0 đến 1,0 với các mốc 0,0; 0,1; 0,2; 0,3; 0,4; 0,5; 0,6; 0,7; 0,8; 0,9; 1,0. Trục hoành (x-axis) ghi nhãn "Số trạm đồng thời muốn gửi", với các giá trị được đánh dấu: 1, 2, 4, 8, 16, 128, 256. Đồ thị có 5 đường cong, mỗi đường tương ứng với một kích thước khung, được chú thích ở phía bên phải (từ trên xuống): "khung 1024 byte", "khung 512 byte", "khung 256 byte", "khung 128 byte", "khung 64 byte". Tất cả các đường cong đều xuất phát từ trục tung (khi số trạm = 1) với hiệu suất cao nhất và giảm dần khi số trạm đồng thời muốn gửi tăng lên, sau đó gần như ổn định (tiệm cận) ở các giá trị thấp hơn khi số trạm lớn (từ 16 trở đi). Đường cong ứng với khung 1024 byte nằm cao nhất, tiếp theo lần lượt là 512 byte, 256 byte, 128 byte và thấp nhất là 64 byte. Cụ thể, tại số trạm = 1, hiệu suất của khung 1024 byte xấp xỉ 0,9; khung 512 byte xấp xỉ 0,8; khung 256 byte xấp xỉ 0,65; khung 128 byte xấp xỉ 0,5; khung 64 byte xấp xỉ 0,4. Khi số trạm tăng lên 256, hiệu suất của các khung giảm tương ứng còn khoảng: 1024 byte ~0,8; 512 byte ~0,7; 256 byte ~0,55; 128 byte ~0,4; 64 byte ~0,25. Đồ thị cho thấy với cùng một số trạm đồng thời muốn gửi, khung có kích thước lớn hơn đạt hiệu suất đường truyền cao hơn; và khi số trạm tăng, hiệu suất giảm nhưng mức giảm có xu hướng chững lại ở số trạm lớn.
+>
+> *Ngữ cảnh trên trang:* Hình 4.44 minh họa hiệu suất đường truyền Ethernet 10 Mbit/s trong phần nội dung về độ tin cậy và hiệu suất của mạng Ethernet khi số trạm đồng thời muốn gửi tăng lên.
 đường cong tương ứng với các kích thước khung: khung 1024 byte (hiệu suất cao nhất), khung 512 byte, khung 256 byte, khung 128 byte và khung 64 byte (hiệu suất thấp nhất); hiệu suất giảm dần khi số
 trạm đồng thời muốn gửi tăng lên. Hình được chú thích là Hình 4.44: Hiệu suất đường truyền Ethernet 10 Mbit/s.
 Hình 4.44: Hiệu suất đường truyền Ethernet 10 Mbit/s
@@ -6510,7 +7720,11 @@ bình thường.
 Để khắc phục ta có thể sử dụng mạng Ethernet tốc độ cao hoặc/và sử dụng cơ chế chuyển mạch. Mạng LAN 802.3 chuyển mạch được xây dựng trên cơ sở 10BASE-T với tốc độ truyền 10 Mbit/s thông thường. Mục
 đích của việc sử dụng các bộ chuyển mạch là để phân vùng xung đột và vì thế hạn chế xung đột.
 > **[Mô tả hình minh họa — trang PDF 247]**
-> Sơ đồ minh họa Hình 4.45: Sử dụng bộ lặp trong mạng LAN 802.3 chuyển mạch. Hình vẽ mô tả một thiết bị SWITCH ở bên trái với 4 hàng cổng, mỗi hàng có 2 cổng tròn (tổng cộng 8 cổng), các đường kết
+> **Hình 4.45: Sử dụng bộ lặp trong mạng LAN 802.3 chuyển mạch**
+>
+> Sơ đồ khối minh họa việc sử dụng bộ lặp (HUB) trong mạng LAN 802.3 chuyển mạch. Phía bên trái là một khối hình chữ nhật lớn có nhãn "SWITCH" ở trên, bên trong chứa 4 module xếp chồng lên nhau. Mỗi module có 2 cổng (ký hiệu bằng hình tròn) ở hai bên, với các đường kết nối đi vào từ bên trái và đi ra ở bên phải. Từ một cổng bên phải của SWITCH, một đường kết nối ngang đi sang một khối hình chữ nhật nhỏ hơn có nhãn "HUB". Khối HUB này có các đường kết nối đi vào từ phía trên và đi ra ở phía dưới và bên phải. Sơ đồ thể hiện sự kết nối giữa các trạm thông qua bộ chuyển mạch và bộ lặp (hub) để phân vùng xung đột.
+>
+> *Ngữ cảnh trên trang:* Hình 4.45 minh họa cấu trúc ghép nối mạng LAN 802.3 với một bộ chuyển mạch (switch) và giải thích cơ chế phân vùng xung đột theo module hoặc theo cổng.
 nối nối vào các cổng này. Từ một cổng bên phải của SWITCH có một đường mũi tên nối sang một thiết bị HUB ở bên phải, HUB cũng có các cổng kết nối. Sơ đồ thể hiện cấu trúc ghép nối mạng LAN 802.3 với
 bộ chuyển mạch và bộ chia (hub).
 Hình 4.45: Sử dụng bộ lặp trong mạng LAN 802.3 chuyển mạch
@@ -6585,7 +7799,11 @@ High Speed Ethernet sử dụng các giao thức chuẩn DHCP (*Dynamic Host Con
 nhận được yêu cầu cấp địa chỉ từ một thiết bị, DHCP Server sẽ tìm một địa chỉ IP còn trống và cấp phát cho thiết bị đã yêu cầu. Tiếp theo, thiết bị thông báo cho phần quản lý hệ thống (*System
 Manager*) và được cấp phát một nhân thiết bị vật lý (*Physical Device Tag*). Một khi địa chỉ và mối liên kết được thiết lập, phần quản lý hệ thống có thể nạp cấu hình xuống thiết bị.
 > **[Mô tả hình minh họa — trang PDF 250]**
-> Sơ đồ khối kiến trúc giao thức HSE (Hình 4.46) mô tả các thành phần và ngăn xếp giao thức từ trên xuống dưới: Phía trên cùng gồm các khối NMA/VFD (chứa OD, SMIB, NMIB), HSE SMK, HSE LRE, H1
+> **Hình 4.46: Kiến trúc giao thức HSE**
+>
+> Sơ đồ khối kiến trúc giao thức HSE (High Speed Ethernet), mô tả sự phân lớp và các thành phần chức năng từ trên xuống dưới. Phía trên cùng là các khối chức năng/ứng dụng: NMA VFD (chứa OD, SMIB, NMIB), HSE SMK, HSE LRE, H1 Interface 1, Bridge, H1 Interface N, FBAP VFD 1 (chứa OD), FBAP VFD n (chứa OD), và HSE Management Agent. Các khối này giao tiếp với lớp Field Device Access Agent ở giữa. Bên phải có khối DHCP, SNTP, SNMP nằm trong vùng HSE Management Agent, và một khối HSE MIB đặt dọc bên phải. Phía dưới là các lớp giao thức: TCP và UDP nằm song song trên cùng một hàng, bên dưới là IP, và dưới cùng là IEEE 802.3 (lớp Vật lý + MAC). Các đường nối thể hiện luồng dữ liệu từ các khối ứng dụng qua Field Device Access Agent xuống các lớp TCP/UDP, IP và IEEE 802.3. Chú thích các từ viết tắt: NMA: Network Management Agent (Điệp viên quản trị mạng); VFD: Virtual Field Device (Thiết bị trường ảo); OD: Object Directory (Thư mục đối tượng); SMIB: System Management Information Base (Cơ sở thông tin quản lý hệ thống); NMIB: Network Management Information Base (Cơ sở thông tin quản trị mạng); SMK: System Management Kernel (Nhân quản trị hệ thống); LRE: LAN Redundancy Entity; DHCP: Dynamic Host Control Protocol (Giao thức điều khiển cấp phát địa chỉ động); SNTP: Simple Network Time Protocol (Giao thức thời gian mạng đơn giản); SNMP: Simple Network Management Protocol (Giao thức quản trị mạng đơn giản); FBFA: Function Block Application (Ứng dụng khối chức năng).
+>
+> *Ngữ cảnh trên trang:* Hình 4.46 minh họa kiến trúc giao thức HSE (High Speed Ethernet) được trình bày trong mục 4.8 Ethernet, làm cơ sở cho phần 'Cấu trúc dự phòng' và 'Khối chức năng linh hoạt' ở bên dưới.
 Interface 1, Bridge nối với H1 Interface N, FBAP VFD 1 (chứa OD) và FBAP VFD n (chứa OD), cùng khối HSE Management Agent. Các khối này liên kết với khối trung tâm Field Device Access Agent; khối HSE
 Management Agent kết nối với DHCP, SNTP, SNMP và HSE MIB. Ngăn xếp giao thức bên dưới gồm các tầng: TCP và UDP nằm trên tầng IP, tầng IP nằm trên IEEE 802.3 (lớp Vật lý + MAC). Chú thích các từ viết
 tắt: NMA (Network Management Agent), VFD (Virtual Field Device), OD (Object Directory), SMIB (System Management Information Base), NMIB (Network Management Information Base), SMK (System Management
@@ -6623,7 +7841,20 @@ Khối chức năng (Function Block, FB) là một khái niệm trọng tâm tro
 61131-3 có thể sử dụng để tạo các khối chức năng linh hoạt, tương tự như với các khối chức năng thông thường. Cũng thông qua các khối chức năng linh hoạt này, việc liên kết với H1 cũng như với các hệ
 thống sử dụng giao thức khác được thực hiện một cách thống nhất.
 > **[Mô tả hình minh họa — trang PDF 251]**
-> Sơ đồ cấu hình dự phòng HSE tiêu biểu (Hình 4.47) gồm hai nhánh mạng chính: nhánh trên có Thiết bị chủ dự phòng kết nối với Switch B, nhánh dưới có Switch A nối với PLC và các thiết bị liên kết A,
+> **Hình 4.47: Một cấu hình dự phòng HSE tiêu biểu**
+>
+> Sơ đồ khối minh họa một cấu hình mạng dự phòng HSE (High Speed Ethernet) tiêu biểu, trong đó các thành phần được bố trí theo dạng phân cấp từ trên xuống dưới và có các đường liên kết dự phòng. Phía trên cùng bên trái là một thiết bị chủ (được vẽ bằng biểu tượng máy tính và thiết bị lưu trữ) nằm trong một khung nét đứt, được chú thích là "Thiết bị chủ dự phòng". Bên dưới và bên trái của thiết bị này là một thiết bị chủ khác (không có nhãn) kết nối với "Switch A". Ở giữa sơ đồ là một khối được chú thích "PLC" (bộ điều khiển logic khả trình). Bên phải sơ đồ là "Switch B" nằm trong một vùng được khoanh nét đứt lớn, được chú thích là "Phương tiện dự phòng".
+>
+> Các đường kết nối trong sơ đồ bao gồm:
+> - Đường nét đứt nối từ thiết bị chủ phía trên bên trái đến Switch B.
+> - Đường nét đứt nối từ thiết bị chủ dự phòng (trên cùng) đến Switch B.
+> - Đường nét liền nối từ thiết bị chủ phía dưới bên trái đến Switch A.
+> - Đường nét đứt nối từ Switch A đến PLC.
+> - Đường nét đứt nối từ PLC đến Switch B.
+>
+> Phía dưới cùng của sơ đồ có hai khối được chú thích lần lượt là "Thiết bị liên kết A" và "Thiết bị liên kết B". Khối "Thiết bị liên kết B" được khoanh nét đứt và có chú thích "Thiết bị dự phòng". Có một đường nét đứt nối từ PLC xuống khu vực hai thiết bị liên kết này. Cuối cùng, phía dưới cùng là một hàng gồm bốn hình vuông nhỏ, được chú thích là "Các thiết bị H1", với một đường nét đứt nối từ khu vực thiết bị liên kết xuống hàng thiết bị này.
+>
+> *Ngữ cảnh trên trang:* Hình minh họa cho nội dung về cấu hình dự phòng trong mạng Ethernet công nghiệp (HSE) được trình bày trong mục 4.8.10 Industrial Ethernet.
 B. Các đường nét đứt thể hiện kết nối dự phòng giữa thiết bị chủ dự phòng với Switch A và Switch B, đồng thời PLC có kết nối dự phòng tới Switch B. Phía dưới là các thiết bị H1 được liên kết với nhau
 và với hệ thống qua các thiết bị liên kết A, B; chú thích Phương tiện dự phòng nằm bên phải sơ đồ.
 Hình 4.47: Một cấu hình dự phòng HSE tiêu biểu
@@ -6917,7 +8148,22 @@ Thông tin trạng thái và chỉ thị sự cố của các thành phần:
 Lưu ý rằng, status cung cấp thông tin về trạng thái của thiết bị điều khiển và các thành phần phần cứng, phần rắn của nó, không quan tâm tới
 thông tin cấu hình. Dữ liệu trạng thái cũng không cung cấp thông tin về quá trình được điều khiển cũng như chương trình ứng dụng trên PLC.
 > **[Mô tả hình minh họa — trang PDF 262]**
-> Sơ đồ khối mô hình giao tiếp mạng theo tiêu chuẩn IEC 61131: Trung tâm phía trên là 'Máy tính ĐKGS' đóng vai trò Client, kết nối xuống một khối lớn 'Hệ thống mạng truyền thông'. Từ khối mạng này có
+> **Hình 5.1: Mô hình giao tiếp mạng theo IEC 61131**
+>
+> Sơ đồ khối mô tả mô hình giao tiếp mạng theo chuẩn IEC 61131, thể hiện sự kết nối giữa máy tính và các thiết bị PLC thông qua hệ thống mạng truyền thông.
+>
+> Cấu trúc sơ đồ từ trên xuống dưới:
+> - Trên cùng là khối hình chữ nhật có nhãn "Máy tính ĐKGS" (Máy tính điều khiển giám sát). Khối này được gắn nhãn "Client" ở phía dưới bên phải.
+> - Một đường nối thẳng đứng đi xuống từ khối "Máy tính ĐKGS" kết nối với một khối hình chữ nhật bo tròn ở giữa có nhãn "Hệ thống mạng truyền thông".
+> - Từ khối "Hệ thống mạng truyền thông", có ba đường nối đi xuống kết nối với ba khối chức năng bên dưới:
+>   1. Nhánh bên trái: Đường nối có nhãn "Client" đi xuống khối "Các thiết bị khác có giao tiếp với PLC".
+>   2. Nhánh ở giữa: Đường nối có nhãn "Client" đi xuống khối "PLC1".
+>   3. Nhánh bên phải: Đường nối có nhãn "Server" đi xuống khối "PLC2".
+> - Từ khối "PLC1" và "PLC2", có các đường nối thẳng đứng đi xuống một khối hình chữ nhật nằm ngang ở dưới cùng có nhãn "Máy móc hoặc quá trình kỹ thuật".
+>
+> Sơ đồ cho thấy máy tính ĐKGS đóng vai trò Client kết nối qua mạng truyền thông đến các thiết bị khác (Client), PLC1 (Client) và PLC2 (Server). Các PLC sau đó kết nối xuống các máy móc hoặc quá trình kỹ thuật để thực hiện điều khiển.
+>
+> *Ngữ cảnh trên trang:* Hình 5.1 minh họa mô hình giao tiếp mạng theo chuẩn IEC 61131 được đề cập trong mục 5.3 về một số chuẩn phần mềm tích hợp hệ thống.
 ba nhánh kết nối: nhánh trái tới 'Các thiết bị khác có giao tiếp với PLC' (vai trò Client), nhánh giữa tới 'PLC1' (vai trò Client), nhánh phải tới 'PLC2' (vai trò Server). PLC1 và PLC2 cùng kết nối
 xuống khối 'Máy móc hoặc quá trình kỹ thuật'.
 Hình 5.1: Mô hình giao tiếp mạng theo IEC 61131
@@ -7045,7 +8291,21 @@ Cốt lõi của OPC là một chương trình phần mềm phục vụ gọi l�
 thiết bị thu thập dữ liệu như PLC, RTU, I/O hoặc một cấu hình mạng truyền thông. Các OPC-Items sẽ đại diện cho các biến quá trình, các tham số điều khiển, các dữ liệu trạng thái thiết bị, v.v... Cách
 tổ chức này cũng tương tự như trong các hệ thống cơ sở dữ liệu quan hệ quen thuộc với các cấp là nguồn dữ liệu (data source), bảng dữ liệu (table) và trường dữ liệu (field).
 > **[Mô tả hình minh họa — trang PDF 266]**
-> Sơ đồ kiến trúc sơ lược của OPC (Hình 5.2) gồm các khối: bên trái có hai khối ứng dụng khách hàng là 'Visual Basic, VB Scripts,...' kết nối qua mũi tên hai chiều 'Automation Interface' tới 'OPC
+> **Hình 5.2: Kiến trúc sơ lược của OPC**
+>
+> Sơ đồ khối mô tả kiến trúc sơ lược của OPC, thể hiện sự kết nối giữa các ứng dụng khách (client) với OPC Server và các thiết bị phần cứng. Sơ đồ được bố trí theo chiều ngang từ trái sang phải với các thành phần chính sau:
+>
+> - **Khối bên trái (phía trên):** Hộp chữ nhật chứa dòng chữ "Visual Basic, VB Scripts,...".
+> - **Khối bên trái (phía dưới):** Hộp chữ nhật chứa dòng chữ "C++, Java, Delphi,...".
+> - **Mũi tên kết nối từ khối trên:** Một mũi tên hai chiều (double-headed arrow) nối từ khối "Visual Basic, VB Scripts,..." đến khối OPC Server, phía trên mũi tên có nhãn "Automation Interface".
+> - **Mũi tên kết nối từ khối dưới:** Một mũi tên hai chiều nối từ khối "C++, Java, Delphi,..." đến khối OPC Server, phía trên mũi tên có nhãn "Custom Interfaces".
+> - **Khối trung tâm:** Hộp chữ nhật lớn có tiêu đề "OPC Server". Bên trong khối này có hình ảnh các tài liệu xếp chồng lên nhau, trên tài liệu trên cùng ghi "OPC Group" và bên dưới là hai dòng "-Item" và "-Item".
+> - **Mũi tên kết nối bên phải:** Một mũi tên hai chiều nối từ khối OPC Server sang khối bên phải, phía trên mũi tên có nhãn "Giao thức nền" (Background protocol).
+> - **Khối bên phải:** Hộp chữ nhật đứng chứa dòng chữ "Các thiết bị tự động hóa" (Automation devices).
+>
+> Sơ đồ cho thấy các ứng dụng lập trình khác nhau (Visual Basic, C++, Java, Delphi) giao tiếp với OPC Server thông qua hai loại giao diện là Automation Interface và Custom Interfaces. OPC Server chứa các OPC Group, mỗi group chứa các Item. OPC Server sau đó giao tiếp với các thiết bị tự động hóa thông qua Giao thức nền.
+>
+> *Ngữ cảnh trên trang:* Hình 5.2 minh họa kiến trúc sơ lược của OPC trong phần 'Tổng quan về kiến trúc OPC', cho thấy hai kiểu đối tượng thành phần quan trọng nhất là OPC-Server và OPC-Group cùng các giao diện kết nối.
 Server', và 'C++, Java, Delphi,...' kết nối qua mũi tên hai chiều 'Custom Interfaces' tới 'OPC Server'. Khối trung tâm 'OPC Server' chứa các tầng xếp chồng 'OPC Group' với các '-Item' bên trong. Bên
 phải, 'OPC Server' kết nối qua mũi tên hai chiều 'Giao thức riêng' tới khối 'Các thiết bị tương thích hóa'.
 Hình 5.2: Kiến trúc sơ lược của OPC
@@ -7067,7 +8327,30 @@ Interfaces*, như được minh họa trên *Hình 5.3*. Tham khảo (OPC Taskfo
 túy, việc lập trình với chúng đòi hỏi một ngôn ngữ biên dịch. Trong thực tế, C++ là ngôn ngữ chiếm ưu thế tuyệt đối phục vụ mục đích này. Bên cạnh đó, các công cụ khác nhau cũng cung cấp một số phần
 mềm khung (*frameworks*) thích hợp để hỗ trợ người lập trình.
 > **[Mô tả hình minh họa — trang PDF 267]**
-> Sơ đồ khối minh họa kiến trúc OPC Custom Interfaces với hai đối tượng thành phần chính. Bên trái là khối OPC Server, phía trên kết nối với giao diện IUnknown; phía trái của khối này liệt kê các
+> **Hình 5.3: OPC Custom Interfaces**
+>
+> Sơ đồ khối thể hiện kiến trúc các giao diện tùy chỉnh (Custom Interfaces) của hai đối tượng thành phần chính trong chuẩn OPC là OPC Server và OPC Group. Sơ đồ được bố trí thành hai phần nằm ngang, mỗi phần gồm một khối hình chữ nhật đại diện cho đối tượng và các giao diện được kết nối xung quanh.
+>
+> Phần bên trái mô tả khối **OPC Server**. Phía trên đỉnh khối có một vòng tròn nhỏ kết nối với nhãn **IUnknown**. Phía bên trái khối có các vòng tròn giao diện kết nối vào, từ trên xuống dưới bao gồm:
+> - **IOPCCommon**
+> - **IOPCServer**
+> - **IOPCItemProperties**
+> - **[IOPCServerPublicGroups]**
+> - **[IOPCBrowseServerAddressSpace]**
+> - **[IPersistFile]**
+> - **IConnectionPointContainer**
+>
+> Phần bên phải mô tả khối **OPC Group**. Tương tự, phía trên đỉnh khối có một vòng tròn nhỏ kết nối với nhãn **IUnknown**. Phía bên trái khối có các vòng tròn giao diện kết nối vào, từ trên xuống dưới bao gồm:
+> - **IOPCItemMgt**
+> - **IOPCGroupStateMgt**
+> - **[IOPCPublicGroupStateMgt]**
+> - **IOPCSyncIO**
+> - **IOPCAsyncIO2**
+> - **IConnectionPointContainer**
+>
+> Các nhãn giao diện nằm trong dấu ngoặc vuông ([]) biểu thị các giao diện tùy chọn. Các đường kết nối là các đường thẳng nằm ngang nối từ vòng tròn giao diện vào cạnh bên của khối hình chữ nhật tương ứng.
+>
+> *Ngữ cảnh trên trang:* Hình 5.3 minh họa các giao diện tùy chỉnh (OPC Custom Interfaces) của hai đối tượng thành phần OPC-Server và OPC-Group, được đề cập trong đoạn văn giải thích về kiến trúc giao diện COM thuần túy của chuẩn OPC.
 giao diện: IOPCCommon, IOPCServer, IOPCItemProperties, [IOPCServerPublicGroups], [IOPCBrowseServerAddressSpace], [IPersistFile], IConnectionPointContainer. Bên phải là khối OPC Group, phía trên cũng
 kết nối với giao diện IUnknown; phía trái của khối này liệt kê các giao diện: IOPCItemMgt, IOPCGroupStateMgt, [IOPCPublicGroupStateMgt], IOPCSyncIO, IOPCAsyncIO2, IConnectionPointContainer. Chú thích
 dưới hình là 'Hình 5.3: OPC Custom Interfaces'.
