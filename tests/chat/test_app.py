@@ -1,3 +1,4 @@
+import json
 import httpx
 import pytest
 from fastapi.testclient import TestClient
@@ -270,3 +271,21 @@ def test_mistral_text_blocks_are_rendered_as_a_normal_answer():
     assert response.status_code == 200
     assert response.json()["answer"] == "Hello there"
     assert "private reasoning" not in response.text
+
+
+def test_thinking_flag_selects_chat_template_kwarg_per_request():
+    seen = []
+
+    def handler(request):
+        body = json.loads(request.content)
+        seen.append(body["chat_template_kwargs"]["enable_thinking"])
+        payload = {"action": "answer", "answer": "ok", "evidence_ids": ["E1"], "selected_option": "A"}
+        if "search_again" not in body["messages"][0]["content"]:
+            payload.pop("action")
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(payload)}, "finish_reason": "stop"}]})
+
+    base = {"message": "q", "options": {"A": "x", "B": "y"}}
+    with client_for(handler) as client:
+        assert client.post("/v1/chat", json=base).status_code == 200
+        assert client.post("/v1/chat", json={**base, "thinking": True}).status_code == 200
+    assert seen[0] is False and seen[-1] is True

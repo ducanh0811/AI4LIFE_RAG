@@ -73,21 +73,19 @@ def test_unknown_assets_cannot_fall_back_to_the_application_html():
     assert client.get("/v1/missing-api").status_code == 404
 
 
-def test_benchmark_and_prepared_chunks_ingestion_are_served_without_llm_profile():
+def test_ui_is_question_answering_only_with_thinking_toggle():
     client = TestClient(create_app())
     html = client.get("/").text
-    assert 'data-view="benchmark"' in html
-    assert 'id="view-benchmark"' in html
-    assert 'id="processing-profile"' not in html
-    assert 'scripts.prepare_book' in html
-    assert '.chunks.json' in html
-    for name in ("benchmark.mjs", "benchmark-view.mjs"):
-        assert client.get("/assets/" + name).status_code == 200
+    assert 'id="chat-form"' in html and 'id="thinking"' in html and 'id="opt-A"' in html
+    for removed in ("view-ingestion", "view-benchmark", "view-graph", "view-metrics", "/docs"):
+        assert removed not in html
+    for name in ("ingestion.mjs", "graph.mjs", "benchmark.mjs"):
+        assert client.get("/assets/" + name).status_code == 404
 
 
 def test_frontend_modules_and_styles_revalidate_after_deployment():
     client = TestClient(create_app())
-    for path in ("/", "/assets/app.mjs", "/assets/ingestion.mjs", "/assets/style.css"):
+    for path in ("/", "/assets/app.mjs", "/assets/style.css"):
         response = client.get(path)
         assert response.status_code == 200
         assert response.headers["cache-control"] == "no-cache"

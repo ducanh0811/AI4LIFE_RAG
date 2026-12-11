@@ -15,6 +15,7 @@ async def _run_chat(
     top_k: int,
     question_id: str | None = None,
     options: dict[str, str] | None = None,
+    thinking: bool = False,
 ):
     state = request.app.state
     try:
@@ -25,6 +26,7 @@ async def _run_chat(
                 top_n=max(30, top_k * 3),
                 question_id=question_id,
                 options=options,
+                thinking=thinking,
             )
     except ValueError as exc:
         raise HTTPException(
@@ -38,12 +40,12 @@ async def _run_chat(
 
 @router.post("/chat")
 async def chat(body: ChatRequest, request: Request):
-    return await _run_chat(request, message=body.message, top_k=body.top_k, options=body.options)
+    return await _run_chat(request, message=body.message, top_k=body.top_k, options=body.options, thinking=body.thinking)
 
 
 @router.post("/chat/agentic")
 async def agentic_chat(body: ChatRequest, request: Request):
-    return await _run_chat(request, message=body.message, top_k=body.top_k, options=body.options)
+    return await _run_chat(request, message=body.message, top_k=body.top_k, options=body.options, thinking=body.thinking)
 
 
 @router.post("/agentic/chat")
@@ -54,4 +56,5 @@ async def agentic_question(body: Question, request: Request):
         top_k=body.top_k,
         question_id=body.question_id,
         options=body.options,
+        thinking=body.thinking,
     )

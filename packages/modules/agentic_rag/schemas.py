@@ -12,6 +12,7 @@ class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=16000)
     top_k: int = Field(default=8, ge=1, le=50)
     options: dict[str, str] | None = None
+    thinking: bool = False
 
     @field_validator("message")
     @classmethod
@@ -27,6 +28,7 @@ class Question(BaseModel):
     question_id: str | None = None
     top_k: int = Field(default=8, ge=1, le=50)
     options: dict[str, str] | None = None
+    thinking: bool = False
 
 
 class FinalAnswer(BaseModel):

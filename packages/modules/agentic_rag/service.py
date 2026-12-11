@@ -454,6 +454,7 @@ class AgenticChatService:
         capture: ChatRunCapture | None = None,
         question_id: str | None = None,
         options: dict[str, str] | None = None,
+        thinking: bool = False,
     ) -> dict[str, Any]:
         resolved_top_n = max(top_n, top_k * 3) if top_n == 30 else max(top_n, top_k)
         initial_retrieval_done = False
@@ -468,8 +469,8 @@ class AgenticChatService:
         agent = AgenticRAG(
             search=search,
             expand=self.expand,
-            complete=self.complete,
-            complete_thinking=self.complete_thinking,
+            complete=self.complete_thinking if thinking and self.complete_thinking else self.complete,
+            complete_thinking=None,
             context_chars=self.context_chars,
             agent_enabled=self.agent_enabled,
             max_steps=self.max_steps,

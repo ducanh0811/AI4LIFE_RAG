@@ -96,14 +96,23 @@ def create_app(settings=None, *, retriever=None, model=None):
 
             async def complete_json(messages):
                 if isinstance(chat_model, HttpChatModel):
-                    return await chat_model.complete(messages=messages, json_mode=True)
+                    return await chat_model.complete(
+                        messages=messages, json_mode=True, enable_thinking=False
+                    )
+                return await chat_model.complete(messages=messages)
+
+            async def complete_thinking(messages):
+                if isinstance(chat_model, HttpChatModel):
+                    return await chat_model.complete(
+                        messages=messages, json_mode=True, enable_thinking=True
+                    )
                 return await chat_model.complete(messages=messages)
 
             app.state.chat = AgenticChatService(
                 retriever=app.state.retriever,
                 expand=partial(expand_by_ordinal, chunk_reader),
                 complete=complete_json,
-                complete_thinking=None,
+                complete_thinking=complete_thinking,
                 context_chars=settings.chat_context_chars,
                 max_steps=2,
             )
