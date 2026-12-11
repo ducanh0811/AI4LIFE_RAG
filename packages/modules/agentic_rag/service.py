@@ -17,9 +17,9 @@ from packages.observability import note, stage
 
 from .calculator import MAX_EXPRESSION_LENGTH, CalculationError, needs_calculation, safe_calculate
 from .context import Context, pack_context
-from .mcq import extract_selected_option, resolve_mcq_input
+from .mcq import extract_selected_option, is_unanswerable_option, resolve_mcq_input
 from .prompts import build_decision_messages, build_final_messages
-from .schemas import Decision, FinalAnswer, Question
+from .schemas import AnswerMode, Decision, FinalAnswer, Question
 
 Search = Callable[[str], Awaitable[Sequence[RetrievedPassage]]]
 Expand = Callable[[RetrievedPassage], Awaitable[Sequence[RetrievedPassage]]]
@@ -35,6 +35,7 @@ class AgenticRAG:
         search: Search,
         expand: Expand,
         complete: Complete,
+        wider_search: Search | None = None,
         complete_thinking: Complete | None = None,
         context_chars: int = 24000,
         agent_enabled: bool = True,
@@ -49,6 +50,7 @@ class AgenticRAG:
         if final_answer_retries < 0:
             raise ValueError("final_answer_retries must not be negative")
         self.search = search
+        self.wider_search = wider_search or search
         self.expand = expand
         self.complete = complete
         self.complete_thinking = complete_thinking
@@ -68,6 +70,10 @@ class AgenticRAG:
             question.question,
             question.options,
         )
+        multiple = question.answer_mode == "multiple"
+        if multiple and not resolved_options:
+            raise ValueError("Multiple-choice questions require at least two options")
+        multiple_options = resolved_options if multiple else None
         with stage("retrieval"):
             initial = list(await self.search(retrieval_query))
         if capture is not None:
@@ -92,15 +98,18 @@ class AgenticRAG:
         wants_crc = bool(re.search(r"\b(crc|đa thức\s+phát|checksum)\b", retrieval_query, re.IGNORECASE))
         calc_gate_prompted = False
         gate_fallback_answer: FinalAnswer | None = None
+        recover_evidence = False
 
         if self.agent_enabled:
-            for _ in range(self.max_steps):
+            for step in range(self.max_steps):
                 messages = build_decision_messages(
                     retrieval_query,
                     context,
                     previous_actions=prompt_actions or None,
                     calculations=calculations or None,
                     options=resolved_options,
+                    multiple=multiple,
+                    recover_evidence=recover_evidence,
                 )
                 if capture is not None:
                     capture.generation_called = True
@@ -130,22 +139,33 @@ class AgenticRAG:
                             followup_status = "gate_fallback"
                             break
                         followup_status = "output_limit"
-                        break
+                        if not recover_evidence:
+                            break
+                        raw = ""
 
                 step_followup: dict[str, Any] | None = None
                 anchor: RetrievedPassage | None = None
                 gate_intercepted = False
                 try:
                     decision = Decision.model_validate_json(raw)
+                    if recover_evidence and decision.action not in {"expand", "search_again"}:
+                        raise ValueError("Evidence recovery requires a retrieval action")
                     if decision.action == "answer":
                         candidate = self._validate_answer(
                             FinalAnswer(
                                 answer=decision.answer,
                                 evidence_ids=decision.evidence_ids,
                                 selected_option=decision.selected_option,
+                                selected_options=decision.selected_options,
                             ),
                             context,
+                            multiple_options,
                         )
+                        if step == 0 and self.max_steps > 1 and self._needs_evidence(
+                            candidate, resolved_options, multiple
+                        ):
+                            recover_evidence = True
+                            continue
                         if requires_calc and not calculations and not calc_gate_prompted:
                             calc_gate_prompted = True
                             gate_intercepted = True
@@ -188,6 +208,8 @@ class AgenticRAG:
                     )
                     continue
 
+                if step_followup is None and recover_evidence:
+                    step_followup = {"action": "search_again", "query": retrieval_query, "widened": True}
                 if step_followup is None:
                     followup_status = "invalid_decision"
                     break
@@ -223,7 +245,8 @@ class AgenticRAG:
                         extra = list(await self.expand(anchor))
                 else:
                     with stage("retrieval"):
-                        extra = list(await self.search(step_followup["query"]))
+                        search = self.wider_search if step_followup.get("widened") else self.search
+                        extra = list(await search(step_followup["query"]))
 
                 step_status = "ok" if extra else "empty"
                 followup_status = step_status
@@ -248,6 +271,8 @@ class AgenticRAG:
                     first = next(iter(context.passages.values()), None)
                     all_passages = ([first] if first is not None else []) + extra + all_passages
                 context = pack_context(all_passages, self.context_chars)
+                if recover_evidence:
+                    break
 
         if answer is None:
             answer, final_calls = await self._complete_final(
@@ -255,19 +280,18 @@ class AgenticRAG:
                 context,
                 calculations=calculations or None,
                 options=resolved_options,
+                multiple=multiple,
                 capture=capture,
             )
             llm_calls += final_calls
 
-        selected_option = extract_selected_option(
-            answer.selected_option,
-            answer.answer,
-            resolved_options,
+        selected_option = None if multiple else extract_selected_option(
+            answer.selected_option, answer.answer, resolved_options
         )
 
         # Normalize empty evidence to canonical NO_INFORMATION for open-ended QA,
         # while preserving MCQ selection when an unanswerable option was chosen.
-        if not answer.evidence_ids:
+        if not multiple and not answer.evidence_ids:
             if resolved_options and selected_option:
                 mcq_text = answer.answer or f"{selected_option}. {resolved_options[selected_option]}"
                 answer = FinalAnswer(
@@ -327,9 +351,26 @@ class AgenticRAG:
             "evidence": evidence,
             "context": [self._source(passage) for passage in context.passages.values()],
         }
-        if resolved_options is not None:
+        if multiple:
+            response_payload["selected_options"] = answer.selected_options
+        elif resolved_options is not None:
             response_payload["selected_option"] = selected_option
         return response_payload
+
+    @staticmethod
+    def _needs_evidence(
+        answer: FinalAnswer, options: dict[str, str] | None, multiple: bool
+    ) -> bool:
+        if answer.answer.strip() == NO_INFORMATION:
+            return True
+        if multiple:
+            return not answer.selected_options
+        if options is not None:
+            selected = extract_selected_option(answer.selected_option, answer.answer, options)
+            return selected is None or (
+                not answer.evidence_ids and is_unanswerable_option(options[selected])
+            )
+        return not answer.evidence_ids
 
     @staticmethod
     def _branch_name(
@@ -353,6 +394,7 @@ class AgenticRAG:
         *,
         calculations: Sequence[dict[str, Any]] | None = None,
         options: dict[str, str] | None = None,
+        multiple: bool = False,
         capture: ChatRunCapture | None = None,
     ) -> tuple[FinalAnswer, int]:
         messages = build_final_messages(
@@ -360,6 +402,7 @@ class AgenticRAG:
             context,
             calculations=calculations,
             options=options,
+            multiple=multiple,
         )
         max_attempts = 1 + self.final_answer_retries
         last_error: Exception | None = None
@@ -371,7 +414,9 @@ class AgenticRAG:
                 raw = await self.complete(messages)
             try:
                 return (
-                    self._validate_answer(FinalAnswer.model_validate_json(raw), context),
+                    self._validate_answer(
+                        FinalAnswer.model_validate_json(raw), context, options if multiple else None
+                    ),
                     attempt,
                 )
             except (ValidationError, ValueError) as exc:
@@ -379,13 +424,14 @@ class AgenticRAG:
                 if attempt == max_attempts:
                     raise ValueError("Agentic RAG returned an invalid final answer") from exc
                 allowed_ids = list(context.passages.keys())
+                fields = '"selected_options":[...],' if multiple else ""
                 messages = [
                     *messages,
                     {
                         "role": "user",
                         "content": (
                             f"Đầu ra trước bị lỗi ({exc}). Hãy trả về DUY NHẤT JSON hợp lệ "
-                            f'dạng {{"answer":"...","evidence_ids":[...]}} với evidence_ids chỉ chọn từ {allowed_ids}.'
+                            f'dạng {{"answer":"...",{fields}"evidence_ids":[...]}} với evidence_ids chỉ chọn từ {allowed_ids}.'
                         ),
                     },
                 ]
@@ -400,10 +446,20 @@ class AgenticRAG:
         return [anchor, *extra]
 
     @staticmethod
-    def _validate_answer(answer: FinalAnswer, context: Context) -> FinalAnswer:
+    def _validate_answer(
+        answer: FinalAnswer, context: Context, multiple_options: dict[str, str] | None = None
+    ) -> FinalAnswer:
         if any(key not in context.passages for key in answer.evidence_ids):
             raise ValueError("evidence ID was not supplied to the model")
-        return answer.model_copy(update={"evidence_ids": list(dict.fromkeys(answer.evidence_ids))})
+        updates: dict[str, Any] = {"evidence_ids": list(dict.fromkeys(answer.evidence_ids))}
+        if multiple_options is not None:
+            if answer.selected_options is None:
+                raise ValueError("Multiple-choice answer requires selected_options")
+            choices = {choice.strip().upper() for choice in answer.selected_options}
+            if not choices <= multiple_options.keys():
+                raise ValueError("selected_options contains a letter outside the supplied options")
+            updates["selected_options"] = sorted(choices)
+        return answer.model_copy(update=updates)
 
     @staticmethod
     def _source(passage: RetrievedPassage) -> dict[str, Any]:
@@ -454,6 +510,7 @@ class AgenticChatService:
         capture: ChatRunCapture | None = None,
         question_id: str | None = None,
         options: dict[str, str] | None = None,
+        answer_mode: AnswerMode = "single",
         thinking: bool = False,
     ) -> dict[str, Any]:
         resolved_top_n = max(top_n, top_k * 3) if top_n == 30 else max(top_n, top_k)
@@ -466,10 +523,17 @@ class AgenticChatService:
             initial_retrieval_done = True
             return result
 
+        async def wider_search(query: str) -> list[RetrievedPassage]:
+            wider_k = min(top_k + 4, 50)
+            return list(await self.retriever.retrieve(
+                message=query, top_k=wider_k, top_n=max(resolved_top_n, wider_k), mode=mode,
+            ))
+
         agent = AgenticRAG(
             search=search,
             expand=self.expand,
             complete=self.complete_thinking if thinking and self.complete_thinking else self.complete,
+            wider_search=wider_search,
             complete_thinking=None,
             context_chars=self.context_chars,
             agent_enabled=self.agent_enabled,
@@ -483,6 +547,7 @@ class AgenticChatService:
                     question_id=question_id,
                     top_k=top_k,
                     options=options,
+                    answer_mode=answer_mode,
                 ),
                 capture=capture,
             )

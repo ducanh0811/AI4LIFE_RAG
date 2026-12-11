@@ -67,3 +67,15 @@ def test_prompts_enforce_concise_qa_no_options_and_previous_actions():
         {"action": "expand", "title": "Mã hóa đường truyền", "status": "ok"}
     ]
     assert "options" not in pf and "previous_actions" not in pf
+
+
+def test_calculator_error_prompts_for_a_corrected_expression():
+    context = pack_context([], budget=24000)
+    error = {"action": "calculate", "status": "error", "error": "unsupported function: print"}
+    initial = build_decision_messages("Tính tỉ số hai thời gian.", context)
+    retry = build_decision_messages("Tính tỉ số hai thời gian.", context, previous_actions=[error])
+
+    assert "`print(...)` hay f-string" in initial[0]["content"]
+    assert "sửa biểu thức và gọi lại `calculate`" not in initial[0]["content"]
+    assert "sửa biểu thức và gọi lại `calculate`" in retry[0]["content"]
+    assert json.loads(retry[1]["content"])["previous_actions"] == [error]

@@ -141,6 +141,11 @@ def test_two_steps_search_again_then_expand_preserves_reading_order():
 
 
 def test_empty_evidence_normalizes_to_canonical_no_information():
+    replies = iter([
+        {"action": "answer", "answer": "Tôi không biết.", "evidence_ids": []},
+        {"action": "search_again", "query": "giá PLC năm 2026"},
+        {"answer": "Tôi không biết.", "evidence_ids": []},
+    ])
     async def search(query):
         return [_passage("c1", "Thông tin không liên quan.")]
 
@@ -148,7 +153,7 @@ def test_empty_evidence_normalizes_to_canonical_no_information():
         return []
 
     async def complete(messages):
-        return json.dumps({"action": "answer", "answer": "Tôi không biết.", "evidence_ids": []})
+        return json.dumps(next(replies))
 
     result = asyncio.run(
         AgenticRAG(search=search, expand=expand, complete=complete).answer(
@@ -158,6 +163,60 @@ def test_empty_evidence_normalizes_to_canonical_no_information():
     assert result["answer"] == NO_INFORMATION
     assert result["citations"] == []
     assert result["used_retrieval"] is False
+    assert result["agentic_branch"] == "search_again"
+
+
+@pytest.mark.parametrize(
+    ("decision", "expected"),
+    [
+        ({"action": "expand", "chunk_id": "E1"}, "expand"),
+        ({"action": "search_again", "query": "Hình 1.2 bốn cấp mạng"}, "rewrite"),
+        ({"action": "answer", "answer": NO_INFORMATION}, "widen"),
+    ],
+)
+def test_cau_1_early_abstention_triggers_one_retrieval(decision, expected):
+    question = Question(
+        question="Trong mô hình phân cấp chức năng, thứ tự các cấp mạng đi từ dưới lên trên là gì?",
+        options={"A": "Bus trường → Bus hệ thống → Mạng xí nghiệp → Mạng công ty", "B": "Thứ tự ngược lại"},
+    )
+    events = []
+    replies = iter([
+        {"action": "answer", "answer": NO_INFORMATION},
+        decision,
+        {"answer": "A. Bus trường → Bus hệ thống → Mạng xí nghiệp → Mạng công ty",
+         "selected_option": "A", "evidence_ids": ["E1"]},
+    ])
+    source = _passage("c2", question.options["A"], ordinal=2)
+
+    async def search(query):
+        if query == question.question:
+            return [_passage("c1", "Hình 1.2 mô tả các cấp mạng.")]
+        events.append("rewrite")
+        return [source]
+
+    async def expand(anchor):
+        assert anchor.chunk_id == "c1"
+        events.append("expand")
+        return [source]
+
+    async def wider_search(query):
+        assert query == question.question
+        events.append("widen")
+        return [source]
+
+    async def complete(messages):
+        reply = next(replies)
+        if reply is decision:
+            assert "Ở lượt này chỉ được chọn một công cụ" in messages[0]["content"]
+        return json.dumps(reply)
+
+    result = asyncio.run(AgenticRAG(
+        search=search, expand=expand, complete=complete, wider_search=wider_search,
+    ).answer(question))
+    assert events == [expected]
+    assert result["selected_option"] == "A"
+    assert result["llm_calls"] == 3
+    assert len(result["followups"]) == 1
 
 
 def test_final_answer_self_corrects_once_on_invalid_evidence_id():

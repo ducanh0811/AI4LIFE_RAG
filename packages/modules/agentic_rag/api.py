@@ -3,7 +3,8 @@
 from fastapi import APIRouter, HTTPException, Request
 from qdrant_client.http.exceptions import ApiException
 
-from .schemas import ChatRequest, Question
+from .mcq import resolve_mcq_input
+from .schemas import AnswerMode, ChatRequest, Question
 
 router = APIRouter(tags=["chat", "agentic-rag"])
 
@@ -15,8 +16,11 @@ async def _run_chat(
     top_k: int,
     question_id: str | None = None,
     options: dict[str, str] | None = None,
+    answer_mode: AnswerMode = "single",
     thinking: bool = False,
 ):
+    if answer_mode == "multiple" and not resolve_mcq_input(message, options)[1]:
+        raise HTTPException(status_code=422, detail="Câu chọn nhiều cần ít nhất hai phương án.")
     state = request.app.state
     try:
         with state.telemetry.trace("chat") as trace:
@@ -26,6 +30,7 @@ async def _run_chat(
                 top_n=max(30, top_k * 3),
                 question_id=question_id,
                 options=options,
+                answer_mode=answer_mode,
                 thinking=thinking,
             )
     except ValueError as exc:
@@ -40,12 +45,18 @@ async def _run_chat(
 
 @router.post("/chat")
 async def chat(body: ChatRequest, request: Request):
-    return await _run_chat(request, message=body.message, top_k=body.top_k, options=body.options, thinking=body.thinking)
+    return await _run_chat(
+        request, message=body.message, top_k=body.top_k, options=body.options,
+        answer_mode=body.answer_mode, thinking=body.thinking,
+    )
 
 
 @router.post("/chat/agentic")
 async def agentic_chat(body: ChatRequest, request: Request):
-    return await _run_chat(request, message=body.message, top_k=body.top_k, options=body.options, thinking=body.thinking)
+    return await _run_chat(
+        request, message=body.message, top_k=body.top_k, options=body.options,
+        answer_mode=body.answer_mode, thinking=body.thinking,
+    )
 
 
 @router.post("/agentic/chat")
@@ -56,5 +67,6 @@ async def agentic_question(body: Question, request: Request):
         top_k=body.top_k,
         question_id=body.question_id,
         options=body.options,
+        answer_mode=body.answer_mode,
         thinking=body.thinking,
     )

@@ -115,6 +115,16 @@ def test_agentic_rag_strips_inline_mcq_for_retrieval_and_passes_options_to_llm()
 
 
 def test_agentic_rag_preserves_unanswerable_mcq_selection_with_empty_evidence():
+    answer = {
+        "selected_option": "C",
+        "answer": "C. Tài liệu không đề cập thông tin về CAN FD.",
+        "evidence_ids": [],
+    }
+    replies = iter([
+        {"action": "answer", **answer},
+        {"action": "search_again", "query": "CAN FD kích thước dữ liệu tối đa"},
+        answer,
+    ])
     async def search(query: str):
         return [_passage("c1", "Khung dữ liệu CAN chuẩn mang 0 tới 8 byte.")]
 
@@ -122,15 +132,7 @@ def test_agentic_rag_preserves_unanswerable_mcq_selection_with_empty_evidence():
         return []
 
     async def complete(messages):
-        return json.dumps(
-            {
-                "reason": "Tài liệu không đề cập CAN FD",
-                "action": "answer",
-                "selected_option": "C",
-                "answer": "C. Tài liệu không đề cập thông tin về CAN FD.",
-                "evidence_ids": [],
-            }
-        )
+        return json.dumps(next(replies))
 
     res = asyncio.run(
         AgenticRAG(search=search, expand=expand, complete=complete).answer(
@@ -148,6 +150,7 @@ def test_agentic_rag_preserves_unanswerable_mcq_selection_with_empty_evidence():
     assert res["selected_option"] == "C"
     assert res["citations"] == []
     assert "CAN FD" in res["answer"]
+    assert res["agentic_branch"] == "search_again"
 
 
 def test_crc_mod2_and_calculation_gate():

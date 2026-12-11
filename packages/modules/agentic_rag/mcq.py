@@ -97,6 +97,10 @@ _UNANSWERABLE_RE = re.compile(
 _WORD_RE = re.compile(r"[0-9a-zA-ZÀ-ỹ]+")
 
 
+def is_unanswerable_option(text: str) -> bool:
+    return bool(_UNANSWERABLE_RE.search(text))
+
+
 def extract_selected_option(
     selected_option: str | None,
     answer: str | None,
@@ -120,8 +124,8 @@ def extract_selected_option(
         if m2 and m2.group(1).upper() in valid:
             return m2.group(1).upper()
         # Fallback 1: unanswerable answer -> match the "không đề cập / không có thông tin" option
-        if _UNANSWERABLE_RE.search(answer):
-            unans_matches = [k for k, v in valid.items() if _UNANSWERABLE_RE.search(v)]
+        if is_unanswerable_option(answer):
+            unans_matches = [k for k, v in valid.items() if is_unanswerable_option(v)]
             if len(unans_matches) == 1:
                 return unans_matches[0]
         # Fallback 2: strong token overlap when model wrote the option text without its letter

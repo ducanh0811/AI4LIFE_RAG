@@ -6,12 +6,15 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+AnswerMode = Literal["single", "multiple"]
+
 
 class ChatRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     message: str = Field(min_length=1, max_length=16000)
     top_k: int = Field(default=8, ge=1, le=50)
     options: dict[str, str] | None = None
+    answer_mode: AnswerMode = "single"
     thinking: bool = False
 
     @field_validator("message")
@@ -28,6 +31,7 @@ class Question(BaseModel):
     question_id: str | None = None
     top_k: int = Field(default=8, ge=1, le=50)
     options: dict[str, str] | None = None
+    answer_mode: AnswerMode = "single"
     thinking: bool = False
 
 
@@ -36,6 +40,7 @@ class FinalAnswer(BaseModel):
     answer: str = Field(min_length=1)
     evidence_ids: list[str] = Field(default_factory=list)
     selected_option: str | None = None
+    selected_options: list[str] | None = None
 
 
 class Decision(BaseModel):
@@ -45,6 +50,7 @@ class Decision(BaseModel):
     answer: str | None = None
     evidence_ids: list[str] = Field(default_factory=list)
     selected_option: str | None = None
+    selected_options: list[str] | None = None
     query: str | None = None
     chunk_id: str | None = None
     expression: str | None = None
