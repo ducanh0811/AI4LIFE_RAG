@@ -2,13 +2,11 @@
 
 from contextlib import asynccontextmanager
 from functools import partial
-from pathlib import Path
 
 import httpx
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse
 from neo4j.exceptions import Neo4jError, ServiceUnavailable, SessionExpired
 
 from packages.config import Settings
@@ -37,13 +35,6 @@ from packages.modules.retrieval.integrations.hybrid import QdrantHybridSearcher
 from packages.modules.retrieval.services.expansion import ContextExpansion
 from packages.modules.retrieval.services.pipeline import RetrievalPipeline
 from packages.observability import TelemetryStore
-
-
-class FrontendAssets(StaticFiles):
-    async def get_response(self, path, scope):
-        response = await super().get_response(path, scope)
-        response.headers["Cache-Control"] = "no-cache"
-        return response
 
 
 def create_app(settings=None, *, retriever=None, model=None):
@@ -182,19 +173,6 @@ def create_app(settings=None, *, retriever=None, model=None):
         benchmark_router,
     ):
         app.include_router(router, prefix="/v1")
-    frontend = Path(__file__).resolve().parent.parent / "frontend"
-    if not frontend.is_dir():
-        frontend = Path(__file__).resolve().parent / "web"
-    if frontend.is_dir():
-        app.mount("/assets", FrontendAssets(directory=frontend / "assets"), name="frontend-assets")
-
-        @app.get("/favicon.ico", include_in_schema=False)
-        async def favicon():
-            return FileResponse(frontend / "assets" / "favicon.svg", media_type="image/svg+xml")
-
-        @app.get("/", include_in_schema=False)
-        async def workspace():
-            return FileResponse(frontend / "index.html", headers={"Cache-Control": "no-cache"})
 
     return app
 

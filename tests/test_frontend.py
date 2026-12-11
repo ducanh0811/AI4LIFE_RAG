@@ -1,6 +1,4 @@
-from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urljoin
 
 import httpx
 from fastapi.testclient import TestClient
@@ -11,25 +9,17 @@ from packages.modules.chat.model import HttpChatModel
 from packages.modules.retrieval.domain.models import RetrievedPassage
 
 
-def test_asset_paths_resolve_when_live_server_serves_repo_root():
-    class Assets(HTMLParser):
-        paths = []
-
-        def handle_starttag(self, tag, attrs):
-            attrs = dict(attrs)
-            if tag == "script" and attrs.get("src"):
-                self.paths.append(attrs["src"])
-            if tag == "link" and attrs.get("rel") == "stylesheet":
-                self.paths.append(attrs["href"])
-
+def test_standalone_chat_ui_exists_with_mcq_and_thinking_toggle():
     root = Path(__file__).resolve().parents[1]
-    parser = Assets()
-    parser.feed((root / "frontend/index.html").read_text(encoding="utf-8"))
-    assert len(parser.paths) == 2
-    for asset in parser.paths:
-        resolved = urljoin("/frontend/index.html", asset)
-        assert resolved.startswith("/frontend/assets/")
-        assert (root / resolved.lstrip("/")).is_file()
+    index_html = root / "chat_ui" / "index.html"
+    server_py = root / "chat_ui" / "server.py"
+    assert index_html.is_file()
+    assert server_py.is_file()
+    html = index_html.read_text(encoding="utf-8")
+    assert 'id="chat-form"' in html
+    assert 'id="thinking-toggle"' in html
+    assert 'id="opt-A"' in html and 'id="opt-D"' in html
+    assert "data.citations" not in html
 
 
 def test_live_server_cors_allows_local_preview_preflight_only():
@@ -54,52 +44,15 @@ def test_live_server_cors_allows_local_preview_preflight_only():
     assert "access-control-allow-origin" not in denied.headers
 
 
-def test_frontend_and_monitoring_do_not_need_infrastructure_to_load():
-    # No lifespan: static files and empty aggregate telemetry need no model/store calls.
+def test_api_serves_pure_backend_and_monitoring_without_old_frontend():
     client = TestClient(create_app())
-    page = client.get("/")
-    assert page.status_code == 200
-    assert "AI4LIFE" in page.text
-    assert client.get("/assets/app.mjs").status_code == 200
+    assert client.get("/").status_code == 404
+    assert client.get("/assets/app.mjs").status_code == 404
+    assert client.get("/v1/missing-api").status_code == 404
     data = client.get("/v1/monitoring/metrics").json()
     assert data["sample_count"] == 0
     assert data["p50_ms"] is None
     assert data["traces"] == []
-
-
-def test_unknown_assets_cannot_fall_back_to_the_application_html():
-    client = TestClient(create_app())
-    assert client.get("/assets/not-found.mjs").status_code == 404
-    assert client.get("/v1/missing-api").status_code == 404
-
-
-def test_ui_is_question_answering_only_with_thinking_toggle():
-    client = TestClient(create_app())
-    html = client.get("/").text
-    assert 'id="chat-form"' in html and 'id="thinking"' in html and 'id="opt-A"' in html
-    for removed in ("view-ingestion", "view-benchmark", "view-graph", "view-metrics", "/docs"):
-        assert removed not in html
-    for name in ("ingestion.mjs", "graph.mjs", "benchmark.mjs"):
-        assert client.get("/assets/" + name).status_code == 404
-
-
-def test_frontend_modules_and_styles_revalidate_after_deployment():
-    client = TestClient(create_app())
-    for path in ("/", "/assets/app.mjs", "/assets/style.css"):
-        response = client.get(path)
-        assert response.status_code == 200
-        assert response.headers["cache-control"] == "no-cache"
-        if path.startswith("/assets/") and "etag" in response.headers:
-            cached = client.get(path, headers={"If-None-Match": response.headers["etag"]})
-            assert cached.status_code == 304
-            assert cached.headers["cache-control"] == "no-cache"
-
-
-def test_browser_favicon_request_returns_an_image():
-    client = TestClient(create_app())
-    response = client.get("/favicon.ico")
-    assert response.status_code == 200
-    assert response.headers["content-type"].startswith("image/svg+xml")
 
 
 def test_monitoring_matches_real_chat_usage_and_excludes_content():

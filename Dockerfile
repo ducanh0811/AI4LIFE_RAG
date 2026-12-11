@@ -20,7 +20,7 @@ ARG TOKENIZER_MODEL=microsoft/harrier-oss-v1-0.6b
 RUN .venv/bin/python -c "from transformers import AutoTokenizer; AutoTokenizer.from_pretrained('${TOKENIZER_MODEL}', use_fast=True)"
 
 COPY packages ./packages
-COPY frontend ./frontend
+COPY chat_ui ./chat_ui
 COPY scripts ./scripts
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev \
     && useradd --create-home --uid 10001 appuser \
