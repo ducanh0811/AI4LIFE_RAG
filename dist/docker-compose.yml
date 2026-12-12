@@ -1,5 +1,7 @@
-# AI4LIFE RAG - chạy: docker compose up -d   (cần Linux x86_64 + GPU NVIDIA + NVIDIA Container Toolkit)
-# Mở http://localhost:9012 . Đổi mật khẩu: NEO4J_PASSWORD=... docker compose up -d (đặt trước lần chạy đầu)
+# Linux x86_64 + NVIDIA GPU. Chạy bash start.sh để tự chọn chế độ GPU.
+# Nếu Docker có NVIDIA Container Toolkit, có thể chạy docker compose up -d.
+# Mở http://localhost:9012. Đặt NEO4J_PASSWORD trong dist/.env trước lần chạy đầu.
+# Nếu dùng lại volume Neo4j, giữ nguyên mật khẩu đã dùng khi tạo volume.
 name: ai4life
 
 x-app: &app
@@ -63,6 +65,8 @@ services:
     init: true
     command: ["python", "chat_ui/server.py", "--host", "0.0.0.0", "--port", "9012", "--api-base", "http://api:8000"]
     ports: ["9012:9012"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9012/api/health', timeout=4)"]
     depends_on:
       api: {condition: service_healthy}
 
@@ -72,6 +76,9 @@ services:
 
   worker:
     <<: *app
+    healthcheck:
+      test: ["CMD", "celery", "-A", "packages.modules.ingestion.core.celery_app:celery_app", "inspect", "ping", "--timeout=5"]
+      timeout: 15s
     command: ["celery", "-A", "packages.modules.ingestion.core.celery_app:celery_app", "worker", "--loglevel=INFO", "--concurrency=4"]
 
   redis:
