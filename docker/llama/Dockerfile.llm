@@ -1,0 +1,3 @@
+# Context: ./models. Weights baked in /models.
+FROM ai4life-offline/llama:29b436d
+COPY qwen4.gguf /models/qwen4.gguf

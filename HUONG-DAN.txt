@@ -1,0 +1,26 @@
+AI4LIFE RAG offline • 29b436d • Linux x86_64 hoặc WSL2 với Docker Linux
+Cần Docker Engine và Docker Compose v2.24+ với Bash. Nên có 30 GB đĩa trống
+tính cả file nén và 16 GB RAM cho Docker. GPU NVIDIA nên có ít nhất 12 GB VRAM
+trống và driver tương thích CUDA 12.8. CPU có thể chậm hơn đáng kể.
+
+Trong thư mục đã giải nén, chạy
+  bash start.sh
+Mở http://localhost:9012
+API http://localhost:18000
+Embedding http://localhost:18080/v1/embeddings
+LLM http://localhost:18081/v1/chat/completions
+
+Script tự nạp images.tar khi thiếu image và tạo .env lần đầu. Giữ .env cho
+các lần sau. Nếu trùng cổng, chỉnh các giá trị PORT trong .env rồi chạy lại.
+  bash start.sh gpu       NVIDIA Container Toolkit
+  bash start.sh direct    Linux với các thiết bị và thư viện như máy nguồn
+  bash start.sh cpu       Chỉ CPU
+  docker compose ps       Kiểm tra
+  docker compose down     Dừng, giữ dữ liệu
+  bash start.sh           Khởi động lại
+
+Gói kèm mã nguồn đã sửa lỗi build, dữ liệu mẫu Mạng truyền thông công nghiệp
+(1.035 đoạn), image có sẵn snapshot Qdrant và dump Neo4j. Các volume phát sinh
+và mật khẩu của máy nguồn nằm ngoài gói. Mô hình chạy qua llama.cpp b13186.
+models/qwen4.gguf = Qwen/Qwen3-4B-GGUF Q4_K_M
+models/harrier.gguf = keisuke-miyako/harrier-oss-v1-0.6b-gguf-f16

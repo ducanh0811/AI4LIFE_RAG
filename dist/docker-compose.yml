@@ -1,0 +1,130 @@
+# AI4LIFE RAG - chạy: docker compose up -d   (cần Linux x86_64 + GPU NVIDIA + NVIDIA Container Toolkit)
+# Mở http://localhost:9012 . Đổi mật khẩu: NEO4J_PASSWORD=... docker compose up -d (đặt trước lần chạy đầu)
+name: ai4life
+
+x-app: &app
+  image: lop3z13k/ai4life-app:latest
+  restart: unless-stopped
+  init: true
+  volumes:
+    - ingestion-artifacts:/app/artifacts
+  environment: &app-env
+    CELERY_BROKER_URL: redis://redis:6379/0
+    OPERATION_STORE_REDIS_URL: redis://redis:6379/0
+    DATA_DIR: /app/data
+    ARTIFACTS_DIR: /app/artifacts
+    NEO4J_HOST: neo4j
+    NEO4J_BOLT_PORT: "7687"
+    NEO4J_URI: bolt://neo4j:7687
+    NEO4J_USER: neo4j
+    NEO4J_PASSWORD: ${NEO4J_PASSWORD:-ai4life-neo4j-pass}
+    NEO4J_DATABASE: neo4j
+    QDRANT_HOST: qdrant
+    QDRANT_HTTP_PORT: "6333"
+    QDRANT_COLLECTION_NAME: document_chunks
+    QDRANT_URL: http://qdrant:6333
+    EMBEDDING_URL: http://embedding:8080/v1/embeddings
+    EMBEDDING_MODEL: microsoft/harrier-oss-v1-0.6b
+    TOKENIZER_MODEL: microsoft/harrier-oss-v1-0.6b
+    TOKENIZER_LOCAL_FILES_ONLY: "true"
+    INDEXING_EMBEDDING_BATCH_SIZE: "16"
+    INDEXING_EMBEDDING_MAX_PAYLOAD_TOKENS: "8000"
+    CHUNK_SEMANTIC_BATCH_SIZE: "4"
+    CHUNK_SEMANTIC_MAX_PAYLOAD_TOKENS: "2000"
+    EMBEDDING_TIMEOUT_SECONDS: "120"
+    LLM_BASE_URL: http://llm:8080/v1
+    LLM_MODEL: Qwen3-4B
+    LLM_MAX_TOKENS: "4096"
+    LLM_DISABLE_THINKING: "true"
+  depends_on:
+    redis: {condition: service_healthy}
+    neo4j: {condition: service_healthy}
+    qdrant: {condition: service_started}
+    llm: {condition: service_healthy}
+    embedding: {condition: service_healthy}
+
+x-gpu: &gpu
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+    interval: 10s
+    timeout: 5s
+    retries: 30
+  deploy:
+    resources:
+      reservations:
+        devices:
+          - {driver: nvidia, count: 1, capabilities: [gpu]}
+
+services:
+  chat-ui:
+    image: lop3z13k/ai4life-app:latest
+    restart: unless-stopped
+    init: true
+    command: ["python", "chat_ui/server.py", "--host", "0.0.0.0", "--port", "9012", "--api-base", "http://api:8000"]
+    ports: ["9012:9012"]
+    depends_on:
+      api: {condition: service_healthy}
+
+  api:
+    <<: *app
+    ports: ["18000:8000"]
+
+  worker:
+    <<: *app
+    command: ["celery", "-A", "packages.modules.ingestion.core.celery_app:celery_app", "worker", "--loglevel=INFO", "--concurrency=4"]
+
+  redis:
+    image: lop3z13k/ai4life-redis:latest
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "48mb", "--maxmemory-policy", "noeviction"]
+    restart: unless-stopped
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  qdrant:
+    image: lop3z13k/ai4life-qdrant:latest
+    restart: unless-stopped
+    volumes: [qdrant-data:/qdrant/storage]
+
+  neo4j:
+    image: lop3z13k/ai4life-neo4j:latest
+    restart: unless-stopped
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-ai4life-neo4j-pass}
+      NEO4J_server_memory_heap_initial__size: 128m
+      NEO4J_server_memory_heap_max__size: 256m
+      NEO4J_server_memory_pagecache_size: 64m
+    volumes: [neo4j-data:/data]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/7687'"]
+      interval: 15s
+      timeout: 10s
+      start_period: 30s
+      retries: 15
+
+  llm:
+    <<: *gpu
+    image: lop3z13k/ai4life-llm:latest
+    ports: ["18081:8080"]
+    command: >-
+      --host 0.0.0.0 --port 8080 -m /models/qwen4.gguf
+      --alias Qwen3-4B -ngl 99 -c 32768 -np 1 --reasoning off
+
+  embedding:
+    <<: *gpu
+    image: lop3z13k/ai4life-embedding:latest
+    ports: ["18080:8080"]
+    command: >-
+      --host 0.0.0.0 --port 8080 -m /models/harrier.gguf
+      --alias microsoft/harrier-oss-v1-0.6b -ngl 99 --embedding
+      --pooling last -c 8192 -b 8192 -ub 8192
+
+volumes:
+  ingestion-artifacts:
+  redis-data:
+  qdrant-data:
+  neo4j-data:

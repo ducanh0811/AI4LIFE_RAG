@@ -1,0 +1,40 @@
+x-model: &model
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+    interval: 10s
+    timeout: 5s
+    retries: 12
+
+services:
+  llm:
+    <<: *model
+    image: ${LLM_IMAGE:-ai4life-offline/llm:29b436d}
+    build:
+      context: ./models
+      dockerfile: ../docker/llama/Dockerfile.llm
+    ports: ["127.0.0.1:${LLM_PORT:-18081}:8080"]
+    command: >-
+      --host 0.0.0.0 --port 8080 -m /models/qwen4.gguf
+      --alias Qwen3-4B -ngl 99 -c 32768 -np 1 --reasoning off
+  embedding:
+    <<: *model
+    image: ${EMBED_IMAGE:-ai4life-offline/embedding:29b436d}
+    build:
+      context: ./models
+      dockerfile: ../docker/llama/Dockerfile.embedding
+    ports: ["127.0.0.1:${EMBED_PORT:-18080}:8080"]
+    command: >-
+      --host 0.0.0.0 --port 8080 -m /models/harrier.gguf
+      --alias microsoft/harrier-oss-v1-0.6b -ngl 99 --embedding
+      --pooling last -c 8192 -b 8192 -ub 8192
+  api:
+    depends_on:
+      llm:
+        condition: service_healthy
+      embedding:
+        condition: service_healthy
+  worker:
+    depends_on:
+      embedding:
+        condition: service_healthy
