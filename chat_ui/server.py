@@ -18,6 +18,7 @@ import httpx
 
 ROOT_DIR = Path(__file__).resolve().parent
 INDEX_HTML = ROOT_DIR / "index.html"
+API_ROUTES = {"/api/chat": "/v1/chat/agentic", "/api/ocr": "/v1/chat/ocr"}
 
 
 def _detect_api_base(explicit: str | None) -> str:
@@ -77,14 +78,18 @@ def make_handler(api_base: str):
             self.send_error(HTTPStatus.NOT_FOUND, "Not Found")
 
         def do_POST(self) -> None:
-            if self.path != "/api/chat":
+            route = API_ROUTES.get(self.path)
+            if route is None:
                 self.send_error(HTTPStatus.NOT_FOUND, "Not Found")
                 return
             length = int(self.headers.get("Content-Length", "0") or "0")
+            if self.path == "/api/ocr" and length > 7_000_100:
+                self._send_json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"detail": "Ảnh quá lớn."})
+                return
             raw_body = self.rfile.read(length) if length > 0 else b"{}"
             try:
                 resp = httpx.post(
-                    f"{api_base}/v1/chat/agentic",
+                    f"{api_base}{route}",
                     content=raw_body,
                     headers={"Content-Type": "application/json"},
                     timeout=180.0,

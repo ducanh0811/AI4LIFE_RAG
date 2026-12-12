@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Mapping
+from decimal import Decimal, ROUND_HALF_UP, localcontext
+
+from .calculator import CalculationResult
 
 _OPTION_LINE_RE = re.compile(
     r"^\s*(?:[-*•]\s*)?(?:\*\*|__)?(?:\(?([A-E])\)?[\.\)\:]|\(([A-E])\))(?:\*\*|__)?\s+(.+?)\s*$"
@@ -13,6 +17,84 @@ _EXPLICIT_CHOICE_RE = re.compile(
     re.IGNORECASE,
 )
 _LEADING_CHOICE_RE = re.compile(r"^\s*(?:\*\*|__)?\(?([A-E])\)?(?:\*\*|__)?(?:[\.\)\:]|\s|$)")
+
+_NUMBER = r"[+-]?[0-9]{1,60}(?:[.,][0-9]{1,24})?"
+_RATIO_QUESTION_RE = re.compile(
+    r"\bt[ỷỉ]\s+số\s+giữa\s+thời gian lan truyền\b[^.!?]*\(TS\)\s+và\s+chu kỳ\b[^.!?]*\(TB\)\s+bằng bao nhiêu\b",
+    re.IGNORECASE,
+)
+_RATIO_OPTION_RE = re.compile(
+    rf"({_NUMBER})\s*\(nghĩa là TS\s*=\s*({_NUMBER})\s*[μµ]s\s+và\s+TB\s*=\s*({_NUMBER})\s*[μµ]s\)",
+    re.IGNORECASE,
+)
+_EXACT_REQUIRED_RE = re.compile(r"\b(?:không\s+làm tròn|giá trị chính xác|kết quả chính xác)\b", re.IGNORECASE)
+_PRECISION_RE = re.compile(
+    r"\blàm tròn\s+(?:đến|tới)\s+(\d{1,2}|một|hai|ba|bốn|năm|sáu)\s+chữ số\s+thập phân\b",
+    re.IGNORECASE,
+)
+_APPROXIMATE_RE = re.compile(
+    r"\b(?:(?:xấp xỉ|gần đúng)\s+(?:bằng\s+)?bao nhiêu|(?:chọn|giá trị)\s+gần nhất|kết quả\s+xấp xỉ)\b",
+    re.IGNORECASE,
+)
+
+
+def _as_decimal(value: str) -> Decimal:
+    return Decimal(value.replace(",", "."))
+
+
+def _matches_rounded(value: Decimal, option: Decimal, places: int | None = None) -> bool:
+    scale = option.as_tuple().exponent if places is None else -places
+    with localcontext() as context:
+        context.prec = 310 + max(0, -scale)  # Allow the integer digits of any finite calculator float.
+        return value.quantize(Decimal(1).scaleb(scale), rounding=ROUND_HALF_UP) == option
+
+
+def match_numeric_option(question: str, options: Mapping[str, str], calculation: CalculationResult) -> str | None:
+    """Choose a unique numeric option when the calculation and option formats are unambiguous."""
+    values = calculation.values
+    ratio_options = {key: _RATIO_OPTION_RE.fullmatch(text) for key, text in options.items()}
+    propagation_ratio = bool(_RATIO_QUESTION_RE.search(question) and all(ratio_options.values()))
+    if propagation_ratio:
+        result_by_name = {label.casefold(): value for label, value in values if label is not None}
+        ts, tb = (result_by_name.get(name) for name in ("ts", "tb"))
+        if type(ts) not in (int, float) or type(tb) not in (int, float) or ts <= 0 or tb <= 0:
+            return None
+        primary = {key: _as_decimal(match[1]) for key, match in ratio_options.items() if match}
+    elif len(values) == 1 and all(re.fullmatch(_NUMBER, text) for text in options.values()):
+        primary = {key: _as_decimal(text) for key, text in options.items()}
+    else:
+        return None
+
+    result = values[-1][1]
+    if type(result) not in (int, float):
+        return None
+    if propagation_ratio and not math.isclose(result, ts / tb, rel_tol=1e-12):
+        return None
+    value = Decimal(str(result))
+    exact_required = bool(_EXACT_REQUIRED_RE.search(question))
+    matches = [key for key, number in primary.items() if number == value]
+    if not matches and not exact_required:
+        precision = _PRECISION_RE.search(question)
+        if precision:
+            digits = precision[1].lower()
+            places = int(digits) if digits.isdecimal() else ("một", "hai", "ba", "bốn", "năm", "sáu").index(digits) + 1
+            matches = [key for key, number in primary.items() if _matches_rounded(value, number, places)]
+        elif propagation_ratio or _APPROXIMATE_RE.search(question):
+            matches = [key for key, number in primary.items() if _matches_rounded(value, number)]
+    if len(matches) != 1:
+        return None
+
+    selected = matches[0]
+    if propagation_ratio:
+        option = ratio_options[selected]
+        assert option is not None
+        microseconds = Decimal(1_000_000)
+        for seconds, option_text in ((ts, option[2]), (tb, option[3])):
+            time_us = Decimal(str(seconds)) * microseconds
+            option_us = _as_decimal(option_text)
+            if time_us != option_us and (exact_required or not _matches_rounded(time_us, option_us)):
+                return None
+    return selected
 
 
 def normalize_options(options: Mapping[str, str] | None) -> dict[str, str] | None:

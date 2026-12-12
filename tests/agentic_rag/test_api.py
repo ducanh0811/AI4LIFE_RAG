@@ -88,3 +88,34 @@ def test_monitoring_reports_agentic_rag_as_active_chat_pipeline():
     assert config["chat_pipeline"] == "agentic_rag"
     assert config["agentic_rag"] == "enabled"
     assert config["rerank_enabled"] is False
+
+
+def test_ocr_passes_image_to_model_and_returns_draft_without_retrieval():
+    image = (
+        "data:image/png;base64,"
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jS9sAAAAASUVORK5CYII="
+    )
+    draft = {
+        "question": "Tỷ số Tₛ/Tᵦ bằng bao nhiêu?",
+        "options": {"A": "1,5", "B": "0,5", "C": "3,0", "D": "0,15"},
+        "answer_mode": "single",
+    }
+    calls = []
+
+    def handler(request):
+        body = json.loads(request.content)
+        assert body["messages"][-1]["content"] == [
+            {"type": "image_url", "image_url": {"url": image}}
+        ]
+        assert body["chat_template_kwargs"] == {"enable_thinking": False}
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(draft)}}]})
+
+    with _build_client(handler, retriever_calls=calls) as client:
+        result = client.post("/v1/chat/ocr", json={"image": image})
+        invalid = client.post("/v1/chat/ocr", json={"image": "https://example.com/q.png"})
+
+    assert result.status_code == 200
+    assert result.json() == {**draft, "elapsed_ms": result.json()["elapsed_ms"]}
+    assert result.json()["elapsed_ms"] >= 0
+    assert invalid.status_code == 422
+    assert calls == []

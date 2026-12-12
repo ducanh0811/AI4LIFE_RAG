@@ -1,13 +1,29 @@
 """HTTP entry points for Agentic RAG (/v1/chat, /v1/chat/agentic, /v1/agentic/chat)."""
 
+from time import perf_counter
+
+import httpx
 from fastapi import APIRouter, HTTPException, Request
 from qdrant_client.http.exceptions import ApiException
 
 from .mcq import resolve_mcq_input
+from .ocr import OcrDraft, OcrRequest, ocr_messages
 from .schemas import AnswerMode, ChatRequest, Question
 
 router = APIRouter(tags=["chat", "agentic-rag"])
 
+
+@router.post("/chat/ocr")
+async def read_question_image(body: OcrRequest, request: Request):
+    started = perf_counter()
+    try:
+        raw = await request.app.state.complete_ocr(ocr_messages(body.image))
+        draft = OcrDraft.model_validate_json(raw)
+    except httpx.TimeoutException as exc:
+        raise HTTPException(status_code=504, detail="Model đọc ảnh phản hồi quá lâu.") from exc
+    except (httpx.HTTPError, RuntimeError, ValueError) as exc:
+        raise HTTPException(status_code=502, detail="Không đọc được ảnh câu hỏi từ model.") from exc
+    return {**draft.model_dump(), "elapsed_ms": round((perf_counter() - started) * 1000, 1)}
 
 async def _run_chat(
     request: Request,
