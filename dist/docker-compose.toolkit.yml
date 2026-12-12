@@ -1,0 +1,13 @@
+x-gpu: &gpu
+  devices: !reset []
+  volumes: !reset []
+  deploy:
+    resources:
+      reservations:
+        devices:
+          - {driver: nvidia, count: 1, capabilities: [gpu]}
+services:
+  llm:
+    <<: *gpu
+  embedding:
+    <<: *gpu

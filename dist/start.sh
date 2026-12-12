@@ -6,6 +6,7 @@ runtimes=$(docker info --format '{{json .Runtimes}}')
 files=(-f docker-compose.yml)
 if [[ $runtimes == *'"nvidia"'* ]]; then
   echo 'Dùng NVIDIA Container Toolkit.'
+  files+=(-f docker-compose.toolkit.yml)
 else
   echo 'Docker chưa có runtime NVIDIA. Kiểm tra thiết bị và thư viện GPU trên máy.'
   for path in /dev/nvidia{0,ctl,-uvm,-uvm-tools} /lib/x86_64-linux-gnu/{libcuda,libnvidia-ml,libnvidia-ptxjitcompiler}.so.1; do
@@ -14,7 +15,6 @@ else
       exit 1
     fi
   done
-  files+=(-f docker-compose.direct.yml)
 fi
 
 docker compose "${files[@]}" up -d --wait --wait-timeout 420

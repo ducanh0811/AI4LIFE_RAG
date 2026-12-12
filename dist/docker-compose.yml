@@ -1,5 +1,7 @@
-# Linux x86_64 + NVIDIA GPU. Chạy bash start.sh để tự chọn chế độ GPU.
-# Nếu Docker có NVIDIA Container Toolkit, có thể chạy docker compose up -d.
+# Chạy docker compose up -d trong dist/ trên Linux x86_64 có GPU NVIDIA
+# và các thiết bị, thư viện bên dưới (đã kiểm tra trên Ubuntu).
+# Máy dùng NVIDIA Container Toolkit có thể đặt COMPOSE_FILE=docker-compose.yml:docker-compose.toolkit.yml
+# trong dist/.env để Docker tự cấp thiết bị và thư viện GPU.
 # Mở http://localhost:9012. Đặt NEO4J_PASSWORD trong dist/.env trước lần chạy đầu.
 # Nếu dùng lại volume Neo4j, giữ nguyên mật khẩu đã dùng khi tạo volume.
 name: ai4life
@@ -52,11 +54,15 @@ x-gpu: &gpu
     interval: 10s
     timeout: 5s
     retries: 30
-  deploy:
-    resources:
-      reservations:
-        devices:
-          - {driver: nvidia, count: 1, capabilities: [gpu]}
+  devices:
+    - /dev/nvidia0
+    - /dev/nvidiactl
+    - /dev/nvidia-uvm
+    - /dev/nvidia-uvm-tools
+  volumes:
+    - /lib/x86_64-linux-gnu/libcuda.so.1:/usr/lib/x86_64-linux-gnu/libcuda.so.1:ro
+    - /lib/x86_64-linux-gnu/libnvidia-ml.so.1:/usr/lib/x86_64-linux-gnu/libnvidia-ml.so.1:ro
+    - /lib/x86_64-linux-gnu/libnvidia-ptxjitcompiler.so.1:/usr/lib/x86_64-linux-gnu/libnvidia-ptxjitcompiler.so.1:ro
 
 services:
   chat-ui:
