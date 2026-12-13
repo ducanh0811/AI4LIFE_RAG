@@ -6,6 +6,7 @@ import ast
 import math
 import operator
 import re
+from dataclasses import dataclass
 from typing import Any
 
 MAX_EXPRESSION_LENGTH = 400
@@ -36,9 +37,11 @@ _CALCULATION_PATTERNS: tuple[re.Pattern[str], ...] = (
     ),
     # Explicit calculation verb followed by technical quantity
     re.compile(
-        r"(?<!máy\s)(?<!đặc\s)\btính\s+(tổng|tốc độ|dung lượng|thời gian|số|hiệu suất|tỷ lệ|tỉ lệ|mã|giá trị|overhead|chu kỳ|băng thông)\b",
+        r"(?<!máy\s)(?<!đặc\s)\btính\s+(tổng|tốc độ|dung lượng|thời gian|số|hiệu suất|t[ỷỉ]\s+(?:lệ|số)|mã|giá trị|overhead|chu kỳ|băng thông)\b",
         re.IGNORECASE,
     ),
+    # Numeric ratio between two quantities, phrased without an explicit calculation verb.
+    re.compile(r"\bt[ỷỉ]\s+số\s+giữa\s+[^.!?]+?\s+bằng\s+bao\s+nhiêu\b", re.IGNORECASE),
     # Explicit throughput / Shannon / Nyquist / effective rate / overhead calculation
     re.compile(
         r"\b(giới hạn\s+shannon|định lý\s+shannon|định lý\s+nyquist|tốc độ dữ liệu hữu ích|mỗi giây truyền được bao nhiêu|hiệu suất truyền|overhead)\b",
@@ -390,7 +393,13 @@ def _parse_statement(raw_stmt: str) -> tuple[str | None, str]:
     return None, stmt
 
 
-def safe_calculate(expression: str) -> str:
+@dataclass(frozen=True)
+class CalculationResult:
+    text: str
+    values: tuple[tuple[str | None, Any], ...]
+
+
+def calculate_with_values(expression: str) -> CalculationResult:
     """Safely evaluate a math, bit/base, or multi-step labeled expression."""
     if not isinstance(expression, str):
         raise CalculationError("expression must be a string")
@@ -417,7 +426,8 @@ def safe_calculate(expression: str) -> str:
         is_multi = True
 
     if not is_multi:
-        return _format_result(_eval_single(normalized, env))
+        value = _eval_single(normalized, env)
+        return CalculationResult(_format_result(value), ((None, value),))
 
     raw_parts = (
         comma_parts
@@ -430,6 +440,7 @@ def safe_calculate(expression: str) -> str:
         raise CalculationError(f"too many statements (max {MAX_STATEMENTS})")
 
     outputs: list[str] = []
+    values: list[tuple[str | None, Any]] = []
     for part in raw_parts:
         label, expr = _parse_statement(part)
         if not expr:
@@ -438,10 +449,18 @@ def safe_calculate(expression: str) -> str:
             raise CalculationError(f"cannot reassign reserved identifier: {label}")
         value = _eval_single(expr, env)
         formatted = _format_result(value)
+        values.append((label, value))
         if label is not None:
             if _SAFE_IDENT.fullmatch(label):
                 env[label] = value
             outputs.append(f"{label}={formatted}")
         else:
             outputs.append(formatted)
-    return "; ".join(outputs)
+    if len(values) > 1 and label is None and expr == values[-2][0]:
+        # A trailing echo of the previous assignment is the same result.
+        values.pop()
+    return CalculationResult("; ".join(outputs), tuple(values))
+
+
+def safe_calculate(expression: str) -> str:
+    return calculate_with_values(expression).text

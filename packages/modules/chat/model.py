@@ -45,7 +45,7 @@ class HttpChatModel:
                 "model": self.settings.llm_model,
                 "messages": messages,
                 "max_tokens": self.settings.llm_max_tokens,
-                "temperature": 0.3,
+                "temperature": 0.0,
                 **thinking_kwargs,
                 **({"response_format": {"type": "json_object"}} if json_mode else {}),
             },

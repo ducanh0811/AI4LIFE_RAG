@@ -55,9 +55,12 @@ def test_needs_calculation_gate_precision():
     assert needs_calculation("Giới hạn Shannon là bao nhiêu?") is True
     assert needs_calculation("Ở 9600 bit/s mỗi giây truyền được bao nhiêu ký tự?") is True
     assert needs_calculation("Tính tổng thời gian chu kỳ bus.") is True
+    assert needs_calculation("Tỷ số giữa thời gian lan truyền tín hiệu (TS) và chu kỳ bit (TB) bằng bao nhiêu?") is True
+    assert needs_calculation("Tính tỉ số giữa TS và TB.") is True
 
     # True negatives (must NOT trigger on fact / table / definition lookups)
     assert needs_calculation("Mạng truyền thông công nghiệp khác mạng máy tính thế nào?") is False
+    assert needs_calculation("Tỉ số giữa thời gian lan truyền và chu kỳ bit có ý nghĩa gì?") is False
     assert needs_calculation("RS-422 truyền được xa tối đa bao nhiêu mét?") is False
     assert needs_calculation("MBP là viết tắt của gì và truyền với tốc độ bao nhiêu?") is False
     assert needs_calculation("Cáp STP có điện trở đặc tính thường là bao nhiêu?") is False

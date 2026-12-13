@@ -88,3 +88,46 @@ def test_monitoring_reports_agentic_rag_as_active_chat_pipeline():
     assert config["chat_pipeline"] == "agentic_rag"
     assert config["agentic_rag"] == "enabled"
     assert config["rerank_enabled"] is False
+
+
+def test_chat_with_image_transcribes_for_retrieval_and_sends_image_to_model():
+    image = (
+        "data:image/png;base64,"
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jS9sAAAAASUVORK5CYII="
+    )
+    draft = {
+        "question": "PROFIBUS dùng cơ chế nào?",
+        "options": {"A": "Chuyển thẻ bài", "B": "CSMA/CD"},
+        "answer_mode": "single",
+    }
+    answer = {
+        "action": "answer",
+        "answer": "A. Chuyển thẻ bài",
+        "selected_option": "A",
+        "evidence_ids": ["E1"],
+    }
+    requests = []
+    retriever_calls = []
+
+    def handler(request):
+        requests.append(json.loads(request.content)["messages"])
+        content = draft if len(requests) == 1 else answer
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(content)}}]})
+
+    with _build_client(handler, retriever_calls=retriever_calls) as client:
+        result = client.post("/v1/chat/agentic", json={"image": image})
+        invalid = client.post("/v1/chat/agentic", json={"image": "https://example.com/q.png"})
+        blank = client.post("/v1/chat/agentic", json={"message": "  "})
+
+    image_part = {"type": "image_url", "image_url": {"url": image}}
+    assert result.status_code == 200
+    assert requests[0][-1]["content"] == [image_part]
+    assert requests[1][-1]["content"][0] == image_part
+    assert json.loads(requests[1][-1]["content"][1]["text"])["options"] == draft["options"]
+    assert retriever_calls[0]["message"] == draft["question"]
+    assert result.json()["selected_option"] == "A"
+    assert result.json()["image_draft"] == draft
+    assert result.json()["llm_calls"] == 2
+    assert invalid.status_code == 422
+    assert blank.status_code == 422
+    assert len(requests) == 2

@@ -1,12 +1,30 @@
 """HTTP entry points for Agentic RAG (/v1/chat, /v1/chat/agentic, /v1/agentic/chat)."""
 
+from time import perf_counter
+
+import httpx
 from fastapi import APIRouter, HTTPException, Request
 from qdrant_client.http.exceptions import ApiException
 
-from .mcq import resolve_mcq_input
+from packages.observability import stage
+
+from .mcq import normalize_options, resolve_mcq_input
+from .ocr import OcrDraft, ocr_messages
 from .schemas import AnswerMode, ChatRequest, Question
 
 router = APIRouter(tags=["chat", "agentic-rag"])
+
+
+async def _read_image(request: Request, image: str) -> OcrDraft:
+    """Transcribe the image: retrieval is text-only, the answering model also gets the image."""
+    try:
+        with stage("ocr"):
+            raw = await request.app.state.complete_ocr(ocr_messages(image))
+        return OcrDraft.model_validate_json(raw)
+    except httpx.TimeoutException as exc:
+        raise HTTPException(status_code=504, detail="Model đọc ảnh phản hồi quá lâu.") from exc
+    except (httpx.HTTPError, RuntimeError, ValueError) as exc:
+        raise HTTPException(status_code=502, detail="Không đọc được ảnh câu hỏi từ model.") from exc
 
 
 async def _run_chat(
@@ -18,12 +36,23 @@ async def _run_chat(
     options: dict[str, str] | None = None,
     answer_mode: AnswerMode = "single",
     thinking: bool = False,
+    image: str | None = None,
 ):
-    if answer_mode == "multiple" and not resolve_mcq_input(message, options)[1]:
-        raise HTTPException(status_code=422, detail="Câu chọn nhiều cần ít nhất hai phương án.")
     state = request.app.state
-    try:
-        with state.telemetry.trace("chat") as trace:
+    draft = None
+    image_args = {}
+    with state.telemetry.trace("chat") as trace:
+        if image is not None:
+            draft = await _read_image(request, image)
+            # Typed text goes after the transcription so inline A–D options still parse.
+            message = f"{draft.question}\n{message.strip()}".strip()[:16000]
+            options = normalize_options(options) or normalize_options(draft.options)
+            if draft.answer_mode == "multiple" and resolve_mcq_input(message, options)[1]:
+                answer_mode = "multiple"
+            image_args = {"image": image}
+        if answer_mode == "multiple" and not resolve_mcq_input(message, options)[1]:
+            raise HTTPException(status_code=422, detail="Câu chọn nhiều cần ít nhất hai phương án.")
+        try:
             result = await state.chat.answer(
                 message=message,
                 top_k=top_k,
@@ -32,14 +61,21 @@ async def _run_chat(
                 options=options,
                 answer_mode=answer_mode,
                 thinking=thinking,
+                **image_args,
             )
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=502,
-            detail="Agentic RAG returned an invalid answer",
-        ) from exc
-    except ApiException as exc:
-        raise HTTPException(status_code=502, detail="Qdrant retrieval unavailable") from exc
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=502,
+                detail="Agentic RAG returned an invalid answer",
+            ) from exc
+        except ApiException as exc:
+            raise HTTPException(status_code=502, detail="Qdrant retrieval unavailable") from exc
+    if draft is not None:
+        result = {
+            **result,
+            "llm_calls": result.get("llm_calls", 0) + 1,
+            "image_draft": draft.model_dump(),
+        }
     return {**result, "performance": trace.export()}
 
 
@@ -47,7 +83,7 @@ async def _run_chat(
 async def chat(body: ChatRequest, request: Request):
     return await _run_chat(
         request, message=body.message, top_k=body.top_k, options=body.options,
-        answer_mode=body.answer_mode, thinking=body.thinking,
+        answer_mode=body.answer_mode, thinking=body.thinking, image=body.image,
     )
 
 
@@ -55,7 +91,7 @@ async def chat(body: ChatRequest, request: Request):
 async def agentic_chat(body: ChatRequest, request: Request):
     return await _run_chat(
         request, message=body.message, top_k=body.top_k, options=body.options,
-        answer_mode=body.answer_mode, thinking=body.thinking,
+        answer_mode=body.answer_mode, thinking=body.thinking, image=body.image,
     )
 
 

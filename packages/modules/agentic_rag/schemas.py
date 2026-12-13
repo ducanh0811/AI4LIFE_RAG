@@ -4,25 +4,27 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from .ocr import ImageDataUrl
 
 AnswerMode = Literal["single", "multiple"]
 
 
 class ChatRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    message: str = Field(min_length=1, max_length=16000)
+    message: str = Field(default="", max_length=16000)
+    image: ImageDataUrl | None = None
     top_k: int = Field(default=8, ge=1, le=50)
     options: dict[str, str] | None = None
     answer_mode: AnswerMode = "single"
     thinking: bool = False
 
-    @field_validator("message")
-    @classmethod
-    def nonblank(cls, value: str) -> str:
-        if not value.strip():
-            raise ValueError("message cannot be blank")
-        return value
+    @model_validator(mode="after")
+    def has_question(self):
+        if not self.message.strip() and self.image is None:
+            raise ValueError("message cannot be blank without an image")
+        return self
 
 
 class Question(BaseModel):
@@ -33,6 +35,7 @@ class Question(BaseModel):
     options: dict[str, str] | None = None
     answer_mode: AnswerMode = "single"
     thinking: bool = False
+    image: str | None = None
 
 
 class FinalAnswer(BaseModel):

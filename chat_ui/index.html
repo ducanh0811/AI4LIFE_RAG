@@ -70,7 +70,7 @@
       flex: 0 0 auto;
     }
     .topbar-inner {
-      max-width: 980px;
+      max-width: 1240px;
       margin: 0 auto;
       padding: 10px 20px;
       display: flex;
@@ -230,7 +230,7 @@
       z-index: 1;
       flex: 1 1 auto;
       min-height: 0;
-      max-width: 980px;
+      max-width: 1240px;
       width: 100%;
       margin: 0 auto;
       padding: 16px 20px 18px;
@@ -519,10 +519,10 @@
       color: var(--ink-faint);
     }
     #question {
-      font-size: 14px;
-      line-height: 1.5;
-      min-height: 24px;
-      max-height: 168px;
+      font-size: 15px;
+      line-height: 1.55;
+      min-height: 94px;
+      max-height: 260px;
     }
 
     /* 2x2 Options Grid */
@@ -591,6 +591,104 @@
       font-size: 11.5px;
       color: var(--ink-muted);
     }
+    #image-status {
+      margin-top: 6px;
+      color: var(--red);
+    }
+    #image-status[hidden], .attachment[hidden], .drop-overlay[hidden] {
+      display: none;
+    }
+    .attachment {
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 100%;
+      padding: 6px 8px 6px 6px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--blue-pill-border);
+      animation: attach-in 0.22s ease-out;
+    }
+    .attachment img {
+      height: 64px;
+      max-width: 180px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+    }
+    .attachment-info {
+      min-width: 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+    .attachment-info b {
+      display: block;
+      color: var(--ink);
+    }
+    .attachment-remove {
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 18px;
+      line-height: 1;
+      padding: 4px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .attachment-remove:hover {
+      color: var(--red);
+      background: #fef2f2;
+    }
+    @keyframes attach-in {
+      from { opacity: 0; transform: translateY(6px) scale(0.97); }
+      to { opacity: 1; transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .attachment { animation: none; }
+    }
+    .drop-overlay {
+      position: fixed;
+      inset: 10px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px dashed var(--blue);
+      border-radius: 20px;
+      background: rgba(219, 234, 254, 0.82);
+      color: var(--blue-deep);
+      font-size: 18px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+    .user-image {
+      display: block;
+      max-width: 100%;
+      max-height: 220px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      border: 1px solid #cfe2ff;
+      background: #ffffff;
+    }
+    .image-draft {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+    .image-draft summary {
+      cursor: pointer;
+    }
+    .image-draft div {
+      margin-top: 4px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #f5f9ff;
+      border: 1px solid #d7e6fb;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
     .kbd {
       display: inline-block;
       padding: 2px 6px;
@@ -635,6 +733,7 @@
       .user-box { max-width: 100%; }
       .bg-watermark { display: none; }
       .brand-sub { display: none; }
+      #question { min-height: 48px; }
     }
   </style>
 </head>
@@ -698,6 +797,8 @@
     </div>
   </header>
 
+  <div id="drop-overlay" class="drop-overlay" hidden>Thả ảnh đề vào đây</div>
+
   <!-- Main Chat Workspace -->
   <main class="workspace">
     <section class="chat-card">
@@ -709,7 +810,7 @@
             </svg>
           </div>
           <h2>Sẵn sàng hỏi-đáp &amp; trắc nghiệm MCQ</h2>
-          <p>Nhập câu hỏi và 4 phương án A/B/C/D bên dưới (hoặc để trống A–D và nhấn <b>Enter ×2</b> để hỏi tự luận nhanh). Hệ thống sẽ hiển thị đáp án và thời gian trả lời.</p>
+          <p>Nhập câu hỏi và 4 phương án A/B/C/D bên dưới (hoặc để trống A–D và nhấn <b>Enter ×2</b> để hỏi tự luận nhanh). Bạn cũng có thể kéo thả hoặc dán ảnh đề rồi bấm gửi. Hệ thống sẽ hiển thị đáp án và thời gian trả lời.</p>
         </div>
       </div>
     </section>
@@ -723,12 +824,20 @@
         <textarea
           id="question"
           class="auto-grow"
-          rows="1"
           maxlength="16000"
-          placeholder="Nhập câu hỏi của bạn… (tự mở rộng theo độ dài như ChatGPT)"
-          required
+          rows="4"
+          placeholder="Nhập câu hỏi, hoặc kéo thả / dán (Ctrl+V) ảnh đề vào đây…"
         ></textarea>
       </div>
+      <div id="attachment" class="attachment" hidden>
+        <img id="attachment-thumb" alt="Ảnh đề đã đính kèm">
+        <div class="attachment-info">
+          <b>Đã đính kèm ảnh</b>
+          <span id="attachment-meta"></span>
+        </div>
+        <button id="attachment-remove" type="button" class="attachment-remove" aria-label="Bỏ ảnh">×</button>
+      </div>
+      <div id="image-status" class="shortcuts" role="status" hidden></div>
 
       <div class="mcq-grid" aria-label="Các phương án trắc nghiệm (tùy chọn)">
         <label class="mcq-field">
@@ -793,9 +902,15 @@
     const clearBtn = $('#clear-btn');
     const multipleToggle = $('#multiple-toggle');
     const thinkingToggle = $('#thinking-toggle');
+    const imageStatus = $('#image-status');
+    const attachmentEl = $('#attachment');
+    const attachmentThumb = $('#attachment-thumb');
+    const dropOverlay = $('#drop-overlay');
     const shortcutToggles = new Map([['j', multipleToggle], ['k', thinkingToggle]]);
     const initialWelcomeHTML = messagesEl.innerHTML;
     let busy = false;
+    let readingImage = false;
+    let attachedImage = null; // { dataUrl, meta }
 
     document.addEventListener('keydown', event => {
       if (!event.ctrlKey || event.altKey || event.shiftKey || event.metaKey || event.isComposing) return;
@@ -816,8 +931,87 @@
       el.style.height = `${next}px`;
       el.style.overflowY = el.scrollHeight > maxH ? 'auto' : 'hidden';
     }
-    qEl.addEventListener('input', () => autoResize(qEl, 168));
+    qEl.addEventListener('input', () => autoResize(qEl, 260));
     optInputs.forEach(el => el.addEventListener('input', () => autoResize(el, 84)));
+
+    function setImage(image) {
+      attachedImage = image;
+      attachmentEl.hidden = !image;
+      if (image) {
+        attachmentThumb.src = image.dataUrl;
+        $('#attachment-meta').textContent = image.meta;
+      } else {
+        attachmentThumb.removeAttribute('src');
+      }
+    }
+
+    function showImageError(message) {
+      imageStatus.textContent = message;
+      imageStatus.hidden = !message;
+    }
+
+    function attachImage(file) {
+      if (file.size > 5 * 1024 * 1024 || !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+        showImageError('Chỉ nhận ảnh PNG, JPEG hoặc WebP tối đa 5 MB.');
+        return;
+      }
+      showImageError('');
+      readingImage = true;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const size = file.size < 1024 * 1024
+          ? `${Math.max(1, Math.round(file.size / 1024))} KB`
+          : `${(file.size / 1024 / 1024).toFixed(1)} MB`;
+        setImage({ dataUrl: reader.result, meta: `${file.name || 'Ảnh dán'} · ${size}` });
+        qEl.focus();
+      };
+      reader.onerror = () => showImageError('Không đọc được ảnh.');
+      reader.onloadend = () => { readingImage = false; };
+      reader.readAsDataURL(file);
+    }
+
+    document.addEventListener('paste', event => {
+      const file = Array.from(event.clipboardData?.files || []).find(item => item.type.startsWith('image/'));
+      if (!file) return;
+      event.preventDefault();
+      attachImage(file);
+    }, true);
+
+    const hasFiles = event => Array.from(event.dataTransfer?.types || []).includes('Files');
+    let dragDepth = 0; // dragenter/dragleave also fire for child elements
+    function endDrag() {
+      dragDepth = 0;
+      dropOverlay.hidden = true;
+    }
+    document.addEventListener('dragenter', event => {
+      if (!hasFiles(event)) return;
+      event.preventDefault();
+      dragDepth += 1;
+      dropOverlay.hidden = false;
+    });
+    document.addEventListener('dragover', event => {
+      if (!hasFiles(event)) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'copy';
+    });
+    document.addEventListener('dragleave', event => {
+      if (!hasFiles(event)) return;
+      dragDepth -= 1;
+      if (dragDepth <= 0) endDrag();
+    });
+    document.addEventListener('drop', event => {
+      if (!hasFiles(event)) return;
+      event.preventDefault();
+      endDrag();
+      const files = Array.from(event.dataTransfer.files);
+      const file = files.find(item => item.type.startsWith('image/')) || files[0];
+      if (file) attachImage(file);
+    });
+
+    $('#attachment-remove').addEventListener('click', () => {
+      setImage(null);
+      qEl.focus();
+    });
 
     function collectOptions() {
       const opts = {};
@@ -829,6 +1023,7 @@
     }
 
     function clearComposer() {
+      setImage(null);
       fields.forEach(f => {
         f.value = '';
         f.style.height = '';
@@ -840,7 +1035,7 @@
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
-    function appendUserMessage(question, options) {
+    function appendUserMessage(question, options, image) {
       $('#welcome')?.remove();
       const wrap = document.createElement('div');
       wrap.className = 'msg-user';
@@ -861,6 +1056,14 @@
       qText.className = 'user-q-text';
       qText.textContent = question;
       qRow.append(qIcon, qText);
+      if (image) {
+        const img = document.createElement('img');
+        img.className = 'user-image';
+        img.src = image.dataUrl;
+        img.alt = 'Ảnh đề';
+        img.onload = scrollBottom;
+        box.append(img);
+      }
       box.append(qRow);
 
       if (options) {
@@ -940,6 +1143,10 @@
         if (event.shiftKey) return;
         event.preventDefault();
         if (idx === 0) {
+          if (attachedImage && !qEl.value.trim()) {
+            $('#chat-form').requestSubmit();
+            return;
+          }
           if (!qEl.value.trim()) return;
           optInputs[0].focus();
           return;
@@ -973,9 +1180,10 @@
     // Live Submit
     $('#chat-form').addEventListener('submit', async event => {
       event.preventDefault();
-      if (busy) return;
+      if (busy || readingImage) return;
       const text = qEl.value.trim();
-      if (!text) { qEl.focus(); return; }
+      const image = attachedImage;
+      if (!text && !image) { qEl.focus(); return; }
       const topK = Number($('#top-k').value) || 7;
       const thinking = thinkingToggle.checked;
       const options = collectOptions();
@@ -984,7 +1192,8 @@
       busy = true;
       sendBtn.disabled = true;
       clearBtn.disabled = true;
-      appendUserMessage(text, options);
+      appendUserMessage(text || 'Câu hỏi trong ảnh', options, image);
+      showImageError('');
       clearComposer();
 
       const botEl = createBotMessage();
@@ -1001,6 +1210,7 @@
       try {
         const payload = { message: text, top_k: topK, thinking, answer_mode: answerMode };
         if (options) payload.options = options;
+        if (image) payload.image = image.dataUrl;
         const resp = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1009,7 +1219,7 @@
         const data = await resp.json();
         clearInterval(timerId);
         if (!resp.ok) {
-          throw new Error(data.detail || `HTTP ${resp.status}`);
+          throw new Error(typeof data.detail === 'string' ? data.detail : `HTTP ${resp.status}`);
         }
 
         const clientMs = performance.now() - t0;
@@ -1037,8 +1247,20 @@
           <span class="meta-sep">|</span>
           <span>${llmCalls} LLM call${llmCalls > 1 ? 's' : ''} · ${branch}${modeTag}</span>
         `;
+        if (data.image_draft) {
+          const details = document.createElement('details');
+          details.className = 'image-draft';
+          const summary = document.createElement('summary');
+          summary.textContent = 'Nội dung đọc được từ ảnh';
+          const content = document.createElement('div');
+          const lines = Object.entries(data.image_draft.options || {}).map(([k, v]) => `${k}. ${v}`);
+          content.textContent = [data.image_draft.question, ...lines].join('\n');
+          details.append(summary, content);
+          bodyEl.append(details);
+        }
         bodyEl.append(meta);
       } catch (err) {
+        if (image && !attachedImage) setImage(image); // keep the image for a retry
         clearInterval(timerId);
         answerEl.classList.remove('loading');
         answerEl.classList.add('error');
@@ -1055,6 +1277,7 @@
     clearBtn.addEventListener('click', () => {
       if (busy) return;
       messagesEl.innerHTML = initialWelcomeHTML;
+      showImageError('');
       clearComposer();
       qEl.focus();
     });

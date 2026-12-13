@@ -99,6 +99,7 @@ def create_app(settings=None, *, retriever=None, model=None):
                     )
                 return await chat_model.complete(messages=messages)
 
+            app.state.complete_ocr = complete_json
             app.state.chat = AgenticChatService(
                 retriever=app.state.retriever,
                 expand=partial(expand_by_ordinal, chunk_reader),

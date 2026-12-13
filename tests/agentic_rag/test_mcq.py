@@ -1,15 +1,45 @@
 import asyncio
 import json
 
-from packages.modules.agentic_rag.calculator import needs_calculation, safe_calculate
+import pytest
+
+from packages.modules.agentic_rag.calculator import calculate_with_values, needs_calculation, safe_calculate
 from packages.modules.agentic_rag.mcq import (
     extract_selected_option,
+    match_numeric_option,
     parse_mcq_message,
     resolve_mcq_input,
 )
 from packages.modules.agentic_rag.schemas import Question
 from packages.modules.agentic_rag.service import AgenticRAG
 from packages.modules.retrieval.domain.models import RetrievedPassage
+
+
+@pytest.mark.parametrize(
+    ("question", "expression", "options", "expected"),
+    [
+        ("Giá trị chính xác bằng bao nhiêu?", "13 * 17", {"A": "220", "B": "221"}, "B"),
+        ("Tỉ số bằng bao nhiêu?", "1.5165754", {"A": "1,516575", "B": "1,5165754"}, "B"),
+        ("Tính giá trị chính xác.", "result=15165754/10000000; result", {"A": "1,516575", "B": "1,5165754"}, "B"),
+        ("Tỉ số bằng bao nhiêu?", "1.5165754", {"A": "1,516575", "B": "1,5"}, None),
+        ("Làm tròn đến một chữ số thập phân.", "1.5165754", {"A": "1,5", "B": "1,6"}, "A"),
+        ("Tỉ số xấp xỉ bằng bao nhiêu?", "1.5165754", {"A": "1,5", "B": "1,52"}, None),
+        ("Tỉ số bằng bao nhiêu?", "1.5", {"A": "1,5", "B": "1,50"}, None),
+        ("Thời gian bằng bao nhiêu?", "1.5", {"A": "1,5 s", "B": "1,5 ms"}, None),
+        ("Tỉ số bằng bao nhiêu?", "x=3; y=2; ratio=x/y", {"A": "1,5", "B": "2"}, None),
+    ],
+)
+def test_numeric_choice_requires_a_unique_supported_match(question, expression, options, expected):
+    assert match_numeric_option(question, options, calculate_with_values(expression)) == expected
+
+
+def test_propagation_ratio_checks_the_auxiliary_times():
+    question = "Tỷ số giữa thời gian lan truyền tín hiệu (TS) và chu kỳ của một bit (TB) bằng bao nhiêu?"
+    calculation = calculate_with_values("Ts=600*sqrt(2.3)/300000000; Tb=1/500000; ratio=Ts/Tb")
+    options = {"A": "1,5 (nghĩa là TS = 3 μs và TB = 2 μs)", "B": "0,5 (nghĩa là TS = 1 μs và TB = 2 μs)"}
+    assert match_numeric_option(question, options, calculation) == "A"
+    options["A"] = "1,5 (nghĩa là TS = 1 μs và TB = 2 μs)"
+    assert match_numeric_option(question, options, calculation) is None
 
 
 def _passage(chunk_id: str, text: str) -> RetrievedPassage:

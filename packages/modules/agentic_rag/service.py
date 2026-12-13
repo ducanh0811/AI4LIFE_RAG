@@ -15,9 +15,9 @@ from packages.modules.chat.model import ChatOutputLimitError
 from packages.modules.retrieval.domain.models import RetrievedPassage
 from packages.observability import note, stage
 
-from .calculator import MAX_EXPRESSION_LENGTH, CalculationError, needs_calculation, safe_calculate
+from .calculator import MAX_EXPRESSION_LENGTH, CalculationError, CalculationResult, calculate_with_values, needs_calculation
 from .context import Context, pack_context
-from .mcq import extract_selected_option, is_unanswerable_option, resolve_mcq_input
+from .mcq import extract_selected_option, is_unanswerable_option, match_numeric_option, resolve_mcq_input
 from .prompts import build_decision_messages, build_final_messages
 from .schemas import AnswerMode, Decision, FinalAnswer, Question
 
@@ -88,6 +88,7 @@ class AgenticRAG:
         followups: list[dict[str, Any]] = []
         prompt_actions: list[dict[str, Any]] = []
         calculations: list[dict[str, Any]] = []
+        numeric_calculations: list[CalculationResult] = []
         answer: FinalAnswer | None = None
         llm_calls = 0
         seen_queries = {tuple(retrieval_query.casefold().split())}
@@ -110,6 +111,7 @@ class AgenticRAG:
                     options=resolved_options,
                     multiple=multiple,
                     recover_evidence=recover_evidence,
+                    image=question.image,
                 )
                 if capture is not None:
                     capture.generation_called = True
@@ -218,7 +220,8 @@ class AgenticRAG:
                 if step_followup["action"] == "calculate":
                     with stage("calculate"):
                         try:
-                            calc_value = safe_calculate(step_followup["expression"])
+                            calculation = calculate_with_values(step_followup["expression"])
+                            calc_value = calculation.text
                             if wants_hex and re.fullmatch(r"\d+", calc_value):
                                 calc_value = f"{calc_value} (hex: 0x{format(int(calc_value), 'X')})"
                             step_status = "ok"
@@ -227,6 +230,7 @@ class AgenticRAG:
                                 "result": calc_value,
                             }
                             calculations.append(calc_entry)
+                            numeric_calculations.append(calculation)
                             record = {**step_followup, "result": calc_value, "status": step_status}
                         except CalculationError as exc:
                             step_status = "error"
@@ -282,12 +286,21 @@ class AgenticRAG:
                 options=resolved_options,
                 multiple=multiple,
                 capture=capture,
+                image=question.image,
             )
             llm_calls += final_calls
 
         selected_option = None if multiple else extract_selected_option(
             answer.selected_option, answer.answer, resolved_options
         )
+        if not multiple and resolved_options and len(numeric_calculations) == 1:
+            numeric_option = match_numeric_option(retrieval_query, resolved_options, numeric_calculations[0])
+            if numeric_option is not None and numeric_option != selected_option:
+                selected_option = numeric_option
+                answer = answer.model_copy(update={
+                    "selected_option": numeric_option,
+                    "answer": f"{numeric_option}. {resolved_options[numeric_option]}",
+                })
 
         # Normalize empty evidence to canonical NO_INFORMATION for open-ended QA,
         # while preserving MCQ selection when an unanswerable option was chosen.
@@ -396,6 +409,7 @@ class AgenticRAG:
         options: dict[str, str] | None = None,
         multiple: bool = False,
         capture: ChatRunCapture | None = None,
+        image: str | None = None,
     ) -> tuple[FinalAnswer, int]:
         messages = build_final_messages(
             question_text,
@@ -403,6 +417,7 @@ class AgenticRAG:
             calculations=calculations,
             options=options,
             multiple=multiple,
+            image=image,
         )
         max_attempts = 1 + self.final_answer_retries
         last_error: Exception | None = None
@@ -512,6 +527,7 @@ class AgenticChatService:
         options: dict[str, str] | None = None,
         answer_mode: AnswerMode = "single",
         thinking: bool = False,
+        image: str | None = None,
     ) -> dict[str, Any]:
         resolved_top_n = max(top_n, top_k * 3) if top_n == 30 else max(top_n, top_k)
         initial_retrieval_done = False
@@ -548,6 +564,7 @@ class AgenticChatService:
                     top_k=top_k,
                     options=options,
                     answer_mode=answer_mode,
+                    image=image,
                 ),
                 capture=capture,
             )
