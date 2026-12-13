@@ -3,7 +3,11 @@ import json
 
 import pytest
 
-from packages.modules.agentic_rag.calculator import calculate_with_values, needs_calculation, safe_calculate
+from packages.modules.agentic_rag.calculator import (
+    calculate_with_values,
+    needs_calculation,
+    safe_calculate,
+)
 from packages.modules.agentic_rag.mcq import (
     extract_selected_option,
     match_numeric_option,
@@ -179,7 +183,7 @@ def test_agentic_rag_preserves_unanswerable_mcq_selection_with_empty_evidence():
     )
     assert res["selected_option"] == "C"
     assert res["citations"] == []
-    assert "CAN FD" in res["answer"]
+    assert res["answer"] == "C"
     assert res["agentic_branch"] == "search_again"
 
 
@@ -255,6 +259,7 @@ def test_passes_options_and_triggers_layer3_only_after_layer1_and_2():
         nonlocal thinking_calls
         thinking_calls += 1
         payload = json.loads(messages[1]["content"])
+        assert '"reason"' not in payload["previous_actions"][0]["note"]
         seen_has_options.append("options" in payload)
         return json.dumps(
             {
@@ -281,3 +286,4 @@ def test_passes_options_and_triggers_layer3_only_after_layer1_and_2():
     assert normal_calls == 2
     assert seen_has_options == [True, True, True]
     assert res["selected_option"] == "B"
+    assert res["answer"] == "B"

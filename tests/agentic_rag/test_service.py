@@ -408,6 +408,7 @@ def test_calculation_gate_intercepts_direct_answer_and_enforces_calculate():
     assert result["llm_calls"] == 3
     assert result["agentic_branch"] == "calculate"
     assert captured_turns[1]["previous_actions"][0]["action"] == "calculate_gate"
+    assert '"reason"' not in captured_turns[1]["previous_actions"][0]["note"]
     assert captured_turns[2]["calculations"] == [
         {"expression": "to_hex(int('1 0 1 0 1100', 2))", "result": "AC"}
     ]

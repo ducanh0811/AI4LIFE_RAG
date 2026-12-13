@@ -404,12 +404,12 @@
       align-items: center;
       gap: 6px;
       width: fit-content;
-      padding: 4px 12px;
+      padding: 7px 16px;
       border-radius: 999px;
       background: var(--blue-pill);
       border: 1px solid var(--blue-pill-border);
       color: var(--blue-dark);
-      font-size: 13px;
+      font-size: 20px;
       font-weight: 700;
     }
     .bot-answer {
@@ -579,6 +579,8 @@
     }
     .composer-actions {
       display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
       align-items: center;
       gap: 10px;
       margin-left: auto;
@@ -876,9 +878,9 @@
             <input id="multiple-toggle" type="checkbox" aria-keyshortcuts="Control+J" />
             <span>Chọn nhiều đáp án</span>
           </label>
-          <label class="thinking-toggle" title="Bật hoặc tắt Thinking (Ctrl+K)">
+          <label class="thinking-toggle" title="Cho phép Thinking khi tính toán cần hỗ trợ; các lượt thông thường dùng chế độ nhanh (Ctrl+K)">
             <input id="thinking-toggle" type="checkbox" aria-keyshortcuts="Control+K" />
-            <span>Thinking</span>
+            <span>Thinking khi cần</span>
           </label>
           <button id="send-btn" type="submit" class="send-btn">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1203,7 +1205,7 @@
       const timerId = setInterval(() => {
         const elapsed = ((performance.now() - t0) / 1000).toFixed(1);
         answerEl.textContent = thinking
-          ? `Đang suy luận sâu (Thinking)… (${elapsed}s)`
+          ? `Đang xử lý (Thinking khi cần)… (${elapsed}s)`
           : `Đang truy xuất nguồn và suy luận câu trả lời… (${elapsed}s)`;
       }, 150);
 
@@ -1234,16 +1236,23 @@
           badge.className = 'mcq-badge';
           badge.textContent = `Đáp án: ${choice}`;
           answerEl.before(badge);
+          answerEl.hidden = true;
         }
 
         const backendMs = data.performance?.total_ms;
+        const answerMs = data.performance?.answer_ms;
+        const ocrMs = data.performance?.ocr_ms;
+        const timings = [];
+        if (Number.isFinite(answerMs)) timings.push(`Trả lời ${fmtSeconds(answerMs)}`);
+        if (Number.isFinite(ocrMs) && data.image_draft) timings.push(`Đọc ảnh ${fmtSeconds(ocrMs)}`);
+        timings.push(`Tổng backend ${fmtSeconds(backendMs)}`, `Trình duyệt ${fmtSeconds(clientMs)}`);
         const llmCalls = data.llm_calls ?? 1;
         const branch = data.agentic_branch || 'direct_answer';
-        const modeTag = thinking ? ' · Thinking' : '';
+        const modeTag = thinking ? ' · Thinking khi cần' : '';
         const meta = document.createElement('div');
         meta.className = 'meta-row';
         meta.innerHTML = `
-          <span class="time-pill">⏱ ${fmtSeconds(backendMs)} backend · ${fmtSeconds(clientMs)} client</span>
+          <span class="time-pill">⏱ ${timings.join(' · ')}</span>
           <span class="meta-sep">|</span>
           <span>${llmCalls} LLM call${llmCalls > 1 ? 's' : ''} · ${branch}${modeTag}</span>
         `;

@@ -1,7 +1,5 @@
 """HTTP entry points for Agentic RAG (/v1/chat, /v1/chat/agentic, /v1/agentic/chat)."""
 
-from time import perf_counter
-
 import httpx
 from fastapi import APIRouter, HTTPException, Request
 from qdrant_client.http.exceptions import ApiException
@@ -53,16 +51,17 @@ async def _run_chat(
         if answer_mode == "multiple" and not resolve_mcq_input(message, options)[1]:
             raise HTTPException(status_code=422, detail="Câu chọn nhiều cần ít nhất hai phương án.")
         try:
-            result = await state.chat.answer(
-                message=message,
-                top_k=top_k,
-                top_n=max(30, top_k * 3),
-                question_id=question_id,
-                options=options,
-                answer_mode=answer_mode,
-                thinking=thinking,
-                **image_args,
-            )
+            with stage("answering"):
+                result = await state.chat.answer(
+                    message=message,
+                    top_k=top_k,
+                    top_n=max(30, top_k * 3),
+                    question_id=question_id,
+                    options=options,
+                    answer_mode=answer_mode,
+                    thinking=thinking,
+                    **image_args,
+                )
         except ValueError as exc:
             raise HTTPException(
                 status_code=502,

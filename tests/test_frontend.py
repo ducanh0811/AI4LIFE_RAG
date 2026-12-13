@@ -89,7 +89,9 @@ def test_monitoring_matches_real_chat_usage_and_excludes_content():
         assert data["sample_count"] == data["successful"] == 1
         assert data["traces"][0] == trace
         assert trace["usage"]["total_tokens"] == 14
-        assert [step["name"] for step in trace["steps"]] == ["retrieval", "context", "llm"]
+        assert [step["name"] for step in trace["steps"]] == ["answering", "retrieval", "context", "llm"]
+        assert trace["answer_ms"] == trace["steps"][0]["duration_ms"]
+        assert trace["ocr_ms"] == 0
         assert "private question" not in str(data)
         assert "private answer" not in str(data)
         assert "private source" not in str(data)

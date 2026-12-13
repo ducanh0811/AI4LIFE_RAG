@@ -38,7 +38,7 @@ def _detect_api_base(explicit: str | None) -> str:
     return "http://127.0.0.1:8020"
 
 
-def make_handler(api_base: str):
+def make_handler(api_base: str, client: httpx.Client):
     class ChatUIHandler(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args) -> None:  # noqa: A002
             print(f"[chat_ui] {self.address_string()} - {format % args}", flush=True)
@@ -65,7 +65,7 @@ def make_handler(api_base: str):
 
             if self.path == "/api/health":
                 try:
-                    resp = httpx.get(f"{api_base}/health/ready", timeout=5.0)
+                    resp = client.get(f"{api_base}/health/ready", timeout=5.0)
                     data = resp.json() if resp.headers.get("content-type", "").startswith("application/json") else {}
                     self._send_json(resp.status_code, {**data, "api_base": api_base})
                 except Exception as exc:
@@ -88,7 +88,7 @@ def make_handler(api_base: str):
                 return
             raw_body = self.rfile.read(length) if length > 0 else b"{}"
             try:
-                resp = httpx.post(
+                resp = client.post(
                     f"{api_base}{route}",
                     content=raw_body,
                     headers={"Content-Type": "application/json"},
@@ -117,14 +117,15 @@ def main() -> None:
     args = parser.parse_args()
 
     api_base = _detect_api_base(args.api_base)
-    server = ThreadingHTTPServer((args.host, args.port), make_handler(api_base))
-    print(f"AI4Industry Chat UI running at http://{args.host}:{args.port} -> backend {api_base}", flush=True)
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        pass
-    finally:
-        server.server_close()
+    with httpx.Client() as client:
+        server = ThreadingHTTPServer((args.host, args.port), make_handler(api_base, client))
+        print(f"AI4Industry Chat UI running at http://{args.host}:{args.port} -> backend {api_base}", flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+        finally:
+            server.server_close()
 
 
 if __name__ == "__main__":
