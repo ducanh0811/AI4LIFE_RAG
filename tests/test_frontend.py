@@ -1,12 +1,27 @@
+import shutil
+import subprocess
 from pathlib import Path
 
 import httpx
+import pytest
 from fastapi.testclient import TestClient
 
 from packages.config import Settings
 from packages.main import create_app
 from packages.modules.chat.model import HttpChatModel
 from packages.modules.retrieval.domain.models import RetrievedPassage
+
+
+def test_explanation_toggle_captures_request_state_and_renders_selected_answer():
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node is required to execute the ChatUI script")
+    root = Path(__file__).resolve().parents[1]
+    result = subprocess.run(
+        [node, str(root / "tests" / "chat_ui_explanation.cjs"), str(root / "chat_ui" / "index.html")],
+        capture_output=True, text=True, timeout=15,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
 
 
 def test_standalone_chat_ui_exists_with_mcq_and_thinking_toggle():

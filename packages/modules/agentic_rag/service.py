@@ -123,6 +123,7 @@ class AgenticRAG:
                     multiple=multiple,
                     recover_evidence=recover_evidence,
                     image=question.image,
+                    explain=question.explain,
                 )
                 if capture is not None:
                     capture.generation_called = True
@@ -298,6 +299,7 @@ class AgenticRAG:
                 multiple=multiple,
                 capture=capture,
                 image=question.image,
+                explain=question.explain,
             )
             llm_calls += final_calls
 
@@ -310,7 +312,11 @@ class AgenticRAG:
                 selected_option = numeric_option
                 answer = answer.model_copy(update={
                     "selected_option": numeric_option,
-                    "answer": f"{numeric_option}. {resolved_options[numeric_option]}",
+                    "answer": (
+                        f"{numeric_option}. {resolved_options[numeric_option]}. "
+                        f"Kết quả tính: {numeric_calculations[0].text}."
+                        if question.explain else f"{numeric_option}. {resolved_options[numeric_option]}"
+                    ),
                 })
 
         # Normalize empty evidence to canonical NO_INFORMATION for open-ended QA,
@@ -330,12 +336,14 @@ class AgenticRAG:
                     selected_option=selected_option,
                 )
 
-        # Enforce answer-only MCQ output even if the model adds an explanation.
-        if multiple:
+        # Keep abstentions canonical, and enforce answer-only output unless requested.
+        if multiple and not answer.selected_options:
+            answer = answer.model_copy(update={"answer": NO_INFORMATION})
+        elif multiple and not question.explain:
             answer = answer.model_copy(update={
                 "answer": ", ".join(answer.selected_options) if answer.selected_options else NO_INFORMATION,
             })
-        elif resolved_options and selected_option:
+        elif resolved_options and selected_option and not question.explain:
             answer = answer.model_copy(update={"answer": selected_option})
 
         if capture is not None:
@@ -429,6 +437,7 @@ class AgenticRAG:
         multiple: bool = False,
         capture: ChatRunCapture | None = None,
         image: str | None = None,
+        explain: bool = False,
     ) -> tuple[FinalAnswer, int]:
         messages = build_final_messages(
             question_text,
@@ -437,6 +446,7 @@ class AgenticRAG:
             options=options,
             multiple=multiple,
             image=image,
+            explain=explain,
         )
         max_attempts = 1 + self.final_answer_retries
         last_error: Exception | None = None
@@ -546,6 +556,7 @@ class AgenticChatService:
         options: dict[str, str] | None = None,
         answer_mode: AnswerMode = "single",
         thinking: bool = False,
+        explain: bool = False,
         image: str | None = None,
     ) -> dict[str, Any]:
         resolved_top_n = max(top_n, top_k * 3) if top_n == 30 else max(top_n, top_k)
@@ -583,6 +594,7 @@ class AgenticChatService:
                     top_k=top_k,
                     options=options,
                     answer_mode=answer_mode,
+                    explain=explain,
                     image=image,
                 ),
                 capture=capture,

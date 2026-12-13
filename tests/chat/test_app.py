@@ -305,8 +305,9 @@ def test_thinking_flag_keeps_simple_answers_on_fast_model():
 
 
 @pytest.mark.parametrize("thinking", [False, True])
+@pytest.mark.parametrize("explain", [False, True])
 @pytest.mark.parametrize("scenario", ["calculator_success", "answer_gate", "calculator_error"])
-def test_thinking_escalates_only_calculation_recovery_turns(thinking, scenario):
+def test_thinking_escalates_only_calculation_recovery_turns(thinking, explain, scenario):
     fast_answer = {"answer": "5", "evidence_ids": ["E1"]}
     calculate = {"action": "calculate", "expression": "2 + 3"}
     if scenario == "calculator_success":
@@ -326,7 +327,7 @@ def test_thinking_escalates_only_calculation_recovery_turns(thinking, scenario):
 
     with client_for(handler) as client:
         response = client.post("/v1/chat", json={
-            "message": "Tính tổng 2 + 3 bằng bao nhiêu?", "thinking": thinking,
+            "message": "Tính tổng 2 + 3 bằng bao nhiêu?", "thinking": thinking, "explain": explain,
         })
     assert response.status_code == 200, response.text
     assert response.json()["answer"] == "5"

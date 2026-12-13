@@ -34,6 +34,7 @@ async def _run_chat(
     options: dict[str, str] | None = None,
     answer_mode: AnswerMode = "single",
     thinking: bool = False,
+    explain: bool = False,
     image: str | None = None,
 ):
     state = request.app.state
@@ -60,6 +61,7 @@ async def _run_chat(
                     options=options,
                     answer_mode=answer_mode,
                     thinking=thinking,
+                    explain=explain,
                     **image_args,
                 )
         except ValueError as exc:
@@ -82,7 +84,7 @@ async def _run_chat(
 async def chat(body: ChatRequest, request: Request):
     return await _run_chat(
         request, message=body.message, top_k=body.top_k, options=body.options,
-        answer_mode=body.answer_mode, thinking=body.thinking, image=body.image,
+        answer_mode=body.answer_mode, thinking=body.thinking, explain=body.explain, image=body.image,
     )
 
 
@@ -90,7 +92,7 @@ async def chat(body: ChatRequest, request: Request):
 async def agentic_chat(body: ChatRequest, request: Request):
     return await _run_chat(
         request, message=body.message, top_k=body.top_k, options=body.options,
-        answer_mode=body.answer_mode, thinking=body.thinking, image=body.image,
+        answer_mode=body.answer_mode, thinking=body.thinking, explain=body.explain, image=body.image,
     )
 
 
@@ -104,4 +106,5 @@ async def agentic_question(body: Question, request: Request):
         options=body.options,
         answer_mode=body.answer_mode,
         thinking=body.thinking,
+        explain=body.explain,
     )

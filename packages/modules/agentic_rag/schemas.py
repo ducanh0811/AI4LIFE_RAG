@@ -19,6 +19,7 @@ class ChatRequest(BaseModel):
     options: dict[str, str] | None = None
     answer_mode: AnswerMode = "single"
     thinking: bool = False
+    explain: bool = False
 
     @model_validator(mode="after")
     def has_question(self):
@@ -35,6 +36,7 @@ class Question(BaseModel):
     options: dict[str, str] | None = None
     answer_mode: AnswerMode = "single"
     thinking: bool = False
+    explain: bool = False
     image: str | None = None
 
 

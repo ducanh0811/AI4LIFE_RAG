@@ -1,12 +1,40 @@
 import json
 
 import httpx
+import pytest
 from fastapi.testclient import TestClient
 
 from packages.config import Settings
 from packages.main import create_app
 from packages.modules.chat.model import HttpChatModel
 from packages.modules.retrieval.domain.models import RetrievedPassage
+
+
+@pytest.mark.parametrize("endpoint", ["/v1/chat", "/v1/chat/agentic", "/v1/agentic/chat"])
+@pytest.mark.parametrize("explain", [None, False, True])
+def test_every_chat_endpoint_forwards_optional_explanation_without_extra_calls_or_deep_thinking(endpoint, explain):
+    requests = []
+    explanation = "PROFIBUS uses token passing according to E1."
+
+    def handler(request):
+        body = json.loads(request.content)
+        requests.append(body)
+        assert body["chat_template_kwargs"]["enable_thinking"] is False
+        assert ("1–3 câu" in body["messages"][0]["content"]) is (explain is True)
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps({
+            "action": "answer", "selected_option": "A", "answer": explanation, "evidence_ids": ["E1"],
+        })}}]})
+
+    question_field = "question" if endpoint == "/v1/agentic/chat" else "message"
+    payload = {question_field: "Which access mechanism?", "options": {"A": "Token passing", "B": "CSMA/CD"}, "thinking": True}
+    if explain is not None:
+        payload["explain"] = explain
+    with _build_client(handler) as client:
+        response = client.post(endpoint, json=payload)
+    assert response.status_code == 200, response.text
+    assert response.json()["answer"] == (explanation if explain else "A")
+    assert response.json()["selected_option"] == "A"
+    assert response.json()["llm_calls"] == len(requests) == 1
 
 
 def _build_client(handler, *, retriever_calls=None, passages=None):
@@ -90,7 +118,8 @@ def test_monitoring_reports_agentic_rag_as_active_chat_pipeline():
     assert config["rerank_enabled"] is False
 
 
-def test_chat_with_image_transcribes_for_retrieval_and_sends_image_to_model():
+@pytest.mark.parametrize("explain", [False, True])
+def test_chat_with_image_transcribes_for_retrieval_and_sends_image_to_model(explain):
     image = (
         "data:image/png;base64,"
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jS9sAAAAASUVORK5CYII="
@@ -115,7 +144,7 @@ def test_chat_with_image_transcribes_for_retrieval_and_sends_image_to_model():
         return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(content)}}]})
 
     with _build_client(handler, retriever_calls=retriever_calls) as client:
-        result = client.post("/v1/chat/agentic", json={"image": image})
+        result = client.post("/v1/chat/agentic", json={"image": image, "explain": explain})
         invalid = client.post("/v1/chat/agentic", json={"image": "https://example.com/q.png"})
         blank = client.post("/v1/chat/agentic", json={"message": "  "})
 
@@ -126,6 +155,7 @@ def test_chat_with_image_transcribes_for_retrieval_and_sends_image_to_model():
     assert json.loads(requests[1][-1]["content"][1]["text"])["options"] == draft["options"]
     assert retriever_calls[0]["message"] == draft["question"]
     assert result.json()["selected_option"] == "A"
+    assert result.json()["answer"] == (answer["answer"] if explain else "A")
     assert result.json()["image_draft"] == draft
     assert result.json()["llm_calls"] == 2
     assert invalid.status_code == 422
