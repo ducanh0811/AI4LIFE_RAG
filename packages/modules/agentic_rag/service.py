@@ -111,6 +111,7 @@ class AgenticRAG:
                     options=resolved_options,
                     multiple=multiple,
                     recover_evidence=recover_evidence,
+                    image=question.image,
                 )
                 if capture is not None:
                     capture.generation_called = True
@@ -285,6 +286,7 @@ class AgenticRAG:
                 options=resolved_options,
                 multiple=multiple,
                 capture=capture,
+                image=question.image,
             )
             llm_calls += final_calls
 
@@ -407,6 +409,7 @@ class AgenticRAG:
         options: dict[str, str] | None = None,
         multiple: bool = False,
         capture: ChatRunCapture | None = None,
+        image: str | None = None,
     ) -> tuple[FinalAnswer, int]:
         messages = build_final_messages(
             question_text,
@@ -414,6 +417,7 @@ class AgenticRAG:
             calculations=calculations,
             options=options,
             multiple=multiple,
+            image=image,
         )
         max_attempts = 1 + self.final_answer_retries
         last_error: Exception | None = None
@@ -523,6 +527,7 @@ class AgenticChatService:
         options: dict[str, str] | None = None,
         answer_mode: AnswerMode = "single",
         thinking: bool = False,
+        image: str | None = None,
     ) -> dict[str, Any]:
         resolved_top_n = max(top_n, top_k * 3) if top_n == 30 else max(top_n, top_k)
         initial_retrieval_done = False
@@ -559,6 +564,7 @@ class AgenticChatService:
                     top_k=top_k,
                     options=options,
                     answer_mode=answer_mode,
+                    image=image,
                 ),
                 capture=capture,
             )
