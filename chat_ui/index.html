@@ -823,6 +823,12 @@
     let busy = false;
     let readingImage = false;
 
+    function syncComposerButtons() {
+      const waiting = busy || readingImage;
+      sendBtn.disabled = waiting;
+      clearBtn.disabled = waiting;
+    }
+
     document.addEventListener('keydown', event => {
       if (event.shiftKey || event.metaKey || event.isComposing) return;
       const key = event.key.toLowerCase();
@@ -852,11 +858,8 @@
       const file = Array.from(event.clipboardData?.files || []).find(item => item.type.startsWith('image/'));
       if (!file) return;
       event.preventDefault();
+      if (readingImage) return;
       ocrStatus.hidden = false;
-      if (busy || readingImage) {
-        if (!readingImage) ocrStatus.textContent = 'Chờ lượt trả lời hiện tại rồi dán lại ảnh.';
-        return;
-      }
       if (file.size > 5 * 1024 * 1024 || !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
         ocrStatus.textContent = 'Dán ảnh PNG, JPEG hoặc WebP tối đa 5 MB.';
         return;
@@ -867,7 +870,7 @@
         return;
       }
       readingImage = true;
-      sendBtn.disabled = true;
+      syncComposerButtons();
       ocrStatus.textContent = 'Đang đọc ảnh…';
       const start = performance.now();
       try {
@@ -908,7 +911,7 @@
         ocrStatus.textContent = `${error.message} (${fmtSeconds(performance.now() - start)})`;
       } finally {
         readingImage = false;
-        sendBtn.disabled = false;
+        syncComposerButtons();
       }
     }, true);
 
@@ -1081,8 +1084,7 @@
       const answerMode = multipleToggle.checked ? 'multiple' : 'single';
 
       busy = true;
-      sendBtn.disabled = true;
-      clearBtn.disabled = true;
+      syncComposerButtons();
       appendUserMessage(text || 'Ảnh đề', options);
       ocrStatus.hidden = true;
       clearComposer();
@@ -1140,22 +1142,23 @@
         `;
         bodyEl.append(meta);
       } catch (err) {
-        if (image && vlmToggle.checked && !vlmImage) setVlmImage(image);
+        if (image && vlmToggle.checked && !vlmImage && !readingImage && !fields.some(field => field.value.trim())) {
+          setVlmImage(image);
+        }
         clearInterval(timerId);
         answerEl.classList.remove('loading');
         answerEl.classList.add('error');
         answerEl.textContent = `Không thể hoàn tất câu trả lời: ${err.message}`;
       } finally {
         busy = false;
-        sendBtn.disabled = false;
-        clearBtn.disabled = false;
+        syncComposerButtons();
         scrollBottom();
-        qEl.focus();
+        if (!readingImage && document.activeElement === document.body) qEl.focus();
       }
     });
 
     clearBtn.addEventListener('click', () => {
-      if (busy) return;
+      if (busy || readingImage) return;
       messagesEl.innerHTML = initialWelcomeHTML;
       clearComposer();
       qEl.focus();
