@@ -6,9 +6,12 @@ import httpx
 from fastapi import APIRouter, HTTPException, Request
 from qdrant_client.http.exceptions import ApiException
 
-from .mcq import resolve_mcq_input
+from packages.observability import stage
+
+from .mcq import normalize_options, resolve_mcq_input
 from .ocr import OcrDraft, OcrRequest, ocr_messages
 from .schemas import AnswerMode, ChatRequest, Question
+from .vision import VisionPlan, VisionRequest, vision_messages
 
 router = APIRouter(tags=["chat", "agentic-rag"])
 
@@ -57,6 +60,42 @@ async def _run_chat(
     except ApiException as exc:
         raise HTTPException(status_code=502, detail="Qdrant retrieval unavailable") from exc
     return {**result, "performance": trace.export()}
+
+
+@router.post("/chat/vlm")
+async def vision_chat(body: VisionRequest, request: Request):
+    state = request.app.state
+    try:
+        with state.telemetry.trace("chat") as trace:
+            with stage("vision_plan"):
+                raw = await state.chat.complete(vision_messages(body))
+                plan = VisionPlan.model_validate_json(raw, strict=True)
+            if plan.action == "clarify":
+                result = {"answer": f"Bạn gửi lại ảnh rõ hơn nhé. {plan.question}", "llm_calls": 0,
+                          "agentic_branch": "clarify", "citations": []}
+            else:
+                options = normalize_options(body.options) or normalize_options(plan.options)
+                multiple = body.answer_mode == "multiple" or plan.answer_mode == "multiple"
+                if multiple and not options:
+                    raise ValueError("Missing choices for a multiple-answer question")
+                message = "\n".join(part for part in (plan.question, body.message.strip()) if part)
+                result = await state.chat.answer(
+                    message=message[:16000],
+                    options=options,
+                    top_k=body.top_k,
+                    answer_mode="multiple" if multiple else "single",
+                    thinking=body.thinking,
+                    search_query=plan.query,
+                    initial_expression=plan.expression if plan.action == "calculate" else None,
+                )
+    except httpx.TimeoutException as exc:
+        raise HTTPException(status_code=504, detail="Model VLM phản hồi quá lâu.") from exc
+    except (httpx.HTTPError, ApiException, ValueError, RuntimeError) as exc:
+        raise HTTPException(status_code=502, detail="VLM không hoàn tất được yêu cầu.") from exc
+    return {
+        **result, "llm_calls": result["llm_calls"] + 1,
+        "vision_action": plan.action, "performance": trace.export(),
+    }
 
 
 @router.post("/chat")

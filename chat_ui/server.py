@@ -18,7 +18,11 @@ import httpx
 
 ROOT_DIR = Path(__file__).resolve().parent
 INDEX_HTML = ROOT_DIR / "index.html"
-API_ROUTES = {"/api/chat": "/v1/chat/agentic", "/api/ocr": "/v1/chat/ocr"}
+API_ROUTES = {
+    "/api/chat": "/v1/chat/agentic",
+    "/api/ocr": "/v1/chat/ocr",
+    "/api/vlm": "/v1/chat/vlm",
+}
 
 
 def _detect_api_base(explicit: str | None) -> str:
@@ -83,7 +87,7 @@ def make_handler(api_base: str):
                 self.send_error(HTTPStatus.NOT_FOUND, "Not Found")
                 return
             length = int(self.headers.get("Content-Length", "0") or "0")
-            if self.path == "/api/ocr" and length > 7_000_100:
+            if self.path in {"/api/ocr", "/api/vlm"} and length > 7_200_000:
                 self._send_json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"detail": "Ảnh quá lớn."})
                 return
             raw_body = self.rfile.read(length) if length > 0 else b"{}"

@@ -1,12 +1,46 @@
 import json
 
 import httpx
+import pytest
 from fastapi.testclient import TestClient
 
 from packages.config import Settings
 from packages.main import create_app
 from packages.modules.chat.model import HttpChatModel
 from packages.modules.retrieval.domain.models import RetrievedPassage
+
+
+@pytest.mark.parametrize("action", ["search", "calculate"])
+def test_vlm_selects_tool_from_image_in_one_call(action):
+    image = "data:image/png;base64,AAAA"
+    calls = []
+    model_calls = []
+
+    def handler(request):
+        messages = json.loads(request.content)["messages"]
+        model_calls.append(messages)
+        if len(model_calls) == 1:
+            assert messages[-1]["content"][0]["image_url"]["url"] == image
+            reply = {"action": action, "question": "Bao nhiêu?", "query": "PROFIBUS",
+                     "options": ["2", "3"] if action == "search" else {"A": "2", "B": "3"},
+                     "expression": "1 + 1"}
+        else:
+            payload = json.loads(messages[-1]["content"])
+            if action == "calculate":
+                assert payload["calculations"][0]["result"] == "2"
+                reply = {"answer": "A. 2", "selected_option": "A"}
+            else:
+                assert payload["evidence"]
+                reply = {"action": "answer", "answer": "A. 2", "selected_option": "A", "evidence_ids": ["E1"]}
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(reply)}}]})
+
+    with _build_client(handler, retriever_calls=calls) as client:
+        response = client.post("/v1/chat/vlm", json={"image": image})
+    assert response.status_code == 200
+    assert response.json()["selected_option"] == "A"
+    assert response.json()["llm_calls"] == 2
+    assert len(model_calls) == 2
+    assert [call["message"] for call in calls] == ([] if action == "calculate" else ["PROFIBUS"])
 
 
 def _build_client(handler, *, retriever_calls=None, passages=None):

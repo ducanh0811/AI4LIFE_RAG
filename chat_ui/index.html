@@ -729,10 +729,13 @@
           rows="1"
           maxlength="16000"
           placeholder="Nhập câu hỏi hoặc dán ảnh đề bằng Ctrl+V…"
-          required
         ></textarea>
       </div>
       <div id="ocr-status" class="shortcuts" role="status" hidden></div>
+      <div id="vlm-attachment" hidden>
+        <img id="vlm-preview" alt="Ảnh đề VLM" style="max-width: 180px; max-height: 80px; vertical-align: middle;">
+        <button id="vlm-remove" type="button">Bỏ ảnh</button>
+      </div>
 
       <div class="mcq-grid" aria-label="Các phương án trắc nghiệm (tùy chọn)">
         <label class="mcq-field">
@@ -775,6 +778,10 @@
             <input id="thinking-toggle" type="checkbox" aria-keyshortcuts="Control+K" />
             <span>Thinking</span>
           </label>
+          <label class="thinking-toggle" title="Bật hoặc tắt VLM (Ctrl+L hoặc Alt+L)">
+            <input id="vlm-toggle" type="checkbox" aria-keyshortcuts="Control+L Alt+L" />
+            VLM
+          </label>
           <button id="send-btn" type="submit" class="send-btn">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
@@ -798,14 +805,30 @@
     const multipleToggle = $('#multiple-toggle');
     const thinkingToggle = $('#thinking-toggle');
     const ocrStatus = $('#ocr-status');
-    const shortcutToggles = new Map([['j', multipleToggle], ['k', thinkingToggle]]);
+    const vlmToggle = $('#vlm-toggle');
+    let vlmImage = null;
+
+    function setVlmImage(image) {
+      vlmImage = image;
+      $('#vlm-attachment').hidden = !image;
+      if (image) $('#vlm-preview').src = image;
+      else $('#vlm-preview').removeAttribute('src');
+    }
+    $('#vlm-remove').addEventListener('click', () => setVlmImage(null));
+    vlmToggle.addEventListener('change', () => {
+      if (!vlmToggle.checked) setVlmImage(null);
+    });
+    const shortcutToggles = new Map([['j', multipleToggle], ['k', thinkingToggle], ['l', vlmToggle]]);
     const initialWelcomeHTML = messagesEl.innerHTML;
     let busy = false;
     let readingImage = false;
 
     document.addEventListener('keydown', event => {
-      if (!event.ctrlKey || event.altKey || event.shiftKey || event.metaKey || event.isComposing) return;
-      const toggle = shortcutToggles.get(event.key.toLowerCase());
+      if (event.shiftKey || event.metaKey || event.isComposing) return;
+      const key = event.key.toLowerCase();
+      const toggle = event.ctrlKey && !event.altKey
+        ? shortcutToggles.get(key)
+        : !event.ctrlKey && event.altKey && key === 'l' ? vlmToggle : null;
       if (!toggle) return;
       event.preventDefault();
       if (!event.repeat) toggle.click();
@@ -838,7 +861,8 @@
         ocrStatus.textContent = 'Dán ảnh PNG, JPEG hoặc WebP tối đa 5 MB.';
         return;
       }
-      if (fields.some(field => field.value.trim())) {
+      const useVlm = vlmToggle.checked;
+      if (!useVlm && fields.some(field => field.value.trim())) {
         ocrStatus.textContent = 'Xóa nội dung đang nhập rồi dán ảnh để tự điền đề mới.';
         return;
       }
@@ -853,6 +877,11 @@
           reader.onerror = () => reject(new Error('Không đọc được ảnh đã dán.'));
           reader.readAsDataURL(file);
         });
+        if (useVlm) {
+          if (vlmToggle.checked) setVlmImage(image);
+          ocrStatus.hidden = true;
+          return;
+        }
         const response = await fetch('/api/ocr', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -893,6 +922,7 @@
     }
 
     function clearComposer() {
+      setVlmImage(null);
       fields.forEach(f => {
         f.value = '';
         f.style.height = '';
@@ -1004,6 +1034,10 @@
         if (event.shiftKey) return;
         event.preventDefault();
         if (idx === 0) {
+          if (!qEl.value.trim() && vlmToggle.checked && vlmImage) {
+            $('#chat-form').requestSubmit();
+            return;
+          }
           if (!qEl.value.trim()) return;
           optInputs[0].focus();
           return;
@@ -1039,7 +1073,8 @@
       event.preventDefault();
       if (busy || readingImage) return;
       const text = qEl.value.trim();
-      if (!text) { qEl.focus(); return; }
+      const image = vlmToggle.checked ? vlmImage : null;
+      if (!text && !image) { qEl.focus(); return; }
       const topK = Number($('#top-k').value) || 7;
       const thinking = thinkingToggle.checked;
       const options = collectOptions();
@@ -1048,7 +1083,7 @@
       busy = true;
       sendBtn.disabled = true;
       clearBtn.disabled = true;
-      appendUserMessage(text, options);
+      appendUserMessage(text || 'Ảnh đề', options);
       ocrStatus.hidden = true;
       clearComposer();
 
@@ -1066,7 +1101,8 @@
       try {
         const payload = { message: text, top_k: topK, thinking, answer_mode: answerMode };
         if (options) payload.options = options;
-        const resp = await fetch('/api/chat', {
+        if (image) payload.image = image;
+        const resp = await fetch(image ? '/api/vlm' : '/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
@@ -1074,7 +1110,7 @@
         const data = await resp.json();
         clearInterval(timerId);
         if (!resp.ok) {
-          throw new Error(data.detail || `HTTP ${resp.status}`);
+          throw new Error(typeof data.detail === 'string' ? data.detail : `HTTP ${resp.status}`);
         }
 
         const clientMs = performance.now() - t0;
@@ -1104,6 +1140,7 @@
         `;
         bodyEl.append(meta);
       } catch (err) {
+        if (image && vlmToggle.checked && !vlmImage) setVlmImage(image);
         clearInterval(timerId);
         answerEl.classList.remove('loading');
         answerEl.classList.add('error');

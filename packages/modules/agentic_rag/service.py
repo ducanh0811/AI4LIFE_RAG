@@ -65,6 +65,8 @@ class AgenticRAG:
         question: Question,
         *,
         capture: ChatRunCapture | None = None,
+        search_query: str | None = None,
+        initial_expression: str | None = None,
     ) -> dict[str, Any]:
         retrieval_query, resolved_options = resolve_mcq_input(
             question.question,
@@ -74,8 +76,11 @@ class AgenticRAG:
         if multiple and not resolved_options:
             raise ValueError("Multiple-choice questions require at least two options")
         multiple_options = resolved_options if multiple else None
-        with stage("retrieval"):
-            initial = list(await self.search(retrieval_query))
+        query = search_query or retrieval_query
+        initial = []
+        if initial_expression is None:
+            with stage("retrieval"):
+                initial = list(await self.search(query))
         if capture is not None:
             capture.retrieval_completed = True
             capture.retrieved_passages = list(initial)
@@ -91,7 +96,7 @@ class AgenticRAG:
         numeric_calculations: list[CalculationResult] = []
         answer: FinalAnswer | None = None
         llm_calls = 0
-        seen_queries = {tuple(retrieval_query.casefold().split())}
+        seen_queries = {tuple(query.casefold().split())} if initial_expression is None else set()
         seen_expressions: set[str] = set()
         expanded_chunks: set[str] = set()
         requires_calc = self.enforce_calculation_gate and needs_calculation(retrieval_query)
@@ -103,46 +108,49 @@ class AgenticRAG:
 
         if self.agent_enabled:
             for step in range(self.max_steps):
-                messages = build_decision_messages(
-                    retrieval_query,
-                    context,
-                    previous_actions=prompt_actions or None,
-                    calculations=calculations or None,
-                    options=resolved_options,
-                    multiple=multiple,
-                    recover_evidence=recover_evidence,
-                )
-                if capture is not None:
-                    capture.generation_called = True
-                    capture.messages = [dict(item) for item in messages]
-                # Layer 3 (Selective Thinking): activate ONLY when BOTH Layer 2 (requires_calc)
-                # and Layer 1 (calculate_gate intercepted or a calculate attempt errored) engaged.
-                use_thinking = bool(
-                    self.complete_thinking is not None
-                    and requires_calc
-                    and not calculations
-                    and (
-                        calc_gate_prompted
-                        or any(
-                            item.get("action") == "calculate" and item.get("status") == "error"
-                            for item in followups
+                if step == 0 and initial_expression is not None:
+                    raw = Decision(action="calculate", expression=initial_expression).model_dump_json()
+                else:
+                    messages = build_decision_messages(
+                        retrieval_query,
+                        context,
+                        previous_actions=prompt_actions or None,
+                        calculations=calculations or None,
+                        options=resolved_options,
+                        multiple=multiple,
+                        recover_evidence=recover_evidence,
+                    )
+                    if capture is not None:
+                        capture.generation_called = True
+                        capture.messages = [dict(item) for item in messages]
+                    # Layer 3 (Selective Thinking): activate ONLY when BOTH Layer 2 (requires_calc)
+                    # and Layer 1 (calculate_gate intercepted or a calculate attempt errored) engaged.
+                    use_thinking = bool(
+                        self.complete_thinking is not None
+                        and requires_calc
+                        and not calculations
+                        and (
+                            calc_gate_prompted
+                            or any(
+                                item.get("action") == "calculate" and item.get("status") == "error"
+                                for item in followups
+                            )
                         )
                     )
-                )
-                completer = self.complete_thinking if use_thinking else self.complete
-                with stage("llm"):
-                    llm_calls += 1
-                    try:
-                        raw = await completer(messages)
-                    except ChatOutputLimitError:
-                        if gate_fallback_answer is not None:
-                            answer = gate_fallback_answer
-                            followup_status = "gate_fallback"
-                            break
-                        followup_status = "output_limit"
-                        if not recover_evidence:
-                            break
-                        raw = ""
+                    completer = self.complete_thinking if use_thinking else self.complete
+                    with stage("llm"):
+                        llm_calls += 1
+                        try:
+                            raw = await completer(messages)
+                        except ChatOutputLimitError:
+                            if gate_fallback_answer is not None:
+                                answer = gate_fallback_answer
+                                followup_status = "gate_fallback"
+                                break
+                            followup_status = "output_limit"
+                            if not recover_evidence:
+                                break
+                            raw = ""
 
                 step_followup: dict[str, Any] | None = None
                 anchor: RetrievedPassage | None = None
@@ -240,6 +248,13 @@ class AgenticRAG:
                     followup_status = step_status
                     followups.append(record)
                     prompt_actions.append(record)
+                    if initial_expression is not None and step == 0:
+                        if calculations:
+                            break
+                        with stage("retrieval"):
+                            all_passages = list(await self.search(query))
+                        seen_queries.add(tuple(query.casefold().split()))
+                        context = pack_context(all_passages, self.context_chars)
                     continue
 
                 if step_followup["action"] == "expand":
@@ -285,6 +300,7 @@ class AgenticRAG:
                 options=resolved_options,
                 multiple=multiple,
                 capture=capture,
+                allow_calculation_only=initial_expression is not None and not context.passages,
             )
             llm_calls += final_calls
 
@@ -302,7 +318,7 @@ class AgenticRAG:
 
         # Normalize empty evidence to canonical NO_INFORMATION for open-ended QA,
         # while preserving MCQ selection when an unanswerable option was chosen.
-        if not multiple and not answer.evidence_ids:
+        if not multiple and not answer.evidence_ids and not (initial_expression is not None and calculations):
             if resolved_options and selected_option:
                 mcq_text = answer.answer or f"{selected_option}. {resolved_options[selected_option]}"
                 answer = FinalAnswer(
@@ -407,6 +423,7 @@ class AgenticRAG:
         options: dict[str, str] | None = None,
         multiple: bool = False,
         capture: ChatRunCapture | None = None,
+        allow_calculation_only: bool = False,
     ) -> tuple[FinalAnswer, int]:
         messages = build_final_messages(
             question_text,
@@ -415,6 +432,11 @@ class AgenticRAG:
             options=options,
             multiple=multiple,
         )
+        if allow_calculation_only and calculations:
+            messages[0]["content"] += (
+                "\nNếu dữ kiện trong question và phép tính đã đủ, dùng kết quả trong calculations để trả lời. "
+                "Chấp nhận evidence_ids rỗng khi chỉ cần dữ kiện đã cho trong đề."
+            )
         max_attempts = 1 + self.final_answer_retries
         last_error: Exception | None = None
         for attempt in range(1, max_attempts + 1):
@@ -523,9 +545,11 @@ class AgenticChatService:
         options: dict[str, str] | None = None,
         answer_mode: AnswerMode = "single",
         thinking: bool = False,
+        search_query: str | None = None,
+        initial_expression: str | None = None,
     ) -> dict[str, Any]:
         resolved_top_n = max(top_n, top_k * 3) if top_n == 30 else max(top_n, top_k)
-        initial_retrieval_done = False
+        initial_retrieval_done = initial_expression is not None
 
         async def search(query: str) -> list[RetrievedPassage]:
             nonlocal initial_retrieval_done
@@ -561,6 +585,8 @@ class AgenticChatService:
                     answer_mode=answer_mode,
                 ),
                 capture=capture,
+                search_query=search_query,
+                initial_expression=initial_expression,
             )
         except (httpx.HTTPError, ResponseHandlingException, UnexpectedResponse, RuntimeError) as exc:
             if not initial_retrieval_done:
