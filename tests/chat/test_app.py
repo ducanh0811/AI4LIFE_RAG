@@ -1,4 +1,5 @@
 import json
+
 import httpx
 import pytest
 from fastapi.testclient import TestClient
@@ -91,6 +92,12 @@ def test_each_request_is_independent_and_needs_no_auth_or_session():
 def test_empty_context_still_enters_decision_and_abstains_when_unanswerable():
     import json
 
+    replies = iter([
+        {"action": "answer", "answer": NO_INFORMATION, "evidence_ids": []},
+        {"action": "search_again", "query": "missing evidence"},
+        {"answer": NO_INFORMATION, "evidence_ids": []},
+    ])
+
     def handler(request):
         return httpx.Response(
             200,
@@ -99,7 +106,7 @@ def test_empty_context_still_enters_decision_and_abstains_when_unanswerable():
                     {
                         "message": {
                             "content": json.dumps(
-                                {"action": "answer", "answer": NO_INFORMATION, "evidence_ids": []}
+                                next(replies)
                             )
                         }
                     }
@@ -215,6 +222,12 @@ def test_retrieval_failure_reports_unavailable_without_calling_llm(error):
 def test_irrelevant_sources_require_abstention_and_do_not_claim_citations():
     import json
 
+    replies = iter([
+        {"action": "answer", "answer": NO_INFORMATION, "evidence_ids": []},
+        {"action": "search_again", "query": "missing evidence"},
+        {"answer": NO_INFORMATION, "evidence_ids": []},
+    ])
+
     def handler(request):
         system = json.loads(request.content)["messages"][0]["content"]
         assert "Chỉ sử dụng thông tin có trong `evidence`" in system
@@ -228,7 +241,7 @@ def test_irrelevant_sources_require_abstention_and_do_not_claim_citations():
                     {
                         "message": {
                             "content": json.dumps(
-                                {"action": "answer", "answer": NO_INFORMATION, "evidence_ids": []}
+                                next(replies)
                             )
                         }
                     }
@@ -273,7 +286,7 @@ def test_mistral_text_blocks_are_rendered_as_a_normal_answer():
     assert "private reasoning" not in response.text
 
 
-def test_thinking_flag_selects_chat_template_kwarg_per_request():
+def test_thinking_flag_keeps_simple_answers_on_fast_model():
     seen = []
 
     def handler(request):
@@ -288,4 +301,34 @@ def test_thinking_flag_selects_chat_template_kwarg_per_request():
     with client_for(handler) as client:
         assert client.post("/v1/chat", json=base).status_code == 200
         assert client.post("/v1/chat", json={**base, "thinking": True}).status_code == 200
-    assert seen[0] is False and seen[-1] is True
+    assert seen == [False, False]
+
+
+@pytest.mark.parametrize("thinking", [False, True])
+@pytest.mark.parametrize("scenario", ["calculator_success", "answer_gate", "calculator_error"])
+def test_thinking_escalates_only_calculation_recovery_turns(thinking, scenario):
+    fast_answer = {"answer": "5", "evidence_ids": ["E1"]}
+    calculate = {"action": "calculate", "expression": "2 + 3"}
+    if scenario == "calculator_success":
+        replies = [calculate, {"action": "answer", **fast_answer}]
+    elif scenario == "answer_gate":
+        replies = [{"action": "answer", **fast_answer}, calculate, fast_answer]
+    else:
+        replies = [{"action": "calculate", "expression": "1 / 0"}, calculate, fast_answer]
+    seen = []
+
+    def handler(request):
+        body = json.loads(request.content)
+        seen.append(body["chat_template_kwargs"]["enable_thinking"])
+        return httpx.Response(200, json={"choices": [{
+            "message": {"content": json.dumps(replies.pop(0))}, "finish_reason": "stop",
+        }]})
+
+    with client_for(handler) as client:
+        response = client.post("/v1/chat", json={
+            "message": "Tính tổng 2 + 3 bằng bao nhiêu?", "thinking": thinking,
+        })
+    assert response.status_code == 200, response.text
+    assert response.json()["answer"] == "5"
+    assert not replies
+    assert seen == ([False, False] if scenario == "calculator_success" else [False, thinking, False])

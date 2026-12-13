@@ -43,15 +43,16 @@ async def _run_chat(
     state = request.app.state
     try:
         with state.telemetry.trace("chat") as trace:
-            result = await state.chat.answer(
-                message=message,
-                top_k=top_k,
-                top_n=max(30, top_k * 3),
-                question_id=question_id,
-                options=options,
-                answer_mode=answer_mode,
-                thinking=thinking,
-            )
+            with stage("answering"):
+                result = await state.chat.answer(
+                    message=message,
+                    top_k=top_k,
+                    top_n=max(30, top_k * 3),
+                    question_id=question_id,
+                    options=options,
+                    answer_mode=answer_mode,
+                    thinking=thinking,
+                )
     except ValueError as exc:
         raise HTTPException(
             status_code=502,

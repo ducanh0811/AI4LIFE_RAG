@@ -15,9 +15,20 @@ from packages.modules.chat.model import ChatOutputLimitError
 from packages.modules.retrieval.domain.models import RetrievedPassage
 from packages.observability import note, stage
 
-from .calculator import MAX_EXPRESSION_LENGTH, CalculationError, CalculationResult, calculate_with_values, needs_calculation
+from .calculator import (
+    MAX_EXPRESSION_LENGTH,
+    CalculationError,
+    CalculationResult,
+    calculate_with_values,
+    needs_calculation,
+)
 from .context import Context, pack_context
-from .mcq import extract_selected_option, is_unanswerable_option, match_numeric_option, resolve_mcq_input
+from .mcq import (
+    extract_selected_option,
+    is_unanswerable_option,
+    match_numeric_option,
+    resolve_mcq_input,
+)
 from .prompts import build_decision_messages, build_final_messages
 from .schemas import AnswerMode, Decision, FinalAnswer, Question
 
@@ -204,9 +215,9 @@ class AgenticRAG:
 
                 if gate_intercepted:
                     gate_note = (
-                        "Chưa gọi `calculate`. Hãy trả JSON `{\"reason\":\"...\",\"action\":\"calculate\",\"expression\":\"crc_mod2('data_bits','poly_bits')\"}` (KHÔNG viết vòng lặp)."
+                        "Chưa gọi `calculate`. Hãy trả JSON `{\"action\":\"calculate\",\"expression\":\"crc_mod2('data_bits','poly_bits')\"}` (KHÔNG viết vòng lặp)."
                         if wants_crc
-                        else "Chưa gọi `calculate`. Hãy trả JSON `{\"reason\":\"...\",\"action\":\"calculate\",\"expression\":\"...\"}` bằng biểu thức toán học Python ngắn gọn."
+                        else "Chưa gọi `calculate`. Hãy trả JSON `{\"action\":\"calculate\",\"expression\":\"...\"}` bằng biểu thức toán học Python ngắn gọn."
                     )
                     prompt_actions.append(
                         {
@@ -332,6 +343,14 @@ class AgenticRAG:
                     evidence_ids=[],
                     selected_option=selected_option,
                 )
+
+        # Enforce answer-only MCQ output even if the model adds an explanation.
+        if multiple:
+            answer = answer.model_copy(update={
+                "answer": ", ".join(answer.selected_options) if answer.selected_options else NO_INFORMATION,
+            })
+        elif resolved_options and selected_option:
+            answer = answer.model_copy(update={"answer": selected_option})
 
         if capture is not None:
             # Reflect final context passages (including chunks added by expand / search_again).
@@ -567,9 +586,9 @@ class AgenticChatService:
         agent = AgenticRAG(
             search=search,
             expand=self.expand,
-            complete=self.complete_thinking if thinking and self.complete_thinking else self.complete,
+            complete=self.complete,
             wider_search=wider_search,
-            complete_thinking=None,
+            complete_thinking=self.complete_thinking if thinking else None,
             context_chars=self.context_chars,
             agent_enabled=self.agent_enabled,
             max_steps=self.max_steps,

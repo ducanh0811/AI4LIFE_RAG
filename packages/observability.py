@@ -39,6 +39,15 @@ class Trace:
                 "steps": self.steps,
                 "usage": self.values.get("usage"),
                 "counts": {k: v for k, v in self.values.items() if k != "usage"},
+                **({
+                    "answer_ms": next(
+                        (step["duration_ms"] for step in self.steps if step["name"] == "answering"),
+                        None,
+                    ),
+                    "ocr_ms": sum(
+                        step["duration_ms"] or 0 for step in self.steps if step["name"] == "ocr"
+                    ),
+                } if self.kind == "chat" else {}),
             }
         )
 
