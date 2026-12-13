@@ -11,7 +11,8 @@ from packages.modules.retrieval.domain.models import RetrievedPassage
 
 
 @pytest.mark.parametrize("action", ["search", "calculate"])
-def test_vlm_selects_tool_from_image_in_one_call(action):
+@pytest.mark.parametrize("explain", [False, True])
+def test_vlm_selects_tool_from_image_in_one_call(action, explain):
     image = "data:image/png;base64,AAAA"
     calls = []
     model_calls = []
@@ -25,6 +26,7 @@ def test_vlm_selects_tool_from_image_in_one_call(action):
                      "options": ["2", "3"] if action == "search" else {"A": "2", "B": "3"},
                      "expression": "1 + 1"}
         else:
+            assert ("1–3 câu" in messages[0]["content"]) is explain
             payload = json.loads(messages[-1]["content"])
             if action == "calculate":
                 assert payload["calculations"][0]["result"] == "2"
@@ -35,12 +37,40 @@ def test_vlm_selects_tool_from_image_in_one_call(action):
         return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(reply)}}]})
 
     with _build_client(handler, retriever_calls=calls) as client:
-        response = client.post("/v1/chat/vlm", json={"image": image})
+        response = client.post("/v1/chat/vlm", json={"image": image, "explain": explain})
     assert response.status_code == 200
+    assert response.json()["answer"] == ("A. 2" if explain else "A")
     assert response.json()["selected_option"] == "A"
     assert response.json()["llm_calls"] == 2
     assert len(model_calls) == 2
     assert [call["message"] for call in calls] == ([] if action == "calculate" else ["PROFIBUS"])
+
+
+@pytest.mark.parametrize("endpoint", ["/v1/chat", "/v1/chat/agentic", "/v1/agentic/chat"])
+@pytest.mark.parametrize("explain", [None, False, True])
+def test_every_chat_endpoint_forwards_optional_explanation_without_extra_calls_or_deep_thinking(endpoint, explain):
+    requests = []
+    explanation = "PROFIBUS uses token passing according to E1."
+
+    def handler(request):
+        body = json.loads(request.content)
+        requests.append(body)
+        assert body["chat_template_kwargs"]["enable_thinking"] is False
+        assert ("1–3 câu" in body["messages"][0]["content"]) is (explain is True)
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps({
+            "action": "answer", "selected_option": "A", "answer": explanation, "evidence_ids": ["E1"],
+        })}}]})
+
+    question_field = "question" if endpoint == "/v1/agentic/chat" else "message"
+    payload = {question_field: "Which access mechanism?", "options": {"A": "Token passing", "B": "CSMA/CD"}, "thinking": True}
+    if explain is not None:
+        payload["explain"] = explain
+    with _build_client(handler) as client:
+        response = client.post(endpoint, json=payload)
+    assert response.status_code == 200, response.text
+    assert response.json()["answer"] == (explanation if explain else "A")
+    assert response.json()["selected_option"] == "A"
+    assert response.json()["llm_calls"] == len(requests) == 1
 
 
 def _build_client(handler, *, retriever_calls=None, passages=None):

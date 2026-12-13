@@ -4,11 +4,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from packages.modules.agentic_rag.api import _run_chat
+from packages.modules.agentic_rag.api import _run_chat, vision_chat
 from packages.modules.agentic_rag.context import pack_context
 from packages.modules.agentic_rag.prompts import build_decision_messages, build_final_messages
 from packages.modules.agentic_rag.schemas import Question
 from packages.modules.agentic_rag.service import AgenticRAG
+from packages.modules.agentic_rag.vision import VisionRequest
 from packages.modules.chat.context import NO_INFORMATION
 from packages.modules.retrieval.domain.models import RetrievedPassage
 from packages.observability import TelemetryStore
@@ -67,12 +68,11 @@ def test_mcq_answer_contains_only_normalized_selection_after_every_answer_path(p
 
 @pytest.mark.parametrize("builder", [build_decision_messages, build_final_messages])
 @pytest.mark.parametrize("mode", ["open", "single", "multiple"])
-@pytest.mark.parametrize("image", [None, "data:image/png;base64,test"])
-def test_every_answer_prompt_prohibits_reason_and_uses_answer_only_examples(builder, mode, image):
+def test_every_answer_prompt_prohibits_reason_and_uses_answer_only_examples(builder, mode):
     messages = builder(
         "Question?", pack_context([], budget=24000),
         options=None if mode == "open" else {"A": "Alpha", "B": "Beta", "C": "Gamma"},
-        multiple=mode == "multiple", image=image,
+        multiple=mode == "multiple",
     )
     system = messages[0]["content"]
     assert "KHÔNG sinh trường `reason`" in system or "Không sinh `reason`" in system
@@ -87,8 +87,7 @@ def test_every_answer_prompt_prohibits_reason_and_uses_answer_only_examples(buil
         assert answer_examples[-1]["answer"] == ", ".join(answer_examples[-1]["selected_options"])
 
 
-@pytest.mark.parametrize("with_image", [False, True])
-def test_api_answer_latency_excludes_ocr_and_total_retains_both(monkeypatch, with_image):
+def test_api_answer_latency_matches_text_answering_time(monkeypatch):
     elapsed = 0.0
     monkeypatch.setattr("packages.observability.time.perf_counter", lambda: elapsed)
     draft = {"question": "Question from image?", "options": {}, "answer_mode": "single"}
@@ -108,12 +107,36 @@ def test_api_answer_latency_excludes_ocr_and_total_retains_both(monkeypatch, wit
     )))
     result = asyncio.run(_run_chat(
         request, message="Question?", top_k=8,
-        image="data:image/png;base64,test" if with_image else None,
     ))
     performance = result["performance"]
     assert performance["answer_ms"] == 2250
-    assert performance["ocr_ms"] == (7500 if with_image else 0)
-    assert performance["total_ms"] == (9750 if with_image else 2250)
-    assert result["llm_calls"] == (2 if with_image else 1)
-    if with_image:
-        assert result["image_draft"] == draft
+    assert performance["ocr_ms"] == 0
+    assert performance["total_ms"] == 2250
+    assert result["llm_calls"] == 1
+
+
+def test_vlm_answer_latency_excludes_vision_plan_and_total_retains_both(monkeypatch):
+    elapsed = 0.0
+    monkeypatch.setattr("packages.observability.time.perf_counter", lambda: elapsed)
+
+    async def complete(messages):
+        nonlocal elapsed
+        elapsed += 7.5
+        return json.dumps({"action": "search", "question": "Question?", "query": "PROFIBUS"})
+
+    async def answer(**kwargs):
+        nonlocal elapsed
+        assert kwargs["explain"] is True
+        elapsed += 2.25
+        return {"answer": "Grounded explanation.", "llm_calls": 1}
+
+    request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(
+        telemetry=TelemetryStore(), chat=SimpleNamespace(complete=complete, answer=answer),
+    )))
+    result = asyncio.run(vision_chat(VisionRequest(image="data:image/png;base64,test", explain=True), request))
+    performance = result["performance"]
+    assert performance["answer_ms"] == 2250
+    assert performance["total_ms"] == 9750
+    assert performance["steps"][0]["name"] == "vision_plan"
+    assert performance["steps"][0]["duration_ms"] == 7500
+    assert result["llm_calls"] == 2

@@ -15,11 +15,12 @@ from dotenv import dotenv_values
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--url", default="http://127.0.0.1:9012/api/chat")
+    parser.add_argument("--url", help="Proxy URL; defaults to /api/chat or /api/vlm with --image")
     parser.add_argument("--label", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--image", type=Path, help="Optional original question image")
     args = parser.parse_args()
+    args.url = args.url or ("http://127.0.0.1:9012/api/vlm" if args.image else "http://127.0.0.1:9012/api/chat")
     root = Path(__file__).resolve().parent.parent
     environment = dotenv_values(root / ".env")
     payload = {

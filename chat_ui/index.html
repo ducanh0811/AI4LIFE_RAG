@@ -188,7 +188,8 @@
       border-color: #93c5fd;
       color: var(--blue-dark);
     }
-    .thinking-toggle:has(input:checked) {
+    .thinking-toggle:has(input:checked),
+    .thinking-toggle[aria-pressed="true"] {
       background: #dbeafe;
       border-color: #60a5fa;
       color: var(--blue-dark);
@@ -199,6 +200,10 @@
       margin: 0;
       accent-color: #2563eb;
       cursor: pointer;
+    }
+    #explain-toggle:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 3px;
     }
     .clear-btn {
       display: inline-flex;
@@ -784,6 +789,10 @@
             <input id="vlm-toggle" type="checkbox" aria-keyshortcuts="Control+L Alt+L" />
             VLM
           </label>
+          <button id="explain-toggle" type="button" class="thinking-toggle" aria-pressed="false"
+            title="Bật để trả thêm giải thích ngắn gọn cho câu hỏi tiếp theo">
+            Giải thích
+          </button>
           <button id="send-btn" type="submit" class="send-btn">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
@@ -806,6 +815,7 @@
     const clearBtn = $('#clear-btn');
     const multipleToggle = $('#multiple-toggle');
     const thinkingToggle = $('#thinking-toggle');
+    const explainToggle = $('#explain-toggle');
     const ocrStatus = $('#ocr-status');
     const vlmToggle = $('#vlm-toggle');
     let vlmImage = null;
@@ -830,6 +840,11 @@
       sendBtn.disabled = waiting;
       clearBtn.disabled = waiting;
     }
+
+    explainToggle.addEventListener('click', () => {
+      const enabled = explainToggle.getAttribute('aria-pressed') === 'true';
+      explainToggle.setAttribute('aria-pressed', String(!enabled));
+    });
 
     document.addEventListener('keydown', event => {
       if (event.shiftKey || event.metaKey || event.isComposing) return;
@@ -1082,6 +1097,7 @@
       if (!text && !image) { qEl.focus(); return; }
       const topK = Number($('#top-k').value) || 7;
       const thinking = thinkingToggle.checked;
+      const explain = explainToggle.getAttribute('aria-pressed') === 'true';
       const options = collectOptions();
       const answerMode = multipleToggle.checked ? 'multiple' : 'single';
 
@@ -1103,7 +1119,7 @@
       }, 150);
 
       try {
-        const payload = { message: text, top_k: topK, thinking, answer_mode: answerMode };
+        const payload = { message: text, top_k: topK, thinking, explain, answer_mode: answerMode };
         if (options) payload.options = options;
         if (image) payload.image = image;
         const resp = await fetch(image ? '/api/vlm' : '/api/chat', {
@@ -1129,7 +1145,7 @@
           badge.className = 'mcq-badge';
           badge.textContent = `Đáp án: ${choice}`;
           answerEl.before(badge);
-          answerEl.hidden = true;
+          answerEl.hidden = !explain;
         }
 
         const backendMs = data.performance?.total_ms;
@@ -1141,7 +1157,7 @@
         timings.push(`Tổng backend ${fmtSeconds(backendMs)}`, `Trình duyệt ${fmtSeconds(clientMs)}`);
         const llmCalls = data.llm_calls ?? 1;
         const branch = data.agentic_branch || 'direct_answer';
-        const modeTag = thinking ? ' · Thinking khi cần' : '';
+        const modeTag = (thinking ? ' · Thinking khi cần' : '') + (explain ? ' · Giải thích' : '');
         const meta = document.createElement('div');
         meta.className = 'meta-row';
         meta.innerHTML = `

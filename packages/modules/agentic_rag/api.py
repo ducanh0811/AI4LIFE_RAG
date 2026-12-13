@@ -37,6 +37,7 @@ async def _run_chat(
     options: dict[str, str] | None = None,
     answer_mode: AnswerMode = "single",
     thinking: bool = False,
+    explain: bool = False,
 ):
     if answer_mode == "multiple" and not resolve_mcq_input(message, options)[1]:
         raise HTTPException(status_code=422, detail="Câu chọn nhiều cần ít nhất hai phương án.")
@@ -52,6 +53,7 @@ async def _run_chat(
                     options=options,
                     answer_mode=answer_mode,
                     thinking=thinking,
+                    explain=explain,
                 )
     except ValueError as exc:
         raise HTTPException(
@@ -80,15 +82,17 @@ async def vision_chat(body: VisionRequest, request: Request):
                 if multiple and not options:
                     raise ValueError("Missing choices for a multiple-answer question")
                 message = "\n".join(part for part in (plan.question, body.message.strip()) if part)
-                result = await state.chat.answer(
-                    message=message[:16000],
-                    options=options,
-                    top_k=body.top_k,
-                    answer_mode="multiple" if multiple else "single",
-                    thinking=body.thinking,
-                    search_query=plan.query,
-                    initial_expression=plan.expression if plan.action == "calculate" else None,
-                )
+                with stage("answering"):
+                    result = await state.chat.answer(
+                        message=message[:16000],
+                        options=options,
+                        top_k=body.top_k,
+                        answer_mode="multiple" if multiple else "single",
+                        thinking=body.thinking,
+                        explain=body.explain,
+                        search_query=plan.query,
+                        initial_expression=plan.expression if plan.action == "calculate" else None,
+                    )
     except httpx.TimeoutException as exc:
         raise HTTPException(status_code=504, detail="Model VLM phản hồi quá lâu.") from exc
     except (httpx.HTTPError, ApiException, ValueError, RuntimeError) as exc:
@@ -103,7 +107,7 @@ async def vision_chat(body: VisionRequest, request: Request):
 async def chat(body: ChatRequest, request: Request):
     return await _run_chat(
         request, message=body.message, top_k=body.top_k, options=body.options,
-        answer_mode=body.answer_mode, thinking=body.thinking,
+        answer_mode=body.answer_mode, thinking=body.thinking, explain=body.explain,
     )
 
 
@@ -111,7 +115,7 @@ async def chat(body: ChatRequest, request: Request):
 async def agentic_chat(body: ChatRequest, request: Request):
     return await _run_chat(
         request, message=body.message, top_k=body.top_k, options=body.options,
-        answer_mode=body.answer_mode, thinking=body.thinking,
+        answer_mode=body.answer_mode, thinking=body.thinking, explain=body.explain,
     )
 
 
@@ -125,4 +129,5 @@ async def agentic_question(body: Question, request: Request):
         options=body.options,
         answer_mode=body.answer_mode,
         thinking=body.thinking,
+        explain=body.explain,
     )

@@ -18,6 +18,7 @@ class VisionRequest(OcrRequest):
     top_k: int = Field(default=8, ge=1, le=50)
     answer_mode: AnswerMode = "single"
     thinking: bool = False
+    explain: bool = False
 
 
 class VisionPlan(OcrDraft):

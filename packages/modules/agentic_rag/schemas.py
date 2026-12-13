@@ -16,6 +16,7 @@ class ChatRequest(BaseModel):
     options: dict[str, str] | None = None
     answer_mode: AnswerMode = "single"
     thinking: bool = False
+    explain: bool = False
 
     @field_validator("message")
     @classmethod
@@ -33,6 +34,7 @@ class Question(BaseModel):
     options: dict[str, str] | None = None
     answer_mode: AnswerMode = "single"
     thinking: bool = False
+    explain: bool = False
 
 
 class FinalAnswer(BaseModel):
