@@ -21,3 +21,11 @@ __pycache__/
 .worktrees/
 
 .playwright-cli/
+
+docs/
+
+assets/
+
+slides/
+
+output/
