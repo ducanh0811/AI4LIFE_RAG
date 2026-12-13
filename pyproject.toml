@@ -31,9 +31,6 @@ dev = ["pytest>=8.2,<10", "pytest-asyncio>=0.24,<2", "ruff>=0.12,<1", "pyyaml>=6
 [tool.hatch.build.targets.wheel]
 packages = ["packages"]
 
-[tool.hatch.build.targets.wheel.force-include]
-"frontend" = "packages/web"
-
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
