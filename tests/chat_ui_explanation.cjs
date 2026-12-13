@@ -13,7 +13,8 @@ class Element {
     this.classList = { add() {}, remove() {} };
   }
   addEventListener(type, listener) { this.listeners[type] = listener; }
-  fire(type) { return this.listeners[type]?.({ preventDefault() {} }); }
+  fire(type, event = {}) { return this.listeners[type]?.({ preventDefault() {}, ...event }); }
+  requestSubmit() { return this.fire('submit'); }
   click() { return this.fire('click'); }
   focus() {}
   remove() {}
@@ -48,13 +49,21 @@ const select = selector => {
 };
 select('#explain-toggle').setAttribute('aria-pressed', 'false');
 let pendingFetch;
+const documentEvents = new Map();
 const payloads = [];
 vm.runInNewContext(script, {
-  document: { querySelector: select, addEventListener() {}, createElement: () => new Element(), createTextNode: () => new Element() },
+  document: { querySelector: select, addEventListener: (type, handler) => documentEvents.set(type, handler),
+    createElement: () => new Element(), createTextNode: () => new Element() },
+  FileReader: class {
+    readAsDataURL() { this.result = 'data:image/png;base64,AAAA'; this.onload(); }
+  },
   window: { location: { port: '9012' } }, performance: { now: () => 100 },
   setInterval: () => 1, clearInterval() {},
   fetch(url, options) {
     if (url === '/api/health') return Promise.resolve({ ok: true, json: async () => ({ status: 'ready' }) });
+    if (url === '/api/ocr') return Promise.resolve({ ok: true, json: async () => ({
+      question: 'Which system?', options: { A: 'Alpha', B: 'Beta', C: 'Gamma', D: 'Delta' }, answer_mode: 'single',
+    }) });
     assert.equal(url, '/api/chat');
     payloads.push(JSON.parse(options.body));
     return new Promise(resolve => { pendingFetch = resolve; });
@@ -89,4 +98,56 @@ async function submit(explain, flipDuringRequest, selection) {
   await submit(true, true, { selected_options: ['A', 'B'] });
   await submit(false, false, {});
   assert.equal(payloads.length, 5);
+
+  await documentEvents.get('paste')({
+    preventDefault() {}, clipboardData: { files: [{ type: 'image/png', size: 4 }] },
+  });
+  const question = select('#question');
+  assert.equal(payloads.length, 5);
+  question.fire('keydown', { key: 'Enter', shiftKey: true });
+  assert.equal(payloads.length, 5);
+  select('#opt-D').value = '';
+  question.fire('keydown', { key: 'Enter' });
+  assert.equal(payloads.length, 5);
+  select('#opt-D').value = 'Edited Delta';
+  // Enter inside opt-A moves to opt-B instead of prematurely submitting the OCR draft
+  select('#opt-A').fire('keydown', { key: 'Enter' });
+  assert.equal(payloads.length, 5);
+  // Enter on question box submits when all A-D are present
+  question.fire('keydown', { key: 'Enter' });
+  assert.equal(payloads.length, 6);
+  assert.deepEqual(payloads.at(-1).options, { A: 'Alpha', B: 'Beta', C: 'Gamma', D: 'Edited Delta' });
+  pendingFetch({ ok: true, json: async () => ({ answer: 'A', selected_option: 'A' }) });
+  await new Promise(resolve => setImmediate(resolve));
+
+  // Clearing all inputs via keyboard resets hasOcrDraft
+  await documentEvents.get('paste')({
+    preventDefault() {}, clipboardData: { files: [{ type: 'image/png', size: 4 }] },
+  });
+  for (const sel of ['#question', '#opt-A', '#opt-B', '#opt-C', '#opt-D']) {
+    select(sel).value = '';
+    select(sel).fire('input');
+  }
+  select('#question').value = 'Fresh manual question';
+  select('#opt-A').value = '1'; select('#opt-B').value = '2'; select('#opt-C').value = '3'; select('#opt-D').value = '4';
+  question.fire('keydown', { key: 'Enter' });
+  assert.equal(payloads.length, 6);
+
+  // Multiple-choice toggle without options preserves question draft and blocks submit
+  select('#multiple-toggle').checked = true;
+  select('#question').value = 'Keep my draft';
+  select('#opt-A').value = ''; select('#opt-B').value = ''; select('#opt-C').value = ''; select('#opt-D').value = '';
+  select('#chat-form').fire('submit');
+  assert.equal(payloads.length, 6);
+  assert.equal(select('#question').value, 'Keep my draft');
+
+  // Open-ended question (no options) automatically sends explain=true for a full text answer
+  select('#multiple-toggle').checked = false;
+  select('#explain-toggle').setAttribute('aria-pressed', 'false');
+  const openPending = select('#chat-form').fire('submit');
+  assert.equal(payloads.length, 7);
+  assert.equal(payloads.at(-1).explain, true);
+  assert.equal(payloads.at(-1).options, undefined);
+  pendingFetch({ ok: true, json: async () => ({ answer: 'Manchester là phương pháp điều chế pha xung.' }) });
+  await openPending;
 })().catch(error => { console.error(error); process.exitCode = 1; });

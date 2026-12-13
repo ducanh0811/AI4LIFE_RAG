@@ -781,9 +781,9 @@
             <input id="multiple-toggle" type="checkbox" aria-keyshortcuts="Control+J" />
             <span>Chọn nhiều đáp án</span>
           </label>
-          <label class="thinking-toggle" title="Cho phép Thinking khi tính toán cần hỗ trợ; các lượt thông thường dùng chế độ nhanh (Ctrl+K)">
+          <label class="thinking-toggle" title="Bật hoặc tắt Thinking (Ctrl+K)">
             <input id="thinking-toggle" type="checkbox" aria-keyshortcuts="Control+K" />
-            <span>Thinking khi cần</span>
+            <span>Thinking</span>
           </label>
           <label class="thinking-toggle" title="Bật hoặc tắt VLM (Ctrl+L hoặc Alt+L)">
             <input id="vlm-toggle" type="checkbox" aria-keyshortcuts="Control+L Alt+L" />
@@ -834,6 +834,7 @@
     const initialWelcomeHTML = messagesEl.innerHTML;
     let busy = false;
     let readingImage = false;
+    let hasOcrDraft = false;
 
     function syncComposerButtons() {
       const waiting = busy || readingImage;
@@ -868,8 +869,13 @@
       el.style.height = `${next}px`;
       el.style.overflowY = el.scrollHeight > maxH ? 'auto' : 'hidden';
     }
-    qEl.addEventListener('input', () => autoResize(qEl, 168));
-    optInputs.forEach(el => el.addEventListener('input', () => autoResize(el, 84)));
+    function syncOcrDraftState() {
+      if (hasOcrDraft && !fields.some(f => f.value.trim())) {
+        hasOcrDraft = false;
+      }
+    }
+    qEl.addEventListener('input', () => { autoResize(qEl, 168); syncOcrDraftState(); });
+    optInputs.forEach(el => el.addEventListener('input', () => { autoResize(el, 84); syncOcrDraftState(); }));
 
     document.addEventListener('paste', async event => {
       const file = Array.from(event.clipboardData?.files || []).find(item => item.type.startsWith('image/'));
@@ -920,10 +926,11 @@
           optInputs[index].value = draft.options?.[letter] || '';
           autoResize(optInputs[index], 84);
         }
+        hasOcrDraft = true;
         multipleToggle.checked = draft.answer_mode === 'multiple';
         autoResize(qEl, 168);
         qEl.focus();
-        ocrStatus.textContent = `Đã đọc ảnh trong ${fmtSeconds(performance.now() - start)}. Soát lại đề và phương án trước khi gửi.`;
+        ocrStatus.textContent = `Đã đọc ảnh trong ${fmtSeconds(performance.now() - start)}. Soát lại đề và phương án. Khi đủ A–D, bấm Enter để gửi.`;
       } catch (error) {
         ocrStatus.textContent = `${error.message} (${fmtSeconds(performance.now() - start)})`;
       } finally {
@@ -943,6 +950,7 @@
 
     function clearComposer() {
       setVlmImage(null);
+      hasOcrDraft = false;
       fields.forEach(f => {
         f.value = '';
         f.style.height = '';
@@ -1053,6 +1061,10 @@
         }
         if (event.shiftKey) return;
         event.preventDefault();
+        if (idx === 0 && hasOcrDraft && qEl.value.trim() && optInputs.every(input => input.value.trim())) {
+          $('#chat-form').requestSubmit();
+          return;
+        }
         if (idx === 0) {
           if (!qEl.value.trim() && vlmToggle.checked && vlmImage) {
             $('#chat-form').requestSubmit();
@@ -1097,9 +1109,16 @@
       if (!text && !image) { qEl.focus(); return; }
       const topK = Number($('#top-k').value) || 7;
       const thinking = thinkingToggle.checked;
-      const explain = explainToggle.getAttribute('aria-pressed') === 'true';
       const options = collectOptions();
+      const hasInlineOptions = /^\s*\(?A\)?[\.\)\:]\s+.+\r?\n\s*\(?B\)?[\.\)\:]\s+/m.test(text);
       const answerMode = multipleToggle.checked ? 'multiple' : 'single';
+      if (answerMode === 'multiple' && !options && !image && !hasInlineOptions) {
+        ocrStatus.hidden = false;
+        ocrStatus.textContent = 'Câu chọn nhiều cần ít nhất hai phương án A–D.';
+        optInputs[0].focus();
+        return;
+      }
+      const explain = explainToggle.getAttribute('aria-pressed') === 'true' || (!options && !image && !hasInlineOptions);
 
       busy = true;
       syncComposerButtons();
@@ -1114,7 +1133,7 @@
       const timerId = setInterval(() => {
         const elapsed = ((performance.now() - t0) / 1000).toFixed(1);
         answerEl.textContent = thinking
-          ? `Đang xử lý (Thinking khi cần)… (${elapsed}s)`
+          ? `Đang suy luận sâu (Thinking)… (${elapsed}s)`
           : `Đang truy xuất nguồn và suy luận câu trả lời… (${elapsed}s)`;
       }, 150);
 
@@ -1157,7 +1176,7 @@
         timings.push(`Tổng backend ${fmtSeconds(backendMs)}`, `Trình duyệt ${fmtSeconds(clientMs)}`);
         const llmCalls = data.llm_calls ?? 1;
         const branch = data.agentic_branch || 'direct_answer';
-        const modeTag = (thinking ? ' · Thinking khi cần' : '') + (explain ? ' · Giải thích' : '');
+        const modeTag = (thinking ? ' · Thinking' : '') + (explain ? ' · Giải thích' : '');
         const meta = document.createElement('div');
         meta.className = 'meta-row';
         meta.innerHTML = `

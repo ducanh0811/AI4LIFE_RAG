@@ -12,13 +12,16 @@ from packages.modules.retrieval.domain.models import RetrievedPassage
 
 @pytest.mark.parametrize("action", ["search", "calculate"])
 @pytest.mark.parametrize("explain", [False, True])
-def test_vlm_selects_tool_from_image_in_one_call(action, explain):
+@pytest.mark.parametrize("thinking", [False, True])
+def test_vlm_selects_tool_from_image_in_one_call(action, explain, thinking):
     image = "data:image/png;base64,AAAA"
     calls = []
     model_calls = []
 
     def handler(request):
-        messages = json.loads(request.content)["messages"]
+        body = json.loads(request.content)
+        messages = body["messages"]
+        assert body["chat_template_kwargs"]["enable_thinking"] is (thinking and bool(model_calls))
         model_calls.append(messages)
         if len(model_calls) == 1:
             assert messages[-1]["content"][0]["image_url"]["url"] == image
@@ -37,7 +40,7 @@ def test_vlm_selects_tool_from_image_in_one_call(action, explain):
         return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(reply)}}]})
 
     with _build_client(handler, retriever_calls=calls) as client:
-        response = client.post("/v1/chat/vlm", json={"image": image, "explain": explain})
+        response = client.post("/v1/chat/vlm", json={"image": image, "explain": explain, "thinking": thinking})
     assert response.status_code == 200
     assert response.json()["answer"] == ("A. 2" if explain else "A")
     assert response.json()["selected_option"] == "A"
@@ -48,21 +51,23 @@ def test_vlm_selects_tool_from_image_in_one_call(action, explain):
 
 @pytest.mark.parametrize("endpoint", ["/v1/chat", "/v1/chat/agentic", "/v1/agentic/chat"])
 @pytest.mark.parametrize("explain", [None, False, True])
-def test_every_chat_endpoint_forwards_optional_explanation_without_extra_calls_or_deep_thinking(endpoint, explain):
+@pytest.mark.parametrize("thinking", [False, True])
+def test_every_chat_endpoint_honors_explanation_and_thinking_separately(endpoint, explain, thinking):
     requests = []
     explanation = "PROFIBUS uses token passing according to E1."
 
     def handler(request):
         body = json.loads(request.content)
         requests.append(body)
-        assert body["chat_template_kwargs"]["enable_thinking"] is False
+        assert body["chat_template_kwargs"]["enable_thinking"] is thinking
         assert ("1–3 câu" in body["messages"][0]["content"]) is (explain is True)
         return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps({
             "action": "answer", "selected_option": "A", "answer": explanation, "evidence_ids": ["E1"],
         })}}]})
 
     question_field = "question" if endpoint == "/v1/agentic/chat" else "message"
-    payload = {question_field: "Which access mechanism?", "options": {"A": "Token passing", "B": "CSMA/CD"}, "thinking": True}
+    payload = {question_field: "Which access mechanism?", "options": {"A": "Token passing", "B": "CSMA/CD"},
+               "thinking": thinking}
     if explain is not None:
         payload["explain"] = explain
     with _build_client(handler) as client:

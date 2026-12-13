@@ -286,7 +286,7 @@ def test_mistral_text_blocks_are_rendered_as_a_normal_answer():
     assert "private reasoning" not in response.text
 
 
-def test_thinking_flag_keeps_simple_answers_on_fast_model():
+def test_thinking_flag_selects_mode_for_simple_answers():
     seen = []
 
     def handler(request):
@@ -301,13 +301,13 @@ def test_thinking_flag_keeps_simple_answers_on_fast_model():
     with client_for(handler) as client:
         assert client.post("/v1/chat", json=base).status_code == 200
         assert client.post("/v1/chat", json={**base, "thinking": True}).status_code == 200
-    assert seen == [False, False]
+    assert seen == [False, True]
 
 
 @pytest.mark.parametrize("thinking", [False, True])
 @pytest.mark.parametrize("explain", [False, True])
 @pytest.mark.parametrize("scenario", ["calculator_success", "answer_gate", "calculator_error"])
-def test_thinking_escalates_only_calculation_recovery_turns(thinking, explain, scenario):
+def test_thinking_flag_applies_to_all_agent_calls(thinking, explain, scenario):
     fast_answer = {"answer": "5", "evidence_ids": ["E1"]}
     calculate = {"action": "calculate", "expression": "2 + 3"}
     if scenario == "calculator_success":
@@ -332,4 +332,4 @@ def test_thinking_escalates_only_calculation_recovery_turns(thinking, explain, s
     assert response.status_code == 200, response.text
     assert response.json()["answer"] == "5"
     assert not replies
-    assert seen == ([False, False] if scenario == "calculator_success" else [False, thinking, False])
+    assert seen == [thinking] * (2 if scenario == "calculator_success" else 3)

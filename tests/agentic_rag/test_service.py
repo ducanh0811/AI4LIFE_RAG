@@ -415,6 +415,37 @@ def test_calculation_gate_intercepts_direct_answer_and_enforces_calculate():
     assert result["answer"] == "Mã hex là AC."
 
 
+def test_thinking_output_limit_falls_back_to_fast_complete():
+    from packages.modules.chat.model import ChatOutputLimitError
+
+    calls: list[str] = []
+
+    class FakeRetriever:
+        async def retrieve(self, **kwargs):
+            return [_passage("c1", "RS-485 dùng truyền vi sai.")]
+
+    async def expand(anchor):
+        return []
+
+    async def complete_fast(messages):
+        calls.append("fast")
+        return json.dumps({"answer": "RS-485 dùng truyền vi sai.", "evidence_ids": ["E1"]})
+
+    async def complete_thinking(messages):
+        calls.append("thinking")
+        raise ChatOutputLimitError("output limit")
+
+    chat = AgenticChatService(
+        retriever=FakeRetriever(),
+        expand=expand,
+        complete=complete_fast,
+        complete_thinking=complete_thinking,
+    )
+    res = asyncio.run(chat.answer(message="RS-485 truyền gì?", thinking=True))
+    assert calls == ["thinking", "fast"]
+    assert res["answer"] == "RS-485 dùng truyền vi sai."
+
+
 def test_negative_limits_rejected():
     async def noop(*args, **kwargs):
         return []

@@ -48,6 +48,7 @@ class AgenticRAG:
         complete: Complete,
         wider_search: Search | None = None,
         complete_thinking: Complete | None = None,
+        fallback_complete: Complete | None = None,
         context_chars: int = 24000,
         agent_enabled: bool = True,
         max_steps: int = 2,
@@ -65,6 +66,7 @@ class AgenticRAG:
         self.expand = expand
         self.complete = complete
         self.complete_thinking = complete_thinking
+        self.fallback_complete = fallback_complete
         self.context_chars = context_chars
         self.agent_enabled = agent_enabled
         self.max_steps = max_steps
@@ -314,6 +316,7 @@ class AgenticRAG:
                 capture=capture,
                 allow_calculation_only=initial_expression is not None and not context.passages,
                 explain=question.explain,
+                use_fallback=followup_status == "output_limit",
             )
             llm_calls += final_calls
 
@@ -452,6 +455,7 @@ class AgenticRAG:
         capture: ChatRunCapture | None = None,
         allow_calculation_only: bool = False,
         explain: bool = False,
+        use_fallback: bool = False,
     ) -> tuple[FinalAnswer, int]:
         messages = build_final_messages(
             question_text,
@@ -468,12 +472,21 @@ class AgenticRAG:
             )
         max_attempts = 1 + self.final_answer_retries
         last_error: Exception | None = None
+        fallback_active = use_fallback and self.fallback_complete is not None
         for attempt in range(1, max_attempts + 1):
             if capture is not None:
                 capture.generation_called = True
                 capture.messages = [dict(item) for item in messages]
+            completer = self.fallback_complete if fallback_active and self.fallback_complete is not None else self.complete
             with stage("llm"):
-                raw = await self.complete(messages)
+                try:
+                    raw = await completer(messages)
+                except ChatOutputLimitError:
+                    if not fallback_active and self.fallback_complete is not None:
+                        fallback_active = True
+                        raw = await self.fallback_complete(messages)
+                    else:
+                        raise
             try:
                 return (
                     self._validate_answer(
@@ -597,9 +610,9 @@ class AgenticChatService:
         agent = AgenticRAG(
             search=search,
             expand=self.expand,
-            complete=self.complete,
+            complete=self.complete_thinking if thinking and self.complete_thinking else self.complete,
+            fallback_complete=self.complete if thinking and self.complete_thinking else None,
             wider_search=wider_search,
-            complete_thinking=self.complete_thinking if thinking else None,
             context_chars=self.context_chars,
             agent_enabled=self.agent_enabled,
             max_steps=self.max_steps,
