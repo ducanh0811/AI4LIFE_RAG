@@ -26,7 +26,7 @@ Máy chạy chỉ cần thư mục [`deploy/`](deploy/), thực ra chỉ cần f
 | Phần mềm | Docker, Compose v2, NVIDIA Container Toolkit |
 | Đĩa | trống từ 60 GB |
 | Mạng | vào được Docker Hub ở lần đầu (tải khoảng 22 GB) |
-| Cổng | 9012 (giao diện) và 8000 (API) còn trống |
+| Cổng | 9012 (giao diện)|
 
 Đã thử trên RTX 4090, driver 580. Chưa thử trên GPU khác.
 
