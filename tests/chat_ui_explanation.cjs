@@ -150,4 +150,15 @@ async function submit(explain, flipDuringRequest, selection) {
   assert.equal(payloads.at(-1).options, undefined);
   pendingFetch({ ok: true, json: async () => ({ answer: 'Manchester là phương pháp điều chế pha xung.' }) });
   await openPending;
+
+  // Dropping an image file behaves like pasting it: OCR fills the draft
+  let prevented = 0;
+  const dataTransfer = { types: ['Files'], files: [{ type: 'image/png', size: 4 }] };
+  documentEvents.get('dragover')({ preventDefault() { prevented += 1; }, dataTransfer });
+  await documentEvents.get('drop')({ preventDefault() { prevented += 1; }, dataTransfer });
+  assert.equal(prevented, 2);
+  assert.equal(select('#question').value, 'Which system?');
+  // Dragging plain text keeps the browser default
+  documentEvents.get('drop')({ preventDefault() { prevented += 1; }, dataTransfer: { types: ['text/plain'] } });
+  assert.equal(prevented, 2);
 })().catch(error => { console.error(error); process.exitCode = 1; });
