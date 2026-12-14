@@ -32,22 +32,12 @@ Máy chạy chỉ cần thư mục [`deploy/`](deploy/), thực ra chỉ cần f
 
 Nếu thuê Vast.ai: chọn template **Ubuntu 22.04 VM**. Instance dạng container không chạy được Docker Compose.
 
-### Lấy file
-
-Repo này riêng tư, máy mới cần quyền truy cập GitHub. Chọn một trong hai:
+### Cài đặt và chạy
 
 ```bash
-# Có SSH key hoặc token GitHub trên máy mới
-git clone --depth 1 git@github.com:ducanh0811/AI4LIFE_RAG.git && cd AI4LIFE_RAG/deploy
-
-# Hoặc chép từ máy đã có code, không cần quyền GitHub trên máy mới
-scp -P <port> deploy/compose.yaml deploy/setup.sh root@<ip>:/root/
-```
-
-### Cài môi trường và chạy
-
-```bash
-sudo bash setup.sh        # kiểm GPU, cài Docker và NVIDIA Container Toolkit
+git clone --depth 1 https://github.com/ducanh0811/AI4LIFE_RAG.git
+cd AI4LIFE_RAG/deploy
+sudo bash setup.sh        # chỉ khi máy chưa có Docker hoặc NVIDIA Container Toolkit
 docker compose up -d      # lần đầu khoảng 15 phút
 docker compose ps         # chờ đến khi các service healthy
 ```
