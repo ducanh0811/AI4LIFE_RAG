@@ -289,10 +289,10 @@ def test_r30_explanation_prompt_and_scrubber_remove_evidence_id_leaks():
     assert "E1" not in result["answer"]
 
 
-# --- R28: compose.yaml forwards LLM_TIMEOUT_SECONDS and CHAT_CONTEXT_CHARS ---
+# --- R28: deploy/compose.yaml forwards LLM_TIMEOUT_SECONDS and CHAT_CONTEXT_CHARS ---
 
 
 def test_r28_compose_forwards_timeout_and_context_chars():
-    compose_text = Path("compose.yaml").read_text(encoding="utf-8")
+    compose_text = Path("deploy/compose.yaml").read_text(encoding="utf-8")
     assert "LLM_TIMEOUT_SECONDS:" in compose_text
     assert "CHAT_CONTEXT_CHARS:" in compose_text

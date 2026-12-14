@@ -1,10 +1,3 @@
-/docs/*
-!/docs/change bench and optimize embedding.md
-!/docs/benchmark-stage2-round3-team-report.md
-!/docs/core-rag-design.md
-!/docs/Benchmark-Mang-truyen-thong-cong-nghiep-MCQ.json
-!/docs/benchmark-mcq-200-v5-final-evaluation.md
-!/docs/benchmark-mcq-200-v5-no-thinking-results.json
 .venv/
 .uv-cache/
 __pycache__/
@@ -29,3 +22,5 @@ assets/
 slides/
 
 output/
+.DS_Store
+review/
