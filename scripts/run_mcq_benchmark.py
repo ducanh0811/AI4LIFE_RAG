@@ -31,7 +31,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--dataset", type=Path, default=DEFAULT_DATASET, help="Path to MCQ JSON dataset.")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help="Path to save results JSON.")
     parser.add_argument("--api-url", default=DEFAULT_API_URL, help="Live Agentic RAG endpoint URL.")
-    parser.add_argument("--top-k", type=int, default=8, help="Retrieval top_k (default: 8).")
+    parser.add_argument("--top-k", type=int, default=7, help="Retrieval top_k (default: 7).")
     parser.add_argument("--workers", type=int, default=3, help="Concurrent worker threads (default: 3).")
     parser.add_argument("--timeout", type=float, default=120.0, help="Per-request timeout in seconds.")
     parser.add_argument("--case-ids", default="", help="Optional comma-separated case IDs (e.g. A001,B037).")
@@ -92,7 +92,7 @@ def run_one(client: httpx.Client, *, api_url: str, top_k: int, timeout: float, c
         "type": case["type"],
         "needs_image": case["needs_image"],
         "hops": case["hops"],
-        "state": "completed" if choice in {"A", "B", "C", "D"} else "no_choice",
+        "state": "completed" if choice in {"A", "B", "C", "D", "E"} else "no_choice",
         "choice": choice,
         "correct_option": case["correct_option"],
         "correct": 1 if is_correct else 0,
@@ -105,16 +105,24 @@ def run_one(client: httpx.Client, *, api_url: str, top_k: int, timeout: float, c
 
 
 def print_summary(ordered: list[dict]) -> None:
+    total = len(ordered)
     completed = [r for r in ordered if r["state"] != "failed"]
-    failed = len(ordered) - len(completed)
+    failed = total - len(completed)
     no_choice = sum(1 for r in ordered if r["state"] == "no_choice")
-    correct = sum(r["correct"] for r in completed)
-    acc = (correct / len(completed) * 100.0) if completed else 0.0
+    correct = sum(1 for r in ordered if r.get("correct") == 1)
+    acc = (correct / total * 100.0) if total else 0.0
     latencies = [r["total_ms"] for r in completed if r.get("total_ms") is not None]
 
     print("\n=== MCQ BENCHMARK SUMMARY ===")
-    print(f"Total: {len(ordered)} | Completed: {len(completed)} | Failed: {failed} | No-choice: {no_choice}")
-    print(f"Accuracy: {correct}/{len(completed)} ({acc:.2f}%)")
+    print(f"Total: {total} | Completed: {len(completed)} | Failed: {failed} | No-choice: {no_choice}")
+    if failed:
+        comp_acc = (correct / len(completed) * 100.0) if completed else 0.0
+        print(
+            f"Accuracy: {correct}/{total} ({acc:.2f}%) "
+            f"[completed-only: {correct}/{len(completed)} ({comp_acc:.2f}%)]"
+        )
+    else:
+        print(f"Accuracy: {correct}/{total} ({acc:.2f}%)")
     if latencies:
         print(
             f"Latency: p50={_percentile(latencies, 50):.0f}ms "
@@ -125,12 +133,14 @@ def print_summary(ordered: list[dict]) -> None:
     for key in ("difficulty", "needs_image", "type"):
         print(f"\nBy {key}:")
         groups: dict[object, list[dict]] = defaultdict(list)
-        for r in completed:
+        for r in ordered:
             groups[r[key]].append(r)
         for k in sorted(groups.keys(), key=str):
             xs = groups[k]
-            c = sum(x["correct"] for x in xs)
-            print(f"  {str(k):14s}: {c:3d}/{len(xs):<3d} ({c / len(xs) * 100.0:6.2f}%)")
+            c = sum(1 for x in xs if x.get("correct") == 1)
+            f_cnt = sum(1 for x in xs if x["state"] == "failed")
+            suffix = f" (failed={f_cnt})" if f_cnt else ""
+            print(f"  {str(k):14s}: {c:3d}/{len(xs):<3d} ({c / len(xs) * 100.0:6.2f}%){suffix}")
 
 
 def main() -> None:
@@ -179,10 +189,15 @@ def main() -> None:
                         encoding="utf-8",
                     )
                     comp = [x for x in ordered_p if x["state"] != "failed"]
-                    acc = (sum(x["correct"] for x in comp) / len(comp) * 100.0) if comp else 0.0
+                    failed_p = len(ordered_p) - len(comp)
+                    acc = (
+                        sum(1 for x in ordered_p if x.get("correct") == 1) / len(ordered_p) * 100.0
+                        if ordered_p
+                        else 0.0
+                    )
                     no_ch = sum(1 for x in ordered_p if x["state"] == "no_choice")
                     print(
-                        f"[{done}/{len(cases)}] completed={len(comp)} no_choice={no_ch} acc={acc:.2f}%",
+                        f"[{done}/{len(cases)}] completed={len(comp)} failed={failed_p} no_choice={no_ch} acc={acc:.2f}%",
                         flush=True,
                     )
 

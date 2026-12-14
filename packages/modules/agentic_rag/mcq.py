@@ -13,12 +13,17 @@ _OPTION_LINE_RE = re.compile(
     r"^\s*(?:[-*•]\s*)?(?:\*\*|__)?(?:\(?([A-E])\)?[\.\)\:]|\(([A-E])\))(?:\*\*|__)?\s+(.+?)\s*$"
 )
 _EXPLICIT_CHOICE_RE = re.compile(
-    r"(?:đáp\s*án(?:\s*đúng)?|chọn|lựa\s*chọn|answer|option)\s*[:：\-]?\s*(?:\*\*|__)?\(?([A-E])\)?(?:\*\*|__)?(?:\b|[\.\)\:\s]|$)",
+    r"(?:(?:đáp\s*án|phương\s*án|lựa\s*chọn)(?:\s+(?:đúng|chính\s+xác))?(?:\s+là)?|"
+    r"chọn(?:\s+(?:phương\s*án|đáp\s*án|câu))?(?:\s+(?:đúng|chính\s+xác))?(?:\s+là)?|"
+    r"(?:answer|option)(?:\s+is)?)"
+    r"\s*[:：\-]?\s*(?:\*\*|__)?\(?(?:(?-i:([A-E]))(?=$|[\.\)\:\s,;!?])|([a-e])(?=$|[\.\)\:,;!?]))\)?(?:\*\*|__)?",
     re.IGNORECASE,
 )
 _LEADING_CHOICE_RE = re.compile(r"^\s*(?:\*\*|__)?\(?([A-E])\)?(?:\*\*|__)?(?:[\.\)\:]|\s|$)")
 
-_NUMBER = r"[+-]?[0-9]{1,60}(?:[.,][0-9]{1,24})?"
+_NUMBER = r"[+-]?(?:[0-9]{1,3}(?:\.[0-9]{3})+(?:,[0-9]{1,24})?|[0-9]{1,60}(?:[.,][0-9]{1,24})?)"
+_AMBIGUOUS_DOT_THOUSANDS_RE = re.compile(r"^[+-]?[0-9]{1,3}\.[0-9]{3}$")
+_UNAMBIGUOUS_VN_THOUSANDS_RE = re.compile(r"^[+-]?[0-9]{1,3}(?:\.[0-9]{3})+(?:,[0-9]{1,24})?$")
 _RATIO_QUESTION_RE = re.compile(
     r"\bt[ỷỉ]\s+số\s+giữa\s+thời gian lan truyền\b[^.!?]*\(TS\)\s+và\s+chu kỳ\b[^.!?]*\(TB\)\s+bằng bao nhiêu\b",
     re.IGNORECASE,
@@ -39,7 +44,10 @@ _APPROXIMATE_RE = re.compile(
 
 
 def _as_decimal(value: str) -> Decimal:
-    return Decimal(value.replace(",", "."))
+    cleaned = value.strip()
+    if _UNAMBIGUOUS_VN_THOUSANDS_RE.fullmatch(cleaned) and (cleaned.count(".") >= 2 or "," in cleaned):
+        return Decimal(cleaned.replace(".", "").replace(",", "."))
+    return Decimal(cleaned.replace(",", "."))
 
 
 def _matches_rounded(value: Decimal, option: Decimal, places: int | None = None) -> bool:
@@ -60,8 +68,18 @@ def match_numeric_option(question: str, options: Mapping[str, str], calculation:
         if type(ts) not in (int, float) or type(tb) not in (int, float) or ts <= 0 or tb <= 0:
             return None
         primary = {key: _as_decimal(match[1]) for key, match in ratio_options.items() if match}
-    elif len(values) == 1 and all(re.fullmatch(_NUMBER, text) for text in options.values()):
+    elif (len(values) == 1 or calculation.explicit_final) and all(
+        re.fullmatch(_NUMBER, text.strip()) for text in options.values()
+    ):
+        if any(_AMBIGUOUS_DOT_THOUSANDS_RE.fullmatch(text.strip()) for text in options.values()):
+            return None
         primary = {key: _as_decimal(text) for key, text in options.items()}
+        if len(values) > 1 and any(
+            Decimal(str(val)) in primary.values()
+            for _, val in values[:-1]
+            if type(val) in (int, float) and math.isfinite(val)
+        ):
+            return None
     else:
         return None
 
@@ -124,6 +142,7 @@ def parse_mcq_message(message: str) -> tuple[str, dict[str, str] | None]:
     lines = text.splitlines()
     first_opt_idx: int | None = None
     parsed_order: list[tuple[str, list[str]]] = []
+    saw_blank_after_option = False
 
     for idx, line in enumerate(lines):
         match = _OPTION_LINE_RE.match(line)
@@ -135,17 +154,24 @@ def parse_mcq_message(message: str) -> tuple[str, dict[str, str] | None]:
                     continue
                 first_opt_idx = idx
                 parsed_order.append((letter, [body]))
+                saw_blank_after_option = False
             else:
                 # Require distinct letters in expected sequence (A, B, C, ...)
                 expected_ord = ord("A") + len(parsed_order)
                 if ord(letter) == expected_ord:
                     parsed_order.append((letter, [body]))
+                    saw_blank_after_option = False
                 else:
                     # Not a clean contiguous MCQ option list — abort detection safely
                     return text, None
         elif first_opt_idx is not None:
             stripped = line.strip()
-            if stripped:
+            if not stripped:
+                saw_blank_after_option = True
+            elif saw_blank_after_option:
+                # Non-option text after a blank line (e.g. "Chọn một đáp án.") ends the option block.
+                break
+            else:
                 # Continuation line of the previous option
                 parsed_order[-1][1].append(stripped)
 
@@ -183,6 +209,18 @@ def is_unanswerable_option(text: str) -> bool:
     return bool(_UNANSWERABLE_RE.search(text))
 
 
+def normalize_choice_letter(choice: str) -> str:
+    """Normalize a single option letter such as 'a.', '(B)', or ' C) ' to uppercase 'A'..'E'."""
+    cand = choice.strip().upper().rstrip(".)]:")
+    if cand.startswith("(") and len(cand) >= 2:
+        cand = cand[1:].strip().rstrip(".)]:")
+    return cand
+
+
+def _normalize_option_text(text: str) -> str:
+    return re.sub(r"\s+", " ", text.strip()).rstrip(".;:,!?").casefold()
+
+
 def extract_selected_option(
     selected_option: str | None,
     answer: str | None,
@@ -193,18 +231,24 @@ def extract_selected_option(
         return None
     valid = {k.upper(): v for k, v in options.items()}
     if selected_option:
-        cand = selected_option.strip().upper().rstrip(".)]:")
-        if cand.startswith("(") and len(cand) >= 2:
-            cand = cand[1]
+        cand = normalize_choice_letter(selected_option)
         if cand in valid:
             return cand
     if answer:
         m = _EXPLICIT_CHOICE_RE.search(answer)
-        if m and m.group(1).upper() in valid:
-            return m.group(1).upper()
+        if m:
+            matched_letter = (m.group(1) or m.group(2) or "").upper()
+            if matched_letter in valid:
+                return matched_letter
         m2 = _LEADING_CHOICE_RE.match(answer)
         if m2 and m2.group(1).upper() in valid:
             return m2.group(1).upper()
+        # Exact normalized text match before fuzzy overlap (handles short/numeric options like "1,5 Mbit/s", "4 dây").
+        ans_norm = _normalize_option_text(answer)
+        if ans_norm:
+            exact_matches = [k for k, v in valid.items() if _normalize_option_text(v) == ans_norm]
+            if len(exact_matches) == 1:
+                return exact_matches[0]
         # Fallback 1: unanswerable answer -> match the "không đề cập / không có thông tin" option
         if is_unanswerable_option(answer):
             unans_matches = [k for k, v in valid.items() if is_unanswerable_option(v)]

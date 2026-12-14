@@ -9,10 +9,13 @@ from packages.modules.chat.context import NO_INFORMATION
 
 from .context import Context
 
-AGENTIC_PROMPT_VERSION = "agentic-rag-v11-optional-explanation"
+AGENTIC_PROMPT_VERSION = "agentic-rag-v13-vlm-reason-split"
 
 DECISION_CHECK_RULE = (
     "3. Kiểm tra bằng chứng trước khi chọn hành động; KHÔNG sinh trường `reason` hay lời giải thích:\n"
+)
+DECISION_REASON_CHECK_RULE = (
+    "3. Luôn ghi trường `reason` ĐẦU TIÊN thật ngắn gọn (1 câu) để kiểm tra bằng chứng và quyết định hành động:\n"
 )
 DECISION_ANSWER_RULE = (
     "4. Chỉ trả câu trả lời cuối cùng trong `answer`, không giải thích, không lặp lại câu hỏi, "
@@ -34,13 +37,14 @@ EXPLANATION_RULE = (
     "Trả câu trả lời kèm giải thích ngắn gọn trong `answer`, bằng ngôn ngữ của câu hỏi. "
     "Chỉ giải thích dựa trên `evidence` và kết quả đã xác minh trong `calculations`; không suy đoán. "
     "Nêu căn cứ chính trong 1–3 câu; với bài tính có thể nêu công thức thay số và kết quả kèm đơn vị. "
+    "Không nhắc mã bằng chứng (như E1, E2) trong nội dung `answer`. "
     "Không lặp lại toàn bộ đề hay các phương án, không sinh trường `reason`. "
     "Khi thiếu bằng chứng vẫn trả đúng câu thiếu thông tin chuẩn, không thêm giải thích.\n"
 )
 
 CALCULATOR_EXPRESSION_RULE = (
-    "Trong `expression`, KHÔNG dùng `print(...)` hay f-string. "
-    "Dùng phép tính hoặc phép gán được phân cách bằng dấu chấm phẩy. "
+    "Trong `expression`, KHÔNG dùng `print(...)` hay f-string; không dùng câu lệnh khối `if ...: ... else: ...` hay vòng lặp. "
+    "Dùng phép tính, điều kiện 3 ngôi `a if cond else b`, hoặc phép gán phân cách bằng dấu chấm phẩy. "
     "Calculator tự trả kết quả, ví dụ `x = 6 / 2; x`."
 )
 
@@ -129,6 +133,9 @@ MCQ_DECISION_ADDENDUM = (
     "- Đối chiếu trực tiếp từng phương án trong `options` (`A, B, C, D`) với `evidence` (và `calculations` nếu có), "
     "chú ý mọi chi tiết số liệu, đơn vị, tên biến thể, chân cắm và vế phụ.\n"
     "- Nếu là câu tính toán mà chưa có `calculations`, vẫn phải gọi `calculate` trước — không đoán chọn con số từ `options`.\n"
+    "- Khi ĐÃ có `calculations`, chỉ lấy giá trị kết quả cuối cùng (KHÔNG lấy biến đầu vào), đối chiếu chính xác cả phần số "
+    "lẫn đơn vị/bậc 10 (ví dụ `4000000 bit/s = 4 Mbit/s`, `71.86 ≈ 71,9`) và lưu ý dấu phẩy tiếng Việt là dấu thập phân "
+    "(`2,048 ms = 2.048 ms = 2048 µs`) trước khi chốt chữ cái.\n"
     "- KHÔNG dùng kiến thức bên ngoài nếu đối tượng được hỏi không xuất hiện trong `evidence`. "
     "Nếu đã kiểm tra/tìm thêm mà chắc chắn tài liệu không đề cập chủ đề đó và `options` có phương án khẳng định "
     "tài liệu không đề cập, hãy chọn chính phương án đó (`evidence_ids: []`).\n"
@@ -152,12 +159,54 @@ MCQ_MULTIPLE_ADDENDUM = (
 MCQ_FINAL_ADDENDUM = (
     "\n\nCHẾ ĐỘ TRẮC NGHIỆM (MCQ — vì đầu vào có trường `options`):\n"
     "- Đối chiếu từng phương án trong `options` (`A, B, C, D`) trực tiếp với `evidence` (và `calculations` nếu có).\n"
+    "- Khi ĐÃ có `calculations`, chỉ lấy giá trị kết quả cuối cùng, đối chiếu chính xác cả phần số lẫn đơn vị/bậc 10 "
+    "và dấu phẩy thập phân tiếng Việt trước khi chốt chữ cái.\n"
     "- Nếu `evidence` không đề cập chủ đề được hỏi và `options` có phương án khẳng định tài liệu không đề cập, "
     "chọn đúng phương án đó với `evidence_ids: []`.\n"
     "- BẮT BUỘC trả về trường `\"selected_option\"` là đúng 1 chữ cái (`\"A\"`, `\"B\"`, `\"C\"` hoặc `\"D\"`) "
     f"{SINGLE_ANSWER_RULE}"
     '  {"selected_option":"B","answer":"B","evidence_ids":["E1"]}'
 )
+
+
+def _with_decision_reason(system_prompt: str) -> str:
+    """Enable concise 1-sentence `reason` scratchpad on Decision turns (used by VLM flow)."""
+    return (
+        system_prompt
+        .replace(DECISION_CHECK_RULE, DECISION_REASON_CHECK_RULE)
+        .replace("3. Kiểm tra bằng chứng trước khi chọn hành động; KHÔNG sinh trường `reason`:\n", DECISION_REASON_CHECK_RULE)
+        .replace(
+            '{"action":"calculate",',
+            '{"reason":"tính công thức với dữ kiện đã cho","action":"calculate",',
+        )
+        .replace(
+            '{"action":"expand",',
+            '{"reason":"thiếu đoạn/bảng liền kề của E1","action":"expand",',
+        )
+        .replace(
+            '{"action":"search_again",',
+            '{"reason":"còn thiếu thông số phần còn thiếu","action":"search_again",',
+        )
+        .replace(
+            '{"action":"answer","answer":"câu trả lời cuối cùng"',
+            '{"reason":"đủ bằng chứng từ E1","action":"answer","answer":"câu trả lời cuối cùng"',
+        )
+        .replace(
+            '{"action":"answer","selected_option":"B"',
+            '{"reason":"đối chiếu E1 khớp B","action":"answer","selected_option":"B"',
+        )
+        .replace(
+            '{"action":"answer","answer":"A, C"',
+            '{"reason":"đối chiếu E1 khớp A, C","action":"answer","answer":"A, C"',
+        )
+        .replace(
+            '{"action":"answer","answer":"Giải thích ngắn gọn',
+            '{"reason":"đối chiếu E1","action":"answer","answer":"Giải thích ngắn gọn',
+        )
+        .replace("Không xuất kết quả đối chiếu hay reason. ", "Giữ `reason` thật ngắn (1 câu) để kiểm tra từng phương án. ")
+        .replace("Không sinh reason; ", "Giữ `reason` ngắn gọn (1 câu); ")
+        .replace(", không sinh trường `reason`.", ".")
+    )
 
 
 def _with_explanation(system_prompt: str) -> str:
@@ -176,7 +225,7 @@ def _with_explanation(system_prompt: str) -> str:
             "không tự thu hẹp về một nhóm. "
             "Nếu không chọn được phương án nào, dùng câu thiếu thông tin chuẩn.\n"
         ))
-        .replace('"answer":"B"', '"answer":"Giải thích ngắn gọn dựa trên E1."')
+        .replace('"answer":"B"', '"answer":"Giải thích ngắn gọn dựa trên tài liệu."')
         .replace('"answer":"A, C"', '"answer":"Giải thích ngắn gọn căn cứ cho từng phương án đã chọn."')
     )
 
@@ -191,6 +240,7 @@ def build_decision_messages(
     multiple: bool = False,
     recover_evidence: bool = False,
     explain: bool = False,
+    include_reason: bool = False,
 ) -> list[dict]:
     payload: dict[str, object] = {
         "question": question,
@@ -230,6 +280,8 @@ def build_decision_messages(
         )
     if explain:
         system_prompt = _with_explanation(system_prompt)
+    if include_reason:
+        system_prompt = _with_decision_reason(system_prompt)
     return [
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},

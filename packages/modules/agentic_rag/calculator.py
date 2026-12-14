@@ -15,6 +15,8 @@ MAX_STATEMENTS = 10
 MAX_STRING_LITERAL_LENGTH = 64
 MAX_BIT_SHIFT = 128
 MAX_POWER_EXPONENT = 1000
+MAX_POWER_BITS = 512
+MAX_FLOAT_POWER_BITS = 1020
 MAX_FORMAT_WIDTH = 64
 
 _SAFE_FORMAT_SPEC = re.compile(r"^[0#+\- ]?\d{0,2}(\.\d{1,2})?[bBoOxXdDfFeEgG%]?$")
@@ -52,6 +54,13 @@ _CALCULATION_PATTERNS: tuple[re.Pattern[str], ...] = (
         r"\b(đa thức\s+phát|checksum|phần dư\s+crc|crc\b.{0,40}\b[01]{3,})\b",
         re.IGNORECASE,
     ),
+    # Explicit delta / remaining / transmission-time calculation questions
+    re.compile(
+        r"\b(tăng\s+thêm\s+bao\s+nhiêu|giảm\s+(?:đi\s+)?bao\s+nhiêu|"
+        r"(?:chiều\s+dài|thời\s+gian|dung\s+lượng)\s+(?:dự\s+trữ\s+)?còn\s+lại|"
+        r"thời\s+gian\s+(?:cần\s+)?để\s+(?:truyền|gửi)\b.{0,80}\bbao\s+nhiêu)\b",
+        re.IGNORECASE,
+    ),
 )
 
 _BINARY_OPS: dict[type[ast.operator], Any] = {
@@ -64,7 +73,6 @@ _BINARY_OPS: dict[type[ast.operator], Any] = {
     ast.Pow: operator.pow,
     ast.BitAnd: operator.and_,
     ast.BitOr: operator.or_,
-    ast.BitXor: operator.xor,
     ast.LShift: operator.lshift,
     ast.RShift: operator.rshift,
 }
@@ -73,6 +81,15 @@ _UNARY_OPS: dict[type[ast.unaryop], Any] = {
     ast.UAdd: operator.pos,
     ast.USub: operator.neg,
     ast.Invert: operator.invert,
+}
+
+_COMPARE_OPS: dict[type[ast.cmpop], Any] = {
+    ast.Lt: operator.lt,
+    ast.LtE: operator.le,
+    ast.Gt: operator.gt,
+    ast.GtE: operator.ge,
+    ast.Eq: operator.eq,
+    ast.NotEq: operator.ne,
 }
 
 _CONSTANTS: dict[str, float] = {
@@ -224,13 +241,27 @@ def _checked_pow(left: Any, right: Any) -> int | float:
         raise CalculationError("boolean operands are not allowed")
     if not isinstance(left, (int, float)) or not isinstance(right, (int, float)):
         raise CalculationError("power operands must be numeric")
+    if not math.isfinite(left) or not math.isfinite(right):
+        raise CalculationError("power operands must be finite")
     if abs(right) > MAX_POWER_EXPONENT:
         raise CalculationError("exponent exceeds safety limit")
-    if abs(right) > 10 and abs(left) > 1e12:
-        raise CalculationError("power result would exceed safety limit")
+    if right > 0 and abs(left) > 1:
+        if type(left) is int and type(right) is int:
+            if right * (abs(left).bit_length() - 1) > MAX_POWER_BITS:
+                raise CalculationError("power result would exceed safety limit")
+        else:
+            est_bits = (
+                right * (abs(left).bit_length() - 1)
+                if type(left) is int
+                else right * math.log2(abs(left))
+            )
+            if est_bits > MAX_FLOAT_POWER_BITS:
+                raise CalculationError("power result would exceed safety limit")
     result = left**right
     if isinstance(result, complex):
         raise CalculationError("complex results are not supported")
+    if isinstance(result, float) and not math.isfinite(result):
+        raise CalculationError("power result would exceed safety limit")
     return result
 
 
@@ -273,6 +304,10 @@ def _eval_node(node: ast.AST, env: dict[str, Any]) -> Any:
             raise CalculationError("unary operator requires a numeric operand")
         return op(operand)
     if isinstance(node, ast.BinOp):
+        if isinstance(node.op, ast.BitXor):
+            raise CalculationError(
+                "'^' is bitwise XOR, not exponentiation; use '**' for powers (or crc_mod2() for CRC)"
+            )
         op = _BINARY_OPS.get(type(node.op))
         if op is None:
             raise CalculationError(f"unsupported operator: {type(node.op).__name__}")
@@ -289,7 +324,7 @@ def _eval_node(node: ast.AST, env: dict[str, Any]) -> Any:
                 raise CalculationError("bit shifts require integer operands")
             if right < 0 or right > MAX_BIT_SHIFT:
                 raise CalculationError("bit shift count out of bounds")
-        if isinstance(node.op, (ast.BitAnd, ast.BitOr, ast.BitXor)):
+        if isinstance(node.op, (ast.BitAnd, ast.BitOr)):
             if type(left) is not int or type(right) is not int:
                 raise CalculationError("bitwise operators require integer operands")
         return op(left, right)
@@ -303,6 +338,28 @@ def _eval_node(node: ast.AST, env: dict[str, Any]) -> Any:
             raise CalculationError("too many function arguments")
         args = [_eval_node(arg, env) for arg in node.args]
         return func(*args)
+    if isinstance(node, ast.Compare):
+        if len(node.ops) > 4:
+            raise CalculationError("too many chained comparisons")
+        left = _eval_node(node.left, env)
+        if isinstance(left, bool) or not isinstance(left, (int, float)):
+            raise CalculationError("comparison requires numeric operands")
+        for cmp_op, comparator in zip(node.ops, node.comparators):
+            op_fn = _COMPARE_OPS.get(type(cmp_op))
+            if op_fn is None:
+                raise CalculationError(f"unsupported comparison operator: {type(cmp_op).__name__}")
+            right = _eval_node(comparator, env)
+            if isinstance(right, bool) or not isinstance(right, (int, float)):
+                raise CalculationError("comparison requires numeric operands")
+            if not op_fn(left, right):
+                return False
+            left = right
+        return True
+    if isinstance(node, ast.IfExp):
+        cond = _eval_node(node.test, env)
+        if not isinstance(cond, bool):
+            raise CalculationError("conditional expression requires a comparison condition")
+        return _eval_node(node.body if cond else node.orelse, env)
     if isinstance(node, (ast.Tuple, ast.List)):
         if len(node.elts) > 8:
             raise CalculationError("too many elements in sequence expression")
@@ -313,6 +370,8 @@ def _eval_node(node: ast.AST, env: dict[str, Any]) -> Any:
 def _format_result(value: Any) -> str:
     if isinstance(value, list):
         return "[" + ", ".join(_format_result(item) for item in value) + "]"
+    if isinstance(value, bool):
+        return "True" if value else "False"
     if isinstance(value, str):
         return value
     if type(value) is int:
@@ -322,21 +381,55 @@ def _format_result(value: Any) -> str:
     if isinstance(value, float):
         if not math.isfinite(value):
             raise CalculationError("non-finite calculation result")
+        if value == 0.0:
+            return "0"
         if value.is_integer() and abs(value) < 1e15:
             return str(int(value))
+        if abs(value) < 1e-3 or abs(value) >= 1e15:
+            return f"{value:.10g}"
         return f"{value:.6f}".rstrip("0").rstrip(".")
     raise CalculationError(f"unsupported result type: {type(value).__name__}")
+
+
+def _check_decimal_comma_tuples(tree: ast.AST, expr: str) -> None:
+    """Reject bare tuples created by Vietnamese decimal commas such as `2,5*4`."""
+    raw_bytes = expr.encode("utf-8")
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Tuple) or len(node.elts) < 2:
+            continue
+        for left, right in zip(node.elts, node.elts[1:]):
+            left_end = getattr(left, "end_col_offset", None)
+            right_start = getattr(right, "col_offset", None)
+            if left_end is None or right_start is None:
+                continue
+            if raw_bytes[left_end:right_start] != b",":
+                continue
+            if (
+                left_end > 0
+                and right_start < len(raw_bytes)
+                and raw_bytes[left_end - 1 : left_end].isdigit()
+                and raw_bytes[right_start : right_start + 1].isdigit()
+            ):
+                raise CalculationError(
+                    "decimal comma detected; use '.' for decimal point (e.g. 2.5 instead of 2,5) and ';' to separate expressions"
+                )
 
 
 def _eval_single(expr: str, env: dict[str, Any]) -> Any:
     try:
         tree = ast.parse(expr, mode="eval")
     except SyntaxError as exc:
+        if re.search(r"\bif\b.*:", expr):
+            raise CalculationError(
+                "block if/else statements are not supported; use pure arithmetic or ternary 'a if cond else b' (e.g. p = 1 if n % 2 != 0 else 0)"
+            ) from exc
         raise CalculationError(f"invalid syntax: {exc.msg}") from exc
 
     node_count = sum(1 for _ in ast.walk(tree))
     if node_count > MAX_AST_NODES:
         raise CalculationError("expression is too complex")
+
+    _check_decimal_comma_tuples(tree, expr)
 
     try:
         return _eval_node(tree, env)
@@ -397,6 +490,7 @@ def _parse_statement(raw_stmt: str) -> tuple[str | None, str]:
 class CalculationResult:
     text: str
     values: tuple[tuple[str | None, Any], ...]
+    explicit_final: bool = False
 
 
 def calculate_with_values(expression: str) -> CalculationResult:
@@ -456,10 +550,14 @@ def calculate_with_values(expression: str) -> CalculationResult:
             outputs.append(f"{label}={formatted}")
         else:
             outputs.append(formatted)
+    explicit_final = False
     if len(values) > 1 and label is None and expr == values[-2][0]:
         # A trailing echo of the previous assignment is the same result.
         values.pop()
-    return CalculationResult("; ".join(outputs), tuple(values))
+        explicit_final = True
+    elif len(values) > 1 and label is None:
+        explicit_final = True
+    return CalculationResult("; ".join(outputs), tuple(values), explicit_final=explicit_final)
 
 
 def safe_calculate(expression: str) -> str:

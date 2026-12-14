@@ -107,7 +107,7 @@ def _build_client(handler, *, retriever_calls=None, passages=None):
     return TestClient(app)
 
 
-def test_all_three_chat_endpoints_run_agentic_rag_with_top_k_8_top_n_30():
+def test_all_three_chat_endpoints_run_agentic_rag_with_top_k_7_top_n_30():
     calls = []
 
     def handler(request):
@@ -139,9 +139,9 @@ def test_all_three_chat_endpoints_run_agentic_rag_with_top_k_8_top_n_30():
 
     assert r1.status_code == r2.status_code == r3.status_code == 200
     assert calls == [
-        {"message": "Câu 1?", "top_k": 8, "top_n": 30, "mode": "hybrid"},
-        {"message": "Câu 2?", "top_k": 8, "top_n": 30, "mode": "hybrid"},
-        {"message": "Câu 3?", "top_k": 8, "top_n": 30, "mode": "hybrid"},
+        {"message": "Câu 1?", "top_k": 7, "top_n": 30, "mode": "hybrid"},
+        {"message": "Câu 2?", "top_k": 7, "top_n": 30, "mode": "hybrid"},
+        {"message": "Câu 3?", "top_k": 7, "top_n": 30, "mode": "hybrid"},
     ]
     for resp in (r1, r2, r3):
         body = resp.json()

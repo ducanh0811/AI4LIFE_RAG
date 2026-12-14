@@ -27,6 +27,7 @@ from .mcq import (
     extract_selected_option,
     is_unanswerable_option,
     match_numeric_option,
+    normalize_choice_letter,
     resolve_mcq_input,
 )
 from .prompts import build_decision_messages, build_final_messages
@@ -35,6 +36,47 @@ from .schemas import AnswerMode, Decision, FinalAnswer, Question
 Search = Callable[[str], Awaitable[Sequence[RetrievedPassage]]]
 Expand = Callable[[RetrievedPassage], Awaitable[Sequence[RetrievedPassage]]]
 Complete = Callable[[list[dict[str, str]]], Awaitable[str]]
+
+_EVIDENCE_ID_LIST = r"E\d+(?:\s*(?:,|;|và|&|[-–])\s*E\d+)*"
+_PAREN_EVIDENCE_RE = re.compile(
+    rf"\s*[\(\[]\s*(?:(?:theo|xem|từ|nguồn|đoạn|bằng\s+chứng|dựa\s+(?:trên|vào))\s+)?{_EVIDENCE_ID_LIST}\s*[\)\]]",
+    re.IGNORECASE,
+)
+_SENTENCE_EVIDENCE_RE = re.compile(
+    rf"(^|[.!?]\s+)(?:Theo|Dựa\s+(?:trên|vào)|Căn\s+cứ(?:\s+vào)?|Từ|Tại)\s+"
+    rf"(?:đoạn\s+|tài\s+liệu\s+|bằng\s+chứng\s+)?{_EVIDENCE_ID_LIST}\s*[,:\-–]?\s*",
+    re.IGNORECASE,
+)
+_INLINE_EVIDENCE_RE = re.compile(
+    rf"(?:\s*,\s*|\s+)(?:theo|dựa\s+(?:trên|vào)|căn\s+cứ(?:\s+vào)?|từ|tại)\s+"
+    rf"(?:đoạn\s+|tài\s+liệu\s+|bằng\s+chứng\s+)?{_EVIDENCE_ID_LIST}(?=\s*[,.;:)\n]|$)",
+    re.IGNORECASE,
+)
+
+
+def _strip_evidence_id_mentions(text: str) -> str:
+    """Remove leaked internal evidence IDs (e.g. 'Theo E1, ...', '(E1, E2)') from user-facing explanations."""
+    cleaned = _PAREN_EVIDENCE_RE.sub("", text)
+    sentence_lead_removed = False
+
+    def _replace_sentence_lead(match: re.Match[str]) -> str:
+        nonlocal sentence_lead_removed
+        sentence_lead_removed = True
+        return match.group(1)
+
+    cleaned = _SENTENCE_EVIDENCE_RE.sub(_replace_sentence_lead, cleaned)
+    cleaned = _INLINE_EVIDENCE_RE.sub("", cleaned)
+    cleaned = re.sub(r"\s+([,.;:!?])", r"\1", cleaned)
+    cleaned = re.sub(r"[ \t]{2,}", " ", cleaned).strip()
+    if not cleaned:
+        return text
+    if sentence_lead_removed:
+        cleaned = re.sub(
+            r"(^|[.!?]\s+)([a-zà-ỹ])",
+            lambda m: m.group(1) + m.group(2).upper(),
+            cleaned,
+        )
+    return cleaned
 
 
 class AgenticRAG:
@@ -80,6 +122,7 @@ class AgenticRAG:
         capture: ChatRunCapture | None = None,
         search_query: str | None = None,
         initial_expression: str | None = None,
+        include_reason: bool = False,
     ) -> dict[str, Any]:
         retrieval_query, resolved_options = resolve_mcq_input(
             question.question,
@@ -117,10 +160,16 @@ class AgenticRAG:
         wants_crc = bool(re.search(r"\b(crc|đa thức\s+phát|checksum)\b", retrieval_query, re.IGNORECASE))
         calc_gate_prompted = False
         gate_fallback_answer: FinalAnswer | None = None
+        unanswerable_fallback: FinalAnswer | None = None
         recover_evidence = False
 
         if self.agent_enabled:
-            for step in range(self.max_steps):
+            next_step = 0
+            step_limit = self.max_steps
+            calc_error_bonus_used = False
+            while next_step < step_limit:
+                step = next_step
+                next_step += 1
                 if step == 0 and initial_expression is not None:
                     raw = Decision(action="calculate", expression=initial_expression).model_dump_json()
                 else:
@@ -133,6 +182,7 @@ class AgenticRAG:
                         multiple=multiple,
                         recover_evidence=recover_evidence,
                         explain=question.explain,
+                        include_reason=include_reason,
                     )
                     if capture is not None:
                         capture.generation_called = True
@@ -187,9 +237,17 @@ class AgenticRAG:
                         if step == 0 and self.max_steps > 1 and self._needs_evidence(
                             candidate, resolved_options, multiple
                         ):
+                            if resolved_options and not multiple and not candidate.evidence_ids:
+                                cand_opt = extract_selected_option(
+                                    candidate.selected_option, candidate.answer, resolved_options
+                                )
+                                if cand_opt and is_unanswerable_option(resolved_options[cand_opt]):
+                                    unanswerable_fallback = candidate.model_copy(
+                                        update={"selected_option": cand_opt}
+                                    )
                             recover_evidence = True
                             continue
-                        if requires_calc and not calculations and not calc_gate_prompted:
+                        if requires_calc and not calculations and not calc_gate_prompted and step < step_limit - 1:
                             calc_gate_prompted = True
                             gate_intercepted = True
                             gate_fallback_answer = candidate
@@ -259,6 +317,14 @@ class AgenticRAG:
                             if wants_crc:
                                 err_msg += " — Dùng duy nhất hàm crc_mod2('data_bits', 'poly_bits'), không viết vòng lặp."
                             record = {**step_followup, "error": err_msg, "status": step_status}
+                            if (
+                                not calc_error_bonus_used
+                                and not calculations
+                                and step == step_limit - 1
+                                and (calc_gate_prompted or self.max_steps >= 2)
+                            ):
+                                calc_error_bonus_used = True
+                                step_limit += 1
                     followup_status = step_status
                     followups.append(record)
                     prompt_actions.append(record)
@@ -337,20 +403,52 @@ class AgenticRAG:
                 })
 
         # Normalize empty evidence to canonical NO_INFORMATION for open-ended QA,
-        # while preserving MCQ selection when an unanswerable option was chosen.
+        # while preserving MCQ selection only when an unanswerable option was chosen
+        # (or backed by verified calculations) and preventing ungrounded guesses from replacing it.
         if not multiple and not answer.evidence_ids and not (initial_expression is not None and calculations):
-            if resolved_options and selected_option:
+            if resolved_options and selected_option and is_unanswerable_option(resolved_options[selected_option]):
                 mcq_text = answer.answer or f"{selected_option}. {resolved_options[selected_option]}"
                 answer = FinalAnswer(
                     answer=mcq_text,
                     evidence_ids=[],
                     selected_option=selected_option,
                 )
+            elif resolved_options and selected_option and calculations and unanswerable_fallback is None:
+                mcq_text = answer.answer or f"{selected_option}. {resolved_options[selected_option]}"
+                answer = FinalAnswer(
+                    answer=mcq_text,
+                    evidence_ids=[],
+                    selected_option=selected_option,
+                )
+            elif resolved_options and unanswerable_fallback is not None:
+                selected_option = unanswerable_fallback.selected_option
+                mcq_text = (
+                    unanswerable_fallback.answer
+                    or (f"{selected_option}. {resolved_options[selected_option]}" if selected_option else NO_INFORMATION)
+                )
+                answer = FinalAnswer(
+                    answer=mcq_text,
+                    evidence_ids=[],
+                    selected_option=selected_option,
+                )
+            elif resolved_options and (
+                unanswerable_opt := next(
+                    (key for key, text in resolved_options.items() if is_unanswerable_option(text)),
+                    None,
+                )
+            ):
+                selected_option = unanswerable_opt
+                answer = FinalAnswer(
+                    answer=f"{unanswerable_opt}. {resolved_options[unanswerable_opt]}",
+                    evidence_ids=[],
+                    selected_option=unanswerable_opt,
+                )
             else:
+                selected_option = None
                 answer = FinalAnswer(
                     answer=NO_INFORMATION,
                     evidence_ids=[],
-                    selected_option=selected_option,
+                    selected_option=None,
                 )
 
         # Keep abstentions canonical, and enforce answer-only output unless requested.
@@ -362,6 +460,8 @@ class AgenticRAG:
             })
         elif resolved_options and selected_option and not question.explain:
             answer = answer.model_copy(update={"answer": selected_option})
+        elif question.explain and answer.answer != NO_INFORMATION:
+            answer = answer.model_copy(update={"answer": _strip_evidence_id_mentions(answer.answer)})
 
         if capture is not None:
             # Reflect final context passages (including chunks added by expand / search_again).
@@ -530,7 +630,7 @@ class AgenticRAG:
         if multiple_options is not None:
             if answer.selected_options is None:
                 raise ValueError("Multiple-choice answer requires selected_options")
-            choices = {choice.strip().upper() for choice in answer.selected_options}
+            choices = {normalize_choice_letter(choice) for choice in answer.selected_options}
             if not choices <= multiple_options.keys():
                 raise ValueError("selected_options contains a letter outside the supplied options")
             updates["selected_options"] = sorted(choices)
@@ -579,7 +679,7 @@ class AgenticChatService:
         self,
         *,
         message: str,
-        top_k: int = 8,
+        top_k: int = 7,
         top_n: int = 30,
         mode: str = "hybrid",
         capture: ChatRunCapture | None = None,
@@ -590,19 +690,21 @@ class AgenticChatService:
         search_query: str | None = None,
         initial_expression: str | None = None,
         explain: bool = False,
+        include_reason: bool = False,
     ) -> dict[str, Any]:
         resolved_top_n = max(top_n, top_k * 3) if top_n == 30 else max(top_n, top_k)
         initial_retrieval_done = initial_expression is not None
 
         async def search(query: str) -> list[RetrievedPassage]:
             nonlocal initial_retrieval_done
-            options: dict[str, Any] = {"top_n": resolved_top_n, "mode": mode}
-            result = list(await self.retriever.retrieve(message=query, top_k=top_k, **options))
+            k = min(top_k + 1, 50) if initial_retrieval_done else top_k
+            options: dict[str, Any] = {"top_n": max(resolved_top_n, k), "mode": mode}
+            result = list(await self.retriever.retrieve(message=query, top_k=k, **options))
             initial_retrieval_done = True
             return result
 
         async def wider_search(query: str) -> list[RetrievedPassage]:
-            wider_k = min(top_k + 4, 50)
+            wider_k = min(top_k + 1, 50)
             return list(await self.retriever.retrieve(
                 message=query, top_k=wider_k, top_n=max(resolved_top_n, wider_k), mode=mode,
             ))
@@ -631,6 +733,7 @@ class AgenticChatService:
                 capture=capture,
                 search_query=search_query,
                 initial_expression=initial_expression,
+                include_reason=include_reason,
             )
         except (httpx.HTTPError, ResponseHandlingException, UnexpectedResponse, RuntimeError) as exc:
             if not initial_retrieval_done:

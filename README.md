@@ -250,7 +250,7 @@ uv sync --locked
 uv run pytest -q
 uv run ruff check packages tests
 uv run ruff format --check packages tests
-node --test tests/frontend.test.mjs
+node tests/chat_ui_explanation.cjs chat_ui/index.html
 ```
 
 The lockfile pins dependencies. Test doubles live under `tests/`, and tests do
@@ -337,6 +337,6 @@ metric version and scored case sets. Table filters
 apply to the current result page. See /docs for API contracts.
 
 Run python -m pytest -q, python -m ruff check packages scripts/prepare_book.py tests
-and node --test tests/*.test.mjs. Previous evaluation notes in
+and node tests/chat_ui_explanation.cjs chat_ui/index.html. Previous evaluation notes in
 docs/benchmark-validation.md are historical; automatic full-book ablation was
 stopped when the workflow was simplified on 2026-12-08.

@@ -6,6 +6,7 @@ import httpx
 from fastapi import APIRouter, HTTPException, Request
 from qdrant_client.http.exceptions import ApiException
 
+from packages.modules.chat.model import ChatOutputLimitError
 from packages.observability import stage
 
 from .mcq import normalize_options, resolve_mcq_input
@@ -22,6 +23,8 @@ async def read_question_image(body: OcrRequest, request: Request):
     try:
         raw = await request.app.state.complete_ocr(ocr_messages(body.image))
         draft = OcrDraft.model_validate_json(raw)
+    except ChatOutputLimitError:
+        raise
     except httpx.TimeoutException as exc:
         raise HTTPException(status_code=504, detail="Model đọc ảnh phản hồi quá lâu.") from exc
     except (httpx.HTTPError, RuntimeError, ValueError) as exc:
@@ -92,7 +95,10 @@ async def vision_chat(body: VisionRequest, request: Request):
                         explain=body.explain,
                         search_query=plan.query,
                         initial_expression=plan.expression if plan.action == "calculate" else None,
+                        include_reason=True,
                     )
+    except ChatOutputLimitError:
+        raise
     except httpx.TimeoutException as exc:
         raise HTTPException(status_code=504, detail="Model VLM phản hồi quá lâu.") from exc
     except (httpx.HTTPError, ApiException, ValueError, RuntimeError) as exc:

@@ -12,7 +12,7 @@ AnswerMode = Literal["single", "multiple"]
 class ChatRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     message: str = Field(min_length=1, max_length=16000)
-    top_k: int = Field(default=8, ge=1, le=50)
+    top_k: int = Field(default=7, ge=1, le=50)
     options: dict[str, str] | None = None
     answer_mode: AnswerMode = "single"
     thinking: bool = False
@@ -30,7 +30,7 @@ class Question(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     question: str = Field(min_length=1, max_length=16000)
     question_id: str | None = None
-    top_k: int = Field(default=8, ge=1, le=50)
+    top_k: int = Field(default=7, ge=1, le=50)
     options: dict[str, str] | None = None
     answer_mode: AnswerMode = "single"
     thinking: bool = False
