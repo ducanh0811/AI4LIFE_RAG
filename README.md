@@ -13,8 +13,11 @@ Hai model tổng khoảng 5,3 tỷ tham số, không quantize.
 
 ## Chạy
 
-Code, weight và dữ liệu nằm sẵn trong image trên Docker Hub (`lop3z13k/ai4life-*:vllm-v1`).
-Máy chạy chỉ cần thư mục [`deploy/`](deploy/), thực ra chỉ cần file `compose.yaml`.
+Cả hệ thống chạy trong **một service** (`ai4life`, một container, một cổng 9012) từ một file duy nhất:
+[`deploy/compose.yaml`](deploy/compose.yaml). Code, weight và dữ liệu nằm sẵn trong image trên Docker Hub.
+Bên trong container chạy redis, qdrant, neo4j, hai server vLLM, api, worker và giao diện.
+Nếu máy chưa có image `lop3z13k/ai4life:single-v1` thì compose tự build từ các image nguồn công khai
+(`lop3z13k/ai4life-*`), không cần file nào khác.
 
 ### Yêu cầu
 
@@ -24,9 +27,9 @@ Máy chạy chỉ cần thư mục [`deploy/`](deploy/), thực ra chỉ cần f
 | GPU | 1 GPU NVIDIA từ 24 GB, đang trống |
 | Driver | 575 trở lên |
 | Phần mềm | Docker, Compose v2, NVIDIA Container Toolkit |
-| Đĩa | trống từ 60 GB |
+| Đĩa | trống từ 100 GB |
 | Mạng | vào được Docker Hub ở lần đầu (tải khoảng 22 GB) |
-| Cổng | 9012 (giao diện)|
+| Cổng | 9012 còn trống |
 
 Đã thử trên RTX 4090, driver 580. Chưa thử trên GPU khác.
 
@@ -38,41 +41,40 @@ Nếu thuê Vast.ai: chọn template **Ubuntu 22.04 VM**. Instance dạng contai
 git clone --depth 1 https://github.com/ducanh0811/AI4LIFE_RAG.git
 cd AI4LIFE_RAG/deploy
 sudo bash setup.sh        # chỉ khi máy chưa có Docker hoặc NVIDIA Container Toolkit
-docker compose up -d      # lần đầu khoảng 15 phút
-docker compose ps         # chờ đến khi các service healthy
+docker compose up -d      # lần đầu vài phút đến khoảng 15 phút (kéo và build image)
+docker compose ps         # chờ đến khi healthy (khoảng 3 phút sau khi có image)
 ```
 
 `setup.sh` tắt tự động cập nhật của Ubuntu. Giữ lại bằng `sudo KEEP_AUTO_UPDATES=1 bash setup.sh`.
 
 - Giao diện: `http://localhost:9012` (dán hoặc kéo thả ảnh đề được)
-- API: `http://localhost:8000/docs`
-- Máy ở xa: `ssh -p <port> -L 9012:localhost:9012 -L 8000:localhost:8000 root@<ip>`
+- API qua cùng cổng: `/api/chat`, `/api/ocr`, `/api/vlm`, `/api/health`
+- Máy ở xa: `ssh -p <port> -L 9012:localhost:9012 root@<ip>`
 
-Cổng 8000 và 9012 mở trên mọi giao diện mạng và không có xác thực.
+Cổng 9012 mở trên mọi giao diện mạng và không có xác thực. Các cổng bên trong (8000, 8001, 8002...) không mở ra ngoài.
 
 ### Khi có lỗi
 
 ```bash
-docker compose logs --tail 100 llm embedding api worker
-docker compose down && docker compose up -d   # nạp lại lần lượt, giữ dữ liệu
+docker compose logs --tail 200 ai4life | grep -E "DA THOAT|Traceback"   # tiến trình nào chết trước
+docker compose logs --tail 100 ai4life                                   # log có tiền tố [llm] [embedding] [api] [neo4j]...
+docker compose down && docker compose up -d   # giữ dữ liệu; chờ down xong rồi mới up
 docker compose down -v                        # XOÁ dữ liệu, lần sau nạp lại bản gốc trong image
 ```
 
-`embedding` khởi động sau `llm` vì hai model chia chung một GPU.
+`embedding` khởi động sau `llm` vì hai model chia chung một GPU. Một tiến trình chết thì cả container thoát và compose tự dựng lại.
+Không chạy `up` thay container khi vLLM đang nạp model: nếu driver GPU của máy lỗi thì container có thể không dừng được.
 
 ### Tài liệu
 
 Image đã có sẵn chỉ mục của tài liệu "Mạng truyền thông công nghiệp", không cần ingest lại.
 
 Để nạp tài liệu `.md` khác (chỉ mục cũ bị thay thế; cách này **chưa được thử**), chép file vào
-cả `api` và `worker` vì hai container không chung thư mục `data`:
+container, rồi gọi API ngay trong container (cổng 8000 không mở ra ngoài):
 
 ```bash
-docker compose cp tai-lieu.md api:/app/data/
-docker compose cp tai-lieu.md worker:/app/data/
-curl -X POST http://localhost:8000/v1/documents/ingestion-jobs \
-  -H 'Content-Type: application/json' -d '{"source_uri":"local://tai-lieu.md"}'
-curl http://localhost:8000/v1/documents/ingestion-jobs/JOB_ID
+docker compose cp tai-lieu.md ai4life:/app/data/
+docker compose exec ai4life python3 -c "import urllib.request as u;r=u.Request('http://127.0.0.1:8000/v1/documents/ingestion-jobs',b'{\"source_uri\":\"local://tai-lieu.md\"}',{'Content-Type':'application/json'});print(u.urlopen(r).read())"
 ```
 
 ## Build và push image
@@ -84,6 +86,15 @@ docker login -u lop3z13k
 docker compose -f deploy/compose.build.yaml build
 docker compose -f deploy/compose.build.yaml push app llm embedding qdrant neo4j
 ```
+
+Image `ai4life` (một service) được dựng từ các image trên bằng `deploy/compose.yaml`:
+
+```bash
+docker compose -f deploy/compose.yaml build
+docker compose -f deploy/compose.yaml push
+```
+
+Image `lop3z13k/ai4life-embedding-weights:v1` chỉ chứa weight embedding (1,1 GB), để lúc build không phải kéo cả image embedding.
 
 Sửa riêng code ứng dụng thì chỉ cần `build app-base app` rồi `push app`.
 
@@ -111,10 +122,12 @@ uv run python chat_ui/server.py
 | `chat_ui/` | giao diện chat |
 | `data/` | tài liệu nguồn, chunks và bộ câu hỏi |
 | `docker/` | image Qdrant và Neo4j kèm dữ liệu seed |
-| `deploy/` | compose để chạy, compose để build, script cài đặt |
+| `deploy/` | compose để chạy (một service), compose để build các image nguồn, script cài đặt |
 | `scripts/` | chuẩn bị tài liệu, đo đạc |
 
 ## API chính
+
+Qua cổng 9012 chỉ có `/api/chat`, `/api/ocr`, `/api/vlm`, `/api/health` (ánh xạ tới `/v1/chat/agentic`, `/v1/chat/ocr`, `/v1/chat/vlm`, `/health/ready`). Bảng dưới là API bên trong container.
 
 | Endpoint | Việc |
 |---|---|
@@ -127,5 +140,6 @@ uv run python chat_ui/server.py
 
 ## Nhánh sao lưu
 
+- `backup/compose-8service`: bản compose 8 service (api, worker, llm, embedding, redis, qdrant, neo4j, chat-ui) đã chạy tốt.
 - `backup/compose-cu`: bản trước khi dọn (compose cũ, `run.sh`, tài liệu, ghi chú).
 - `backup/main-cu`: nhánh `main` cũ.

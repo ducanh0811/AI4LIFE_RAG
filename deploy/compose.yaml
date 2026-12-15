@@ -1,166 +1,132 @@
-# AI4LIFE RAG - file nộp thi. Chạy:  docker compose up -d
+# AI4LIFE RAG - file nộp thi, MỘT service duy nhất. Chạy:  docker compose up -d
 # Cần: Linux x86_64, GPU NVIDIA (>= 24 GB), NVIDIA Container Toolkit, driver hỗ trợ CUDA 12.9 trở lên (>= 575).
 # Code, weight và dữ liệu nằm sẵn trong image; lúc chạy không gọi ra ngoài.
-# UI: cổng 9012. API: cổng 8000.
+# Chỉ mở cổng 9012 (UI + /api/*). Bên trong container chạy: redis, qdrant, neo4j, vLLM llm (8001),
+# vLLM embedding (8002), api (8000), worker, chat-ui (9012). Một tiến trình chết thì cả container thoát và tự dựng lại.
+# Nếu máy chưa có image thì compose tự build từ các image công khai bên dưới (không cần mạng ngoài Docker Hub).
 name: ai4life
 
-x-app: &app
-  image: ${REGISTRY:-lop3z13k}/ai4life-app:${TAG:-vllm-v1}
-  restart: unless-stopped
-  init: true
-  volumes:
-    - ingestion-artifacts:/app/artifacts
-  environment:
-    CELERY_BROKER_URL: redis://redis:6379/0
-    OPERATION_STORE_REDIS_URL: redis://redis:6379/0
-    DATA_DIR: /app/data
-    ARTIFACTS_DIR: /app/artifacts
-    NEO4J_HOST: neo4j
-    NEO4J_BOLT_PORT: "7687"
-    NEO4J_URI: bolt://neo4j:7687
-    NEO4J_USER: neo4j
-    NEO4J_PASSWORD: ${NEO4J_PASSWORD:-ai4life-neo4j-pass}
-    NEO4J_DATABASE: neo4j
-    QDRANT_HOST: qdrant
-    QDRANT_HTTP_PORT: "6333"
-    QDRANT_COLLECTION_NAME: document_chunks
-    QDRANT_URL: http://qdrant:6333
-    EMBEDDING_URL: http://embedding:8000/v1/embeddings
-    EMBEDDING_MODEL: microsoft/harrier-oss-v1-0.6b
-    TOKENIZER_MODEL: microsoft/harrier-oss-v1-0.6b
-    TOKENIZER_LOCAL_FILES_ONLY: "true"
-    HF_HUB_OFFLINE: "1"
-    INDEXING_EMBEDDING_BATCH_SIZE: "16"
-    INDEXING_EMBEDDING_MAX_PAYLOAD_TOKENS: "8000"
-    CHUNK_SEMANTIC_BATCH_SIZE: "4"
-    CHUNK_SEMANTIC_MAX_PAYLOAD_TOKENS: "2000"
-    EMBEDDING_TIMEOUT_SECONDS: "120"
-    LLM_BASE_URL: http://llm:8000/v1
-    LLM_MODEL: Qwen/Qwen3.5-4B
-    LLM_TIMEOUT_SECONDS: "180"
-    LLM_MAX_TOKENS: "4096"
-    CHAT_CONTEXT_CHARS: "24000"
-  depends_on:
-    redis: {condition: service_healthy}
-    neo4j: {condition: service_healthy}
-    qdrant: {condition: service_started}
-    llm: {condition: service_healthy}
-    embedding: {condition: service_healthy}
-
-x-vllm: &vllm
-  restart: unless-stopped
-  entrypoint: ["vllm", "serve"]
-  shm_size: 4gb
-  environment:
-    HF_HUB_OFFLINE: "1"
-    TRANSFORMERS_OFFLINE: "1"
-    VLLM_NO_USAGE_STATS: "1"
-  healthcheck:
-    test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
-    interval: 10s
-    timeout: 5s
-    start_period: 900s
-    retries: 12
-  deploy:
-    resources:
-      reservations:
-        devices:
-          - {driver: nvidia, count: 1, capabilities: [gpu]}
-
 services:
-  # CUDA graph bật sẵn (không dùng --enforce-eager). MTP = --speculative-config.
-  llm:
-    <<: *vllm
-    image: ${REGISTRY:-lop3z13k}/ai4life-llm:${TAG:-vllm-v1}
-    command:
-      - /models/llm
-      - --served-model-name=Qwen/Qwen3.5-4B
-      - --host=0.0.0.0
-      - --port=8000
-      - --max-model-len=32768
-      - --gpu-memory-utilization=0.70
-      - --reasoning-parser=qwen3
-      - --speculative-config={"method":"mtp","num_speculative_tokens":1}
-
-  # Khởi động sau LLM vì hai server chia chung một GPU.
-  # Pooling (token cuối + L2) được vLLM đọc từ cấu hình sentence-transformers của model.
-  embedding:
-    <<: *vllm
-    image: ${REGISTRY:-lop3z13k}/ai4life-embedding:${TAG:-vllm-v1}
-    depends_on:
-      llm: {condition: service_healthy}
-    command:
-      - /models/embedding
-      - --served-model-name=microsoft/harrier-oss-v1-0.6b
-      - --host=0.0.0.0
-      - --port=8000
-      - --runner=pooling
-      - --max-model-len=8192
-      - --gpu-memory-utilization=0.15
-
-  api:
-    <<: *app
-    ports: ["${API_PORT:-8000}:8000"]
-
-  worker:
-    <<: *app
-    command: ["celery", "-A", "packages.modules.ingestion.core.celery_app:celery_app", "worker", "--loglevel=INFO", "--concurrency=4"]
-    healthcheck:
-      test: ["CMD", "celery", "-A", "packages.modules.ingestion.core.celery_app:celery_app", "inspect", "ping", "--timeout=5"]
-      interval: 30s
-      timeout: 15s
-      start_period: 40s
-      retries: 5
-
-  chat-ui:
-    image: ${REGISTRY:-lop3z13k}/ai4life-app:${TAG:-vllm-v1}
+  ai4life:
+    image: ${REGISTRY:-lop3z13k}/ai4life:${TAG:-single-v1}
+    build:
+      context: .
+      additional_contexts:
+        llm: docker-image://${REGISTRY:-lop3z13k}/ai4life-llm:vllm-v1
+        emb: docker-image://${REGISTRY:-lop3z13k}/ai4life-embedding-weights:v1
+        app: docker-image://${REGISTRY:-lop3z13k}/ai4life-app:vllm-v1
+        qdrant: docker-image://${REGISTRY:-lop3z13k}/ai4life-qdrant:vllm-v1
+        neo4j: docker-image://${REGISTRY:-lop3z13k}/ai4life-neo4j:vllm-v1
+        redis: docker-image://redis:7.4
+      dockerfile_inline: |
+        # Nền: vLLM + weight Qwen3.5-4B (đã thay torchcodec bản CPU).
+        FROM llm
+        COPY --from=emb /models/embedding /models/embedding
+        # App: code + venv + tokenizer + data. Venv trỏ lại Python của vLLM (cùng 3.12).
+        COPY --from=app /app /app
+        COPY --from=app /opt/huggingface /opt/huggingface
+        RUN PY=$$(python3 -c 'import sys;print(sys.executable)') \
+         && ln -sf $$PY /app/.venv/bin/python && ln -sf $$PY /app/.venv/bin/python3 \
+         && sed -i "s#^home = .*#home = $$(dirname $$PY)#" /app/.venv/pyvenv.cfg
+        # Qdrant + snapshot dựng sẵn.
+        COPY --from=qdrant /qdrant /qdrant
+        COPY --from=qdrant /seed/document_chunks.snapshot /seed/document_chunks.snapshot
+        COPY --from=qdrant /seed/start.sh /usr/local/bin/qdrant-start
+        # Neo4j + JRE + dump dựng sẵn.
+        COPY --from=neo4j /var/lib/neo4j /var/lib/neo4j
+        COPY --from=neo4j /opt/java/openjdk /opt/java/openjdk
+        COPY --from=neo4j /startup /startup
+        COPY --from=neo4j /usr/bin/su-exec /usr/bin/su-exec
+        COPY --from=neo4j /seed/neo4j.dump /seed/neo4j.dump
+        COPY --from=neo4j /seed/start.sh /usr/local/bin/neo4j-start
+        RUN groupadd -r neo4j && useradd -r -g neo4j -d /var/lib/neo4j -M neo4j && chmod +x /usr/local/bin/*-start
+        COPY --from=redis /usr/local/bin/redis-server /usr/local/bin/redis-server
     restart: unless-stopped
     init: true
-    command: ["python", "chat_ui/server.py", "--host", "0.0.0.0", "--port", "9012", "--api-base", "http://api:8000"]
+    shm_size: 4gb
     ports: ["${CHAT_UI_PORT:-9012}:9012"]
-    depends_on:
-      api: {condition: service_healthy}
+    volumes:
+      - ingestion-artifacts:/app/artifacts
+      - redis-data:/redis-data
+      - qdrant-data:/qdrant/storage
+      - neo4j-data:/data
+    environment:
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      VLLM_NO_USAGE_STATS: "1"
+      HF_HOME: /opt/huggingface
+      QDRANT__TELEMETRY_DISABLED: "true"
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-ai4life-neo4j-pass}
+      CELERY_BROKER_URL: redis://127.0.0.1:6379/0
+      OPERATION_STORE_REDIS_URL: redis://127.0.0.1:6379/0
+      DATA_DIR: /app/data
+      ARTIFACTS_DIR: /app/artifacts
+      NEO4J_HOST: 127.0.0.1
+      NEO4J_BOLT_PORT: "7687"
+      NEO4J_URI: bolt://127.0.0.1:7687
+      NEO4J_USER: neo4j
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-ai4life-neo4j-pass}
+      NEO4J_DATABASE: neo4j
+      QDRANT_HOST: 127.0.0.1
+      QDRANT_HTTP_PORT: "6333"
+      QDRANT_COLLECTION_NAME: document_chunks
+      QDRANT_URL: http://127.0.0.1:6333
+      EMBEDDING_URL: http://127.0.0.1:8002/v1/embeddings
+      EMBEDDING_MODEL: microsoft/harrier-oss-v1-0.6b
+      TOKENIZER_MODEL: microsoft/harrier-oss-v1-0.6b
+      TOKENIZER_LOCAL_FILES_ONLY: "true"
+      INDEXING_EMBEDDING_BATCH_SIZE: "16"
+      INDEXING_EMBEDDING_MAX_PAYLOAD_TOKENS: "8000"
+      CHUNK_SEMANTIC_BATCH_SIZE: "4"
+      CHUNK_SEMANTIC_MAX_PAYLOAD_TOKENS: "2000"
+      EMBEDDING_TIMEOUT_SECONDS: "120"
+      LLM_BASE_URL: http://127.0.0.1:8001/v1
+      LLM_MODEL: Qwen/Qwen3.5-4B
+      LLM_TIMEOUT_SECONDS: "180"
+      LLM_MAX_TOKENS: "4096"
+      CHAT_CONTEXT_CHARS: "24000"
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        cd /app
+        # run <tên> <lệnh...>: chạy nền, mỗi dòng log có tiền tố [tên]; tiến trình thoát thì ghi rõ tên và mã thoát.
+        run() { n=$$1; shift; { "$$@" 2>&1 | sed -u "s/^/[$$n] /"; echo "[$$n] DA THOAT (ma $${PIPESTATUS[0]})"; } & }
+        # Chờ một URL sẵn sàng rồi mới chạy lệnh phía sau.
+        after() { until python3 -c "import urllib.request; urllib.request.urlopen('$$1', timeout=4)" 2>/dev/null; do sleep 5; done; shift; exec "$$@"; }
+        run redis redis-server --dir /redis-data --appendonly yes --maxmemory 48mb --maxmemory-policy noeviction
+        run qdrant qdrant-start
+        # /var/lib/neo4j/logs trỏ tới /logs (image gốc có sẵn, image gộp phải tạo).
+        mkdir -p /logs && chown neo4j:neo4j /logs
+        # Neo4j đọc mọi biến NEO4J_* thành cấu hình, nên chỉ truyền đúng các biến của nó (env -i).
+        run neo4j env -i HOME=/var/lib/neo4j LANG=C.UTF-8 PATH=/var/lib/neo4j/bin:/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+          JAVA_HOME=/opt/java/openjdk NEO4J_HOME=/var/lib/neo4j NEO4J_EDITION=community NEO4J_AUTH="$$NEO4J_AUTH" \
+          NEO4J_server_memory_heap_initial__size=128m NEO4J_server_memory_heap_max__size=256m NEO4J_server_memory_pagecache_size=64m \
+          NEO4J_dbms_usage__report_enabled=false neo4j-start neo4j
+        # CUDA graph bật sẵn (không --enforce-eager). MTP = --speculative-config.
+        run llm vllm serve /models/llm --served-model-name=Qwen/Qwen3.5-4B --host=127.0.0.1 --port=8001 \
+          --max-model-len=32768 --gpu-memory-utilization=0.70 --reasoning-parser=qwen3 \
+          '--speculative-config={"method":"mtp","num_speculative_tokens":1}'
+        # Embedding khởi động sau LLM vì hai server chia chung một GPU.
+        run embedding after http://127.0.0.1:8001/health vllm serve /models/embedding --served-model-name=microsoft/harrier-oss-v1-0.6b \
+          --host=127.0.0.1 --port=8002 --runner=pooling --max-model-len=8192 --gpu-memory-utilization=0.15
+        # Ứng dụng: chạy sau khi llm và embedding sẵn sàng.
+        run api after http://127.0.0.1:8002/health /app/.venv/bin/uvicorn packages.main:app --host 127.0.0.1 --port 8000
+        run worker after http://127.0.0.1:8002/health /app/.venv/bin/celery -A packages.modules.ingestion.core.celery_app:celery_app worker --loglevel=INFO --concurrency=4
+        run chat-ui after http://127.0.0.1:8002/health /app/.venv/bin/python chat_ui/server.py --host 0.0.0.0 --port 9012 --api-base http://127.0.0.1:8000
+        wait -n
+        echo "Một tiến trình đã thoát, dừng container để compose dựng lại." >&2
+        exit 1
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9012/api/health', timeout=4)"]
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9012/api/health', timeout=4)"]
       interval: 15s
       timeout: 5s
-      start_period: 15s
-      retries: 8
-
-  redis:
-    image: redis:7.4-alpine
-    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "48mb", "--maxmemory-policy", "noeviction"]
-    restart: unless-stopped
-    volumes: [redis-data:/data]
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 3s
-      retries: 10
-
-  qdrant:
-    image: ${REGISTRY:-lop3z13k}/ai4life-qdrant:${TAG:-vllm-v1}
-    restart: unless-stopped
-    environment:
-      QDRANT__TELEMETRY_DISABLED: "true"
-    volumes: [qdrant-data:/qdrant/storage]
-
-  neo4j:
-    image: ${REGISTRY:-lop3z13k}/ai4life-neo4j:${TAG:-vllm-v1}
-    restart: unless-stopped
-    environment:
-      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-ai4life-neo4j-pass}
-      NEO4J_server_memory_heap_initial__size: 128m
-      NEO4J_server_memory_heap_max__size: 256m
-      NEO4J_server_memory_pagecache_size: 64m
-      NEO4J_dbms_usage__report_enabled: "false"
-    volumes: [neo4j-data:/data]
-    healthcheck:
-      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/7687'"]
-      interval: 15s
-      timeout: 10s
-      start_period: 30s
-      retries: 15
+      start_period: 1200s
+      retries: 12
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - {driver: nvidia, count: 1, capabilities: [gpu]}
 
 volumes:
   ingestion-artifacts:
