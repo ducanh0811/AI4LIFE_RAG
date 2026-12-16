@@ -16,7 +16,7 @@ Hai model tổng khoảng 5,3 tỷ tham số, không quantize.
 Cả hệ thống chạy trong **một service** (`ai4life`, một container, một cổng 9012) từ một file duy nhất:
 [`deploy/compose.yaml`](deploy/compose.yaml). Code, weight và dữ liệu nằm sẵn trong image trên Docker Hub.
 Bên trong container chạy redis, qdrant, neo4j, hai server vLLM, api, worker và giao diện.
-Nếu máy chưa có image `lop3z13k/ai4life:single-v1` thì compose tự build từ các image nguồn công khai
+Nếu máy chưa có image `lop3z13k/ai4life:single-v3` thì compose tự build từ các image nguồn công khai
 (`lop3z13k/ai4life-*`), không cần file nào khác.
 
 ### Yêu cầu
@@ -29,7 +29,8 @@ Nếu máy chưa có image `lop3z13k/ai4life:single-v1` thì compose tự build 
 | Phần mềm | Docker, Compose v2, NVIDIA Container Toolkit |
 | Đĩa | trống từ 100 GB |
 | Mạng | vào được Docker Hub ở lần đầu (tải khoảng 22 GB) |
-| Cổng | 9012 còn trống |
+| Cổng | 9012 còn trống (nối vào cổng 8000 trong container) |
+| Mạng Docker | `tunnel-net` đã tồn tại (máy ban tổ chức có sẵn) |
 
 Đã thử trên RTX 4090, driver 580. Chưa thử trên GPU khác.
 
@@ -41,17 +42,19 @@ Nếu thuê Vast.ai: chọn template **Ubuntu 22.04 VM**. Instance dạng contai
 git clone --depth 1 https://github.com/ducanh0811/AI4LIFE_RAG.git
 cd AI4LIFE_RAG/deploy
 sudo bash setup.sh        # chỉ khi máy chưa có Docker hoặc NVIDIA Container Toolkit
-docker compose up -d      # lần đầu vài phút đến khoảng 15 phút (kéo và build image)
-docker compose ps         # chờ đến khi healthy (khoảng 3 phút sau khi có image)
+docker network create tunnel-net   # chỉ khi máy chưa có mạng này, ví dụ khi tự chạy thử
+docker compose up -d      # lần đầu kéo image khoảng 22 GB
+docker compose ps         # healthy sau khoảng 2 phút, tới 5 phút nếu không dùng được cache biên dịch
 ```
 
 `setup.sh` tắt tự động cập nhật của Ubuntu. Giữ lại bằng `sudo KEEP_AUTO_UPDATES=1 bash setup.sh`.
 
-- Giao diện: `http://localhost:9012` (dán hoặc kéo thả ảnh đề được)
+- Giao diện: `http://localhost:9012` (dán hoặc kéo thả ảnh đề được). Dán chữ dạng `Câu hỏi: … Đáp án: A. … B. …` thì tự tách vào các ô.
+- Trong mạng `tunnel-net`: `http://duytant1-ai4i-9012:8000`
 - API qua cùng cổng: `/api/chat`, `/api/ocr`, `/api/vlm`, `/api/health`
 - Máy ở xa: `ssh -p <port> -L 9012:localhost:9012 root@<ip>`
 
-Cổng 9012 mở trên mọi giao diện mạng và không có xác thực. Các cổng bên trong (8000, 8001, 8002...) không mở ra ngoài.
+Cổng 9012 mở trên mọi giao diện mạng và không có xác thực. Các cổng 8001 (llm), 8002 (embedding), 8003 (API) chỉ nghe bên trong container.
 
 ### Khi có lỗi
 
@@ -62,7 +65,7 @@ docker compose down && docker compose up -d   # giữ dữ liệu; chờ down xo
 docker compose down -v                        # XOÁ dữ liệu, lần sau nạp lại bản gốc trong image
 ```
 
-`embedding` khởi động sau `llm` vì hai model chia chung một GPU. Một tiến trình chết thì cả container thoát và compose tự dựng lại.
+Hai model nạp song song và chiếm khoảng 16,5 GB VRAM. KV cache đặt cố định (3 GiB và 1 GiB) nên VRAM không tăng theo card. Một tiến trình chết thì cả container thoát và compose tự dựng lại.
 Không chạy `up` thay container khi vLLM đang nạp model: nếu driver GPU của máy lỗi thì container có thể không dừng được.
 
 ### Tài liệu
@@ -70,11 +73,11 @@ Không chạy `up` thay container khi vLLM đang nạp model: nếu driver GPU c
 Image đã có sẵn chỉ mục của tài liệu "Mạng truyền thông công nghiệp", không cần ingest lại.
 
 Để nạp tài liệu `.md` khác (chỉ mục cũ bị thay thế; cách này **chưa được thử**), chép file vào
-container, rồi gọi API ngay trong container (cổng 8000 không mở ra ngoài):
+container, rồi gọi API ngay trong container:
 
 ```bash
 docker compose cp tai-lieu.md ai4life:/app/data/
-docker compose exec ai4life python3 -c "import urllib.request as u;r=u.Request('http://127.0.0.1:8000/v1/documents/ingestion-jobs',b'{\"source_uri\":\"local://tai-lieu.md\"}',{'Content-Type':'application/json'});print(u.urlopen(r).read())"
+docker compose exec ai4life python3 -c "import urllib.request as u;r=u.Request('http://127.0.0.1:8003/v1/documents/ingestion-jobs',b'{\"source_uri\":\"local://tai-lieu.md\"}',{'Content-Type':'application/json'});print(u.urlopen(r).read())"
 ```
 
 ## Build và push image

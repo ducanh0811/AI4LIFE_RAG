@@ -161,4 +161,55 @@ async function submit(explain, flipDuringRequest, selection) {
   // Dragging plain text keeps the browser default
   documentEvents.get('drop')({ preventDefault() { prevented += 1; }, dataTransfer: { types: ['text/plain'] } });
   assert.equal(prevented, 2);
+
+  // Dán khối "Câu hỏi: ... Đáp án: A. ..." vào ô câu hỏi -> tách câu hỏi và A-D, Enter gửi được
+  const clearAll = () => {
+    for (const sel of ['#question', '#opt-A', '#opt-B', '#opt-C', '#opt-D']) { select(sel).value = ''; select(sel).fire('input'); }
+  };
+  const pasteText = (text) => {
+    let blocked = false;
+    select('#question').fire('paste', { preventDefault() { blocked = true; }, clipboardData: { getData: () => text } });
+    return blocked;
+  };
+  clearAll();
+  const block = [
+    'Câu hỏi: Trong mô hình phân cấp chức năng của một công ty sản xuất công nghiệp, thứ tự các cấp mạng đi từ dưới lên trên là gì?',
+    'Đáp án:',
+    'A. Bus trường → Bus hệ thống → Mạng xí nghiệp → Mạng công ty',
+    'B. Mạng công ty → Mạng xí nghiệp → Bus hệ thống → Bus trường',
+    'C. Bus hệ thống → Bus trường → Mạng công ty → Mạng xí nghiệp',
+    'D. Mạng xí nghiệp → Bus trường → Mạng công ty → Bus hệ thống',
+  ].join('\r\n');
+  assert.equal(pasteText(block), true);
+  assert.equal(select('#question').value, 'Trong mô hình phân cấp chức năng của một công ty sản xuất công nghiệp, thứ tự các cấp mạng đi từ dưới lên trên là gì?');
+  assert.equal(select('#opt-A').value, 'Bus trường → Bus hệ thống → Mạng xí nghiệp → Mạng công ty');
+  assert.equal(select('#opt-D').value, 'Mạng xí nghiệp → Bus trường → Mạng công ty → Bus hệ thống');
+  const before = payloads.length;
+  select('#question').fire('keydown', { key: 'Enter' });
+  assert.equal(payloads.length, before + 1);
+  assert.equal(payloads.at(-1).options.B, 'Mạng công ty → Mạng xí nghiệp → Bus hệ thống → Bus trường');
+  assert.match(payloads.at(-1).message, /^Trong mô hình phân cấp/);
+  pendingFetch({ ok: true, json: async () => ({ answer: 'A', selected_option: 'A' }) });
+  await new Promise(resolve => setImmediate(resolve));
+
+  // Biến thể: nhãn thường, "Đáp án:" cùng dòng với A, phương án xuống dòng, ba phương án
+  clearAll();
+  assert.equal(pasteText('câu hỏi: Hai ý?\nĐÁP ÁN: a) Một\nvà tiếp\nB) Hai\n(c) Ba'), true);
+  assert.equal(select('#question').value, 'Hai ý?');
+  assert.equal(select('#opt-A').value, 'Một và tiếp');
+  assert.equal(select('#opt-C').value, 'Ba');
+  assert.equal(select('#opt-D').value, '');
+  // Không có nhãn "Câu hỏi:" và "Đáp án:", chỉ câu hỏi rồi A. B.
+  clearAll();
+  assert.equal(pasteText('Mạng nào nhanh hơn?\nA. Ethernet\nB. RS-485'), true);
+  assert.equal(select('#question').value, 'Mạng nào nhanh hơn?');
+  assert.equal(select('#opt-B').value, 'RS-485');
+
+  // Văn bản thường, chỉ một phương án, hoặc ô phương án đã có chữ: giữ nguyên hành vi dán mặc định
+  clearAll();
+  assert.equal(pasteText('PROFIBUS DP-V2 là gì?'), false);
+  assert.equal(pasteText('Câu hỏi: Chỉ một ý?\nĐáp án:\nA. Duy nhất'), false);
+  select('#opt-B').value = 'đã có';
+  assert.equal(pasteText(block), false);
+  assert.equal(select('#question').value, '');
 })().catch(error => { console.error(error); process.exitCode = 1; });

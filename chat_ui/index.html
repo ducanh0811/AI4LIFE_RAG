@@ -739,7 +739,7 @@
           class="auto-grow"
           rows="1"
           maxlength="16000"
-          placeholder="Nhập câu hỏi, dán (Ctrl+V) hoặc kéo thả ảnh đề…"
+          placeholder="Nhập câu hỏi, dán đề (Câu hỏi: … Đáp án: A. …) hoặc dán, kéo thả ảnh đề…"
         ></textarea>
       </div>
       <div id="ocr-status" class="shortcuts" role="status" hidden></div>
@@ -1125,6 +1125,70 @@
         autoResize(optInputs[i], 84);
       });
       optInputs[Math.min(lines.length - 1, optInputs.length - 1)].focus();
+    });
+
+    // Dán nguyên khối "Câu hỏi: ... Đáp án: A. ... B. ..." vào ô câu hỏi -> tự tách câu hỏi và phương án A-D.
+    function parseQuestionBlock(raw) {
+      const text = String(raw || '').normalize('NFC').replace(/\r\n?/g, '\n').trim();
+      if (!text) return null;
+      const label = text.match(/^(?:Câu\s*hỏi|Question)\s*[:：]\s*/i);
+      const body = label ? text.slice(label[0].length) : text;
+      const header = body.match(/^[ \t]*(?:Các\s+)?(?:Đáp\s*án|Phương\s*án|Lựa\s*chọn|Answers?|Options?|Choices?)[ \t]*[:：][ \t]*/im);
+      const optionLine = /^[ \t]*\(?([A-Da-d])\)?[\.\)\:：][ \t]*(.*)$/;
+      let question;
+      let optionText;
+      if (header) {
+        question = body.slice(0, header.index);
+        optionText = body.slice(header.index + header[0].length);
+      } else {
+        const lines = body.split('\n');
+        const first = lines.findIndex(line => /^[ \t]*\(?[Aa]\)?[\.\)\:：]/.test(line));
+        if (first < 1) return null;
+        question = lines.slice(0, first).join('\n');
+        optionText = lines.slice(first).join('\n');
+      }
+      const options = {};
+      let current = null;
+      for (const line of optionText.split('\n')) {
+        const m = line.match(optionLine);
+        if (m) {
+          current = m[1].toUpperCase();
+          if (options[current] !== undefined) return null;
+          options[current] = m[2].trim();
+        } else if (current && line.trim()) {
+          options[current] = `${options[current]} ${line.trim()}`.trim();
+        } else if (!current && line.trim()) {
+          question = `${question}\n${line}`;
+        }
+      }
+      question = question.trim();
+      const filled = Object.keys(options).filter(k => options[k]);
+      if (!question || filled.length < 2) return null;
+      return { question, options };
+    }
+
+    qEl.addEventListener('paste', event => {
+      const pasted = (event.clipboardData || window.clipboardData)?.getData('text') || '';
+      if (!pasted || pasted.length > 20000) return;
+      const parsed = parseQuestionBlock(pasted);
+      if (!parsed) return;
+      const optionsEmpty = optInputs.every(input => !input.value.trim());
+      const replacesAll = qEl.selectionStart === 0 && qEl.selectionEnd === qEl.value.length;
+      if (!optionsEmpty || (qEl.value.trim() && !replacesAll)) return;
+      event.preventDefault();
+      qEl.value = parsed.question;
+      optKeys.forEach((letter, index) => {
+        optInputs[index].value = parsed.options[letter] || '';
+        autoResize(optInputs[index], 84);
+      });
+      autoResize(qEl, 168);
+      hasOcrDraft = true;
+      const full = optKeys.every(letter => parsed.options[letter]);
+      ocrStatus.hidden = false;
+      ocrStatus.textContent = full
+        ? 'Đã tách câu hỏi và phương án A–D từ nội dung dán. Soát lại rồi bấm Enter để gửi.'
+        : `Đã tách câu hỏi và ${Object.keys(parsed.options).length} phương án từ nội dung dán. Soát lại rồi gửi.`;
+      qEl.focus();
     });
 
     // Live Submit

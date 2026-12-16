@@ -1,23 +1,25 @@
 # AI4LIFE RAG - file nộp thi, MỘT service duy nhất. Chạy:  docker compose up -d
 # Cần: Linux x86_64, GPU NVIDIA (>= 24 GB), NVIDIA Container Toolkit, driver hỗ trợ CUDA 12.9 trở lên (>= 575).
 # Code, weight và dữ liệu nằm sẵn trong image; lúc chạy không gọi ra ngoài.
-# Chỉ mở cổng 9012 (UI + /api/*). Bên trong container chạy: redis, qdrant, neo4j, vLLM llm (8001),
-# vLLM embedding (8002), api (8000), worker, chat-ui (9012). Một tiến trình chết thì cả container thoát và tự dựng lại.
+# Cổng ngoài 9012 -> cổng 8000 trong container (UI + /api/*). Bên trong container chạy: redis, qdrant, neo4j,
+# vLLM llm (8001), vLLM embedding (8002), api (8003), worker, chat-ui (8000). Một tiến trình chết thì cả container thoát và tự dựng lại.
+# Mạng tunnel-net (do ban tổ chức tạo sẵn, external) + alias để hệ thống tự gắn domain: duytant1-ai4i-9012.
 # Nếu máy chưa có image thì compose tự build từ các image công khai bên dưới (không cần mạng ngoài Docker Hub).
 name: ai4life
 
 services:
   ai4life:
-    image: ${REGISTRY:-lop3z13k}/ai4life:${TAG:-single-v1}
+    image: ${REGISTRY:-lop3z13k}/ai4life:${TAG:-single-v3}
     build:
       context: .
       additional_contexts:
         llm: docker-image://${REGISTRY:-lop3z13k}/ai4life-llm:vllm-v1
         emb: docker-image://${REGISTRY:-lop3z13k}/ai4life-embedding-weights:v1
-        app: docker-image://${REGISTRY:-lop3z13k}/ai4life-app:vllm-v1
+        app: docker-image://${REGISTRY:-lop3z13k}/ai4life-app:vllm-v2
         qdrant: docker-image://${REGISTRY:-lop3z13k}/ai4life-qdrant:vllm-v1
         neo4j: docker-image://${REGISTRY:-lop3z13k}/ai4life-neo4j:vllm-v1
         redis: docker-image://redis:7.4
+        cache: docker-image://${REGISTRY:-lop3z13k}/ai4life-vllm-cache:v1
       dockerfile_inline: |
         # Nền: vLLM + weight Qwen3.5-4B (đã thay torchcodec bản CPU).
         FROM llm
@@ -41,19 +43,29 @@ services:
         COPY --from=neo4j /seed/start.sh /usr/local/bin/neo4j-start
         RUN groupadd -r neo4j && useradd -r -g neo4j -d /var/lib/neo4j -M neo4j && chmod +x /usr/local/bin/*-start
         COPY --from=redis /usr/local/bin/redis-server /usr/local/bin/redis-server
+        # Cache biên dịch dựng sẵn (torch.compile + Triton), giảm thời gian khởi động lần đầu.
+        COPY --from=cache /root/.cache/vllm /root/.cache/vllm
     restart: unless-stopped
     init: true
     shm_size: 4gb
-    ports: ["${CHAT_UI_PORT:-9012}:9012"]
+    ports: ["${CHAT_UI_PORT:-9012}:8000"]
+    networks:
+      default:
+      tunnel-net:
+        aliases:
+          - duytant1-ai4i-9012
     volumes:
       - ingestion-artifacts:/app/artifacts
       - redis-data:/redis-data
       - qdrant-data:/qdrant/storage
       - neo4j-data:/data
+      - vllm-cache:/root/.cache/vllm
     environment:
       HF_HUB_OFFLINE: "1"
       TRANSFORMERS_OFFLINE: "1"
       VLLM_NO_USAGE_STATS: "1"
+      # Cache biên dịch (torch.compile + Triton) dựng sẵn trong image, volume giữ lại phần phát sinh thêm.
+      TRITON_CACHE_DIR: /root/.cache/vllm/triton
       HF_HOME: /opt/huggingface
       QDRANT__TELEMETRY_DISABLED: "true"
       NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-ai4life-neo4j-pass}
@@ -92,7 +104,7 @@ services:
         # run <tên> <lệnh...>: chạy nền, mỗi dòng log có tiền tố [tên]; tiến trình thoát thì ghi rõ tên và mã thoát.
         run() { n=$$1; shift; { "$$@" 2>&1 | sed -u "s/^/[$$n] /"; echo "[$$n] DA THOAT (ma $${PIPESTATUS[0]})"; } & }
         # Chờ một URL sẵn sàng rồi mới chạy lệnh phía sau.
-        after() { until python3 -c "import urllib.request; urllib.request.urlopen('$$1', timeout=4)" 2>/dev/null; do sleep 5; done; shift; exec "$$@"; }
+        after() { until python3 -c "import urllib.request; urllib.request.urlopen('$$1', timeout=4)" 2>/dev/null; do sleep 5; done; shift; "$$@"; }
         run redis redis-server --dir /redis-data --appendonly yes --maxmemory 48mb --maxmemory-policy noeviction
         run qdrant qdrant-start
         # /var/lib/neo4j/logs trỏ tới /logs (image gốc có sẵn, image gộp phải tạo).
@@ -103,21 +115,22 @@ services:
           NEO4J_server_memory_heap_initial__size=128m NEO4J_server_memory_heap_max__size=256m NEO4J_server_memory_pagecache_size=64m \
           NEO4J_dbms_usage__report_enabled=false neo4j-start neo4j
         # CUDA graph bật sẵn (không --enforce-eager). MTP = --speculative-config.
+        # KV cache đặt cố định (3 GiB và 1 GiB) nên VRAM không tăng theo card và hai server nạp song song được.
+        # Khi đó gpu-memory-utilization chỉ còn là mức VRAM trống tối thiểu phải có lúc khởi động.
         run llm vllm serve /models/llm --served-model-name=Qwen/Qwen3.5-4B --host=127.0.0.1 --port=8001 \
-          --max-model-len=32768 --gpu-memory-utilization=0.70 --reasoning-parser=qwen3 \
+          --max-model-len=32768 --max-num-seqs=32 --kv-cache-memory-bytes=3221225472 --gpu-memory-utilization=0.35 --reasoning-parser=qwen3 \
           '--speculative-config={"method":"mtp","num_speculative_tokens":1}'
-        # Embedding khởi động sau LLM vì hai server chia chung một GPU.
-        run embedding after http://127.0.0.1:8001/health vllm serve /models/embedding --served-model-name=microsoft/harrier-oss-v1-0.6b \
-          --host=127.0.0.1 --port=8002 --runner=pooling --max-model-len=8192 --gpu-memory-utilization=0.15
+        run embedding vllm serve /models/embedding --served-model-name=microsoft/harrier-oss-v1-0.6b \
+          --host=127.0.0.1 --port=8002 --runner=pooling --max-model-len=8192 --kv-cache-memory-bytes=1073741824 --gpu-memory-utilization=0.08
         # Ứng dụng: chạy sau khi llm và embedding sẵn sàng.
-        run api after http://127.0.0.1:8002/health /app/.venv/bin/uvicorn packages.main:app --host 127.0.0.1 --port 8000
-        run worker after http://127.0.0.1:8002/health /app/.venv/bin/celery -A packages.modules.ingestion.core.celery_app:celery_app worker --loglevel=INFO --concurrency=4
-        run chat-ui after http://127.0.0.1:8002/health /app/.venv/bin/python chat_ui/server.py --host 0.0.0.0 --port 9012 --api-base http://127.0.0.1:8000
+        run api after http://127.0.0.1:8001/health after http://127.0.0.1:8002/health /app/.venv/bin/uvicorn packages.main:app --host 127.0.0.1 --port 8003
+        run worker after http://127.0.0.1:8001/health after http://127.0.0.1:8002/health /app/.venv/bin/celery -A packages.modules.ingestion.core.celery_app:celery_app worker --loglevel=INFO --concurrency=4
+        run chat-ui after http://127.0.0.1:8001/health after http://127.0.0.1:8002/health /app/.venv/bin/python chat_ui/server.py --host 0.0.0.0 --port 8000 --api-base http://127.0.0.1:8003
         wait -n
         echo "Một tiến trình đã thoát, dừng container để compose dựng lại." >&2
         exit 1
     healthcheck:
-      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9012/api/health', timeout=4)"]
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4)"]
       interval: 15s
       timeout: 5s
       start_period: 1200s
@@ -128,8 +141,14 @@ services:
           devices:
             - {driver: nvidia, count: 1, capabilities: [gpu]}
 
+networks:
+  tunnel-net:
+    external: true
+    name: tunnel-net
+
 volumes:
   ingestion-artifacts:
   redis-data:
   qdrant-data:
   neo4j-data:
+  vllm-cache:
