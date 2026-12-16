@@ -1,15 +1,15 @@
 # AI4LIFE RAG - file nộp thi, MỘT service duy nhất. Chạy:  docker compose up -d
 # Cần: Linux x86_64, GPU NVIDIA (>= 24 GB), NVIDIA Container Toolkit, driver hỗ trợ CUDA 12.9 trở lên (>= 575).
 # Code, weight và dữ liệu nằm sẵn trong image; lúc chạy không gọi ra ngoài.
-# Cổng ngoài 9012 -> cổng 8000 trong container (UI + /api/*). Bên trong container chạy: redis, qdrant, neo4j,
-# vLLM llm (8001), vLLM embedding (8002), api (8003), worker, chat-ui (8000). Một tiến trình chết thì cả container thoát và tự dựng lại.
-# Mạng tunnel-net (do ban tổ chức tạo sẵn, external) + alias để hệ thống tự gắn domain: duytant1-ai4i-9012.
+# Chỉ mở cổng 9012 (UI + /api/*). Bên trong container chạy: redis, qdrant, neo4j, vLLM llm (8001),
+# vLLM embedding (8002), api (8000), worker, chat-ui (9012). Một tiến trình chết thì cả container thoát và tự dựng lại.
+# Mạng tunnel-net (do ban tổ chức tạo sẵn, external) + alias để hệ thống tự gắn domain: ai4life-api-9012.
 # Nếu máy chưa có image thì compose tự build từ các image công khai bên dưới (không cần mạng ngoài Docker Hub).
 name: ai4life
 
 services:
   ai4life:
-    image: ${REGISTRY:-lop3z13k}/ai4life:${TAG:-single-v3}
+    image: ${REGISTRY:-lop3z13k}/ai4life:${TAG:-single-v1}
     build:
       context: .
       additional_contexts:
@@ -48,12 +48,12 @@ services:
     restart: unless-stopped
     init: true
     shm_size: 4gb
-    ports: ["${CHAT_UI_PORT:-9012}:8000"]
+    ports: ["${CHAT_UI_PORT:-9012}:9012"]
     networks:
-      default:
+      default: {}
       tunnel-net:
         aliases:
-          - duytant1-ai4i-9012
+          - ai4life-api-9012
     volumes:
       - ingestion-artifacts:/app/artifacts
       - redis-data:/redis-data
@@ -123,14 +123,14 @@ services:
         run embedding vllm serve /models/embedding --served-model-name=microsoft/harrier-oss-v1-0.6b \
           --host=127.0.0.1 --port=8002 --runner=pooling --max-model-len=8192 --kv-cache-memory-bytes=1073741824 --gpu-memory-utilization=0.08
         # Ứng dụng: chạy sau khi llm và embedding sẵn sàng.
-        run api after http://127.0.0.1:8001/health after http://127.0.0.1:8002/health /app/.venv/bin/uvicorn packages.main:app --host 127.0.0.1 --port 8003
+        run api after http://127.0.0.1:8001/health after http://127.0.0.1:8002/health /app/.venv/bin/uvicorn packages.main:app --host 127.0.0.1 --port 8000
         run worker after http://127.0.0.1:8001/health after http://127.0.0.1:8002/health /app/.venv/bin/celery -A packages.modules.ingestion.core.celery_app:celery_app worker --loglevel=INFO --concurrency=4
-        run chat-ui after http://127.0.0.1:8001/health after http://127.0.0.1:8002/health /app/.venv/bin/python chat_ui/server.py --host 0.0.0.0 --port 8000 --api-base http://127.0.0.1:8003
+        run chat-ui after http://127.0.0.1:8001/health after http://127.0.0.1:8002/health /app/.venv/bin/python chat_ui/server.py --host 0.0.0.0 --port 9012 --api-base http://127.0.0.1:8000
         wait -n
         echo "Một tiến trình đã thoát, dừng container để compose dựng lại." >&2
         exit 1
     healthcheck:
-      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4)"]
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9012/api/health', timeout=4)"]
       interval: 15s
       timeout: 5s
       start_period: 1200s
