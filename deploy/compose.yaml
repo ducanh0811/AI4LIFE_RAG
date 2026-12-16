@@ -139,7 +139,7 @@ services:
       resources:
         reservations:
           devices:
-            - {driver: nvidia, count: 1, capabilities: [gpu]}
+            - {driver: nvidia, device_ids: ["${GPU_ID:-0}"], capabilities: [gpu]}
 
 networks:
   tunnel-net:
